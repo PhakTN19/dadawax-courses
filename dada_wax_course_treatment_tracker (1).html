@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DADA WAX — Course & Treatment Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: {
+              50: '#FDFBF7',
+              100: '#F9F5EE',
+              200: '#F1E8D8',
+              300: '#E5D5BC',
+            },
+            champagne: {
+              400: '#D4B37F',
+              500: '#C59B5F',
+              600: '#A67C42',
+              700: '#85602E',
+            },
+            espresso: {
+              800: '#3D3128',
+              900: '#2A211B',
+            }
+          },
+          fontFamily: {
+            sans: ['Anuphan', 'Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            num: ['Plus Jakarta Sans', 'Anuphan', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(61, 49, 40, 0.06)',
+            'gold': '0 8px 20px -4px rgba(197, 155, 95, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #2A211B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #D4B37F 0%, #B38749 100%);
+    }
+    .gold-card-bg {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F9F5EE 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    canvas#signaturePad {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-champagne-400/30">
+
+  <!-- Top Luxury Header -->
+  <header class="sticky top-0 z-30 bg-ivory-50/95 backdrop-blur-md border-b border-ivory-200 px-4 py-3.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center text-white font-serif font-bold text-xl shadow-gold shrink-0">
+          DW
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif text-xl font-bold tracking-wider text-espresso-900 leading-none">DADA WAX</h1>
+          <p class="text-[11px] text-champagne-700 font-medium tracking-wide mt-0.5 truncate">COURSE & TREATMENT MANAGEMENT</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openSyncConfigModal()" id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ivory-100 border border-ivory-300 text-espresso-800 text-xs font-medium hover:bg-ivory-200 transition" title="ตั้งค่าลิงก์ Google Apps Script เพื่อซิงค์ชีตจริง">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="syncLabel">โหมดทดลอง (Local)</span>
+        </button>
+        <button onclick="openNewPurchaseModal()" class="gold-gradient text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium shadow-gold hover:opacity-95 active:scale-95 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>ซื้อคอร์สใหม่</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-28 space-y-5">
+
+    <!-- Quick Search & Category Filter Bar -->
+    <section class="bg-white rounded-2xl p-4 shadow-soft border border-ivory-200 space-y-3">
+      <div class="relative">
+        <svg class="w-5 h-5 text-champagne-600 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          oninput="debouncedRenderCustomerList()"
+          placeholder="ค้นหาด่วนด้วย ชื่อลูกค้า, ชื่อเล่น, หรือ เบอร์โทรศัพท์..."
+          class="w-full pl-11 pr-10 py-3 rounded-xl bg-ivory-50 border border-ivory-200 text-sm text-espresso-900 placeholder-espresso-800/40 focus:outline-none focus:border-champagne-500 focus:ring-2 focus:ring-champagne-500/20 transition"
+        />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-espresso-800/40 hover:text-espresso-900 p-1">
+          ✕
+        </button>
+      </div>
+
+      <!-- Course Category Pills (Color Coded) -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryFilterBar">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- View Switcher: Customer Directory vs Google Drive Folder Structure -->
+    <div id="directoryView" class="space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-semibold text-espresso-800 flex items-center gap-2">
+          <span>รายชื่อลูกค้าและคอร์สคงเหลือ</span>
+          <span id="customerCountBadge" class="px-2 py-0.5 rounded-full bg-ivory-200 text-champagne-700 text-xs font-num font-semibold">0</span>
+        </h2>
+        <span class="text-xs text-espresso-800/50">แตะที่รายชื่อเพื่อดูคอร์ส / บันทึกใช้งาน</span>
+      </div>
+
+      <div id="customerListContainer" class="space-y-3">
+        <!-- Customer Cards Rendered Here -->
+      </div>
+    </div>
+
+    <!-- Google Drive & Sheet Architecture Preview View -->
+    <div id="driveStructureView" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-soft border border-ivory-200 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600">Google Workspace Architecture</span>
+            <h2 class="text-lg font-bold text-espresso-900 mt-0.5">โครงสร้างโฟลเดอร์ Google Drive & Sheet</h2>
+            <p class="text-xs text-espresso-800/70 mt-1">ระบบจัดเก็บแยกโฟลเดอร์ตามประเภทคอร์ส 5 หมวด และแยกแท็บชีตเป็นรายบุคคล (ชื่อ + เบอร์โทร) อัตโนมัติ</p>
+          </div>
+          <button onclick="openSyncConfigModal()" class="px-3 py-2 rounded-xl bg-ivory-100 border border-champagne-400/50 text-champagne-700 text-xs font-semibold hover:bg-ivory-200 transition">
+            ⚙️ ตั้งค่าเชื่อมต่อ Sheet จริง
+          </button>
+        </div>
+
+        <div id="driveTreeContainer" class="space-y-3 pt-2">
+          <!-- Rendered dynamically from live data -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-ivory-200 px-4 py-2">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
+      <button onclick="switchMainTab('directory')" id="navDirectory" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-champagne-600 bg-ivory-100 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[11px]">ลูกค้า & คอร์ส</span>
+      </button>
+
+      <button onclick="openNewPurchaseModal()" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition">
+        <svg class="w-5 h-5 mb-0.5 text-champagne-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[11px]">เปิดบิลซื้อคอร์ส</span>
+      </button>
+
+      <button onclick="switchMainTab('drive')" id="navDrive" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+        <span class="text-[11px]">Google Sheet</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CUSTOMER PROFILE & ALL COURSES OVERVIEW                      -->
+  <!-- ===================================================================== -->
+  <div id="customerDetailModal" class="fixed inset-0 z-40 hidden bg-espresso-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-ivory-50 w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="bg-white px-5 py-4 border-b border-ivory-200 flex items-center justify-between">
+        <div id="modalCustomerHeader"></div>
+        <button onclick="closeModal('customerDetailModal')" class="w-9 h-9 rounded-full bg-ivory-100 text-espresso-800 flex items-center justify-center hover:bg-ivory-200 transition">✕</button>
+      </div>
+      <div id="modalCustomerBody" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: RECORD SERVICE USAGE + CLINICAL LOG + CUSTOMER SIGNATURE     -->
+  <!-- ===================================================================== -->
+  <div id="useCourseModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">บันทึกการใช้บริการ & ลายเซ็นลูกค้า</span>
+          <h3 id="useModalTitle" class="text-base font-bold text-espresso-900">ตัดคอร์สบริการ</h3>
+        </div>
+        <button onclick="closeModal('useCourseModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
+      </div>
+
+      <form id="useCourseForm" onsubmit="submitCourseUsage(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <input type="hidden" id="useCustomerId" />
+        <input type="hidden" id="useCourseId" />
+
+        <!-- Auto Date, Auto Time & Performing Staff -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="flex items-center justify-between text-xs font-medium text-espresso-800 mb-1">
+              <span>วันที่ทำรายการ</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">ออโต้</span>
+            </label>
+            <input type="date" id="useDate" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num focus:outline-none focus:border-champagne-500" />
+          </div>
+          <div>
+            <label class="flex items-center justify-between text-xs font-medium text-espresso-800 mb-1">
+              <span>เวลาทำรายการ</span>
+              <button type="button" onclick="syncCurrentDateTimeToUseModal()" class="text-[10px] text-champagne-700 hover:underline font-semibold">⟳ เวลาปัจจุบัน</button>
+            </label>
+            <input type="time" id="useTime" step="1" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num focus:outline-none focus:border-champagne-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">พนักงานผู้ทำบริการ <span class="text-rose-500">*</span></label>
+            <select id="useStaff" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500">
+              <option value="ติ้ม">ติ้ม</option>
+              <option value="โบว์">โบว์</option>
+              <option value="ธิดา">ธิดา</option>
+              <option value="พิม">พิม</option>
+              <option value="อ้อย">อ้อย</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Clinical Fields: LASER vs WAX -->
+        <div id="clinicalFieldsContainer" class="p-4 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-3"></div>
+
+        <!-- Customer Signature Pad -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-espresso-900 flex items-center gap-1.5">
+              <span>ลายเซ็นลูกค้ายืนยันรับทราบการใช้คอร์ส</span>
+              <span class="text-rose-500">*</span>
+            </label>
+            <button type="button" onclick="clearSignature()" class="text-xs text-champagne-700 hover:text-espresso-900 underline font-medium">ล้างลายเซ็น</button>
+          </div>
+          <div class="relative rounded-2xl border-2 border-dashed border-champagne-400/60 bg-ivory-50/70 overflow-hidden">
+            <canvas id="signaturePad" class="w-full h-36 block cursor-crosshair"></canvas>
+            <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-espresso-800/35">
+              เซ็นชื่อลูกค้าที่นี่ (ใช้นิ้วหรือปากกา Apple Pencil)
+            </span>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeModal('useCourseModal')" class="flex-1 py-3 rounded-xl border border-ivory-200 text-sm font-medium text-espresso-800 hover:bg-ivory-100 transition">
+            ยกเลิก
+          </button>
+          <button type="submit" id="btnSubmitUsage" class="w-2/3 py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 active:scale-98 transition">
+            บันทึกตัดคอร์ส & ซิงค์ Google Sheet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PURCHASE NEW COURSE (EXISTING OR NEW CUSTOMER)               -->
+  <!-- ===================================================================== -->
+  <div id="newPurchaseModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">เปิดบิลขายคอร์สใหม่</span>
+          <h3 class="text-base font-bold text-espresso-900">บันทึกการซื้อคอร์สลูกค้า</h3>
+        </div>
+        <button onclick="closeModal('newPurchaseModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
+      </div>
+
+      <form onsubmit="submitNewPurchase(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-ivory-100 border border-ivory-200">
+          <button type="button" id="btnModeExisting" onclick="setPurchaseCustomerMode('existing')" class="py-2 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-xs transition">
+            ลูกค้าเดิม (ค้นหาชื่อ/เบอร์)
+          </button>
+          <button type="button" id="btnModeNew" onclick="setPurchaseCustomerMode('new')" class="py-2 rounded-lg text-xs font-medium text-espresso-800/70 transition">
+            + ลูกค้าใหม่
+          </button>
+        </div>
+
+        <div id="existingCustomerSection" class="space-y-2">
+          <label class="block text-xs font-medium text-espresso-800">เลือกลูกค้าเดิม <span class="text-rose-500">*</span></label>
+          <select id="purchaseExistingCustomer" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500"></select>
+        </div>
+
+        <div id="newCustomerSection" class="hidden space-y-3 p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">ชื่อ-นามสกุล / ชื่อเล่น <span class="text-rose-500">*</span></label>
+              <input type="text" id="newCustName" placeholder="เช่น คุณแพรว (แพรว)" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">เบอร์โทรศัพท์ <span class="text-rose-500">*</span></label>
+              <input type="tel" id="newCustPhone" placeholder="08X-XXX-XXXX" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">LINE ID / วันเกิด (ไม่บังคับ)</label>
+              <input type="text" id="newCustLine" placeholder="@lineid หรือ 15/08" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุผิว / ประวัติแพ้</label>
+              <input type="text" id="newCustAllergy" placeholder="เช่น ผิวบอบบาง, แพ้น้ำหอม" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-1">
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">ประเภทคอร์ส (แยกโฟลเดอร์ Google Drive) <span class="text-rose-500">*</span></label>
+            <select id="purchaseCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500">
+              <option value="คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)">1. คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)</option>
+              <option value="คอร์สเลเซอร์หนวด,เครา,รักแร้">2. คอร์สเลเซอร์หนวด,เครา,รักแร้</option>
+              <option value="คอร์สเลเซอร์แขน,ขา,บิกินี่">3. คอร์สเลเซอร์แขน,ขา,บิกินี่</option>
+              <option value="คอร์สแว็กซ์ร้อน">4. คอร์สแว็กซ์ร้อน</option>
+              <option value="คอร์สแว็กซ์ขนใบหน้า">5. คอร์สแว็กซ์ขนใบหน้า</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">ชื่อแพ็กเกจ / รายละเอียดคอร์ส <span class="text-rose-500">*</span></label>
+            <input type="text" id="purchaseCourseName" required placeholder="เช่น บุฟเฟ่ต์แว็กซ์ขาเต็ม 6 ครั้ง หรือ เลเซอร์รักแร้ 10 ครั้ง" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">รูปแบบจำนวนครั้ง</label>
+              <select id="purchaseLimitType" onchange="toggleSessionCountInput()" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm">
+                <option value="limited">ระบุจำนวนครั้ง</option>
+                <option value="unlimited">บุฟเฟ่ต์ / ไม่จำกัดครั้ง</option>
+              </select>
+            </div>
+            <div id="sessionCountWrapper">
+              <label class="block text-xs font-medium text-espresso-800 mb-1">จำนวนครั้งทั้งหมด</label>
+              <input type="number" id="purchaseTotalSessions" min="1" value="6" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-xs font-medium text-espresso-800 mb-1">ราคาคอร์ส (บาท) <span class="text-rose-500">*</span></label>
+              <input type="number" id="purchasePrice" min="0" required placeholder="3900" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="flex items-center justify-between text-xs font-medium text-espresso-800 mb-1">
+                <span>วันที่ขาย / ทำรายการ</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">ออโต้</span>
+              </label>
+              <input type="date" id="purchaseDate" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">วันหมดอายุคอร์ส</label>
+              <select id="purchaseExpiryType" onchange="toggleExpiryDateInput()" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm">
+                <option value="date">ระบุวันหมดอายุ</option>
+                <option value="unlimited">ไม่มีวันหมดอายุ</option>
+              </select>
+            </div>
+            <div id="expiryDateWrapper">
+              <label class="block text-xs font-medium text-espresso-800 mb-1">เลือกวันที่หมดอายุ</label>
+              <input type="date" id="purchaseExpiryDate" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">พนักงานเจ้าของเคส (ผู้ปิดการขาย) <span class="text-rose-500">*</span></label>
+            <select id="purchaseOwnerStaff" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm">
+              <option value="ติ้ม">ติ้ม</option>
+              <option value="โบว์">โบว์</option>
+              <option value="ธิดา">ธิดา</option>
+              <option value="พิม">พิม</option>
+              <option value="อ้อย">อ้อย</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeModal('newPurchaseModal')" class="flex-1 py-3 rounded-xl border border-ivory-200 text-sm font-medium text-espresso-800 hover:bg-ivory-100 transition">
+            ยกเลิก
+          </button>
+          <button type="submit" class="w-2/3 py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 transition">
+            บันทึกการซื้อ & สร้างแท็บชีตลูกค้า
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: GOOGLE SHEET TAB PREVIEW (SIMULATED LIVE SHEET)              -->
+  <!-- ===================================================================== -->
+  <div id="sheetPreviewModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 font-bold text-sm">
+            GS
+          </div>
+          <div>
+            <div id="sheetFolderBreadcrumb" class="text-[11px] text-emerald-300/80">Google Drive / คอร์ส...</div>
+            <h3 id="sheetTabTitle" class="text-sm sm:text-base font-semibold">แท็บชีตลูกค้า</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('sheetPreviewModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">✕</button>
+      </div>
+      <div id="sheetPreviewBody" class="p-5 overflow-auto flex-1 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: GOOGLE APPS SCRIPT WEB APP SYNC SETTINGS                     -->
+  <!-- ===================================================================== -->
+  <div id="syncConfigModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">Live Google Sheet & Drive Sync</span>
+          <h3 class="text-base font-bold text-espresso-900">เชื่อมต่อ Google Apps Script Web App</h3>
+        </div>
+        <button onclick="closeModal('syncConfigModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-espresso-800/85">
+        <div class="p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-2">
+          <label class="block font-semibold text-espresso-900">Web App URL (จาก Google Apps Script Deploy > Web app)</label>
+          <input id="gasWebAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-ivory-300 text-xs font-num focus:outline-none focus:border-champagne-500" />
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-espresso-800/60">หากยังไม่ใส่ URL แอพจะบันทึกข้อมูลในเครื่อง (LocalStorage) อัตโนมัติ</span>
+            <button onclick="saveGasWebAppUrl()" class="px-4 py-2 rounded-xl gold-gradient text-white font-semibold shadow-gold">บันทึก URL</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-espresso-900">โค้ดฝั่ง Google Apps Script (สำหรับสร้างโฟลเดอร์แยกคอร์ส + แท็บชีตแยกตามลูกค้า + รูปลายเซ็น)</span>
+            <button onclick="copyGasCourseCode()" class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100">คัดลอกโค้ด</button>
+          </div>
+          <textarea id="gasCourseCodeBox" readonly rows="10" class="w-full p-3 rounded-2xl bg-slate-900 text-emerald-200 font-mono text-[11px] leading-relaxed"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-espresso-900 text-ivory-50 px-5 py-3 rounded-2xl shadow-xl border border-champagne-500/40 text-sm font-medium flex items-center gap-2.5 transition-all">
+    <span class="w-2.5 h-2.5 rounded-full bg-champagne-400"></span>
+    <span id="toastMessage">บันทึกเรียบร้อย</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER CONFIGURATION, COLOR PALETTE & PERSISTENT STATE
+    // =========================================================================
+    const COURSE_CATEGORIES = [
+      'ทั้งหมด',
+      'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)',
+      'คอร์สเลเซอร์หนวด,เครา,รักแร้',
+      'คอร์สเลเซอร์แขน,ขา,บิกินี่',
+      'คอร์สแว็กซ์ร้อน',
+      'คอร์สแว็กซ์ขนใบหน้า'
+    ];
+
+    const CATEGORY_STYLES = {
+      'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)': {
+        badge: 'bg-teal-50 text-teal-800 border-teal-200',
+        pillActive: 'bg-teal-600 text-white border-teal-600 shadow-xs',
+        pillInactive: 'bg-teal-50/70 text-teal-800 border-teal-200/80 hover:bg-teal-100/70',
+        dot: 'bg-teal-500',
+        cardBorder: 'border-l-4 border-l-teal-500',
+        folderBg: 'bg-teal-50/50 border-teal-200/80'
+      },
+      'คอร์สเลเซอร์หนวด,เครา,รักแร้': {
+        badge: 'bg-sky-50 text-sky-800 border-sky-200',
+        pillActive: 'bg-sky-600 text-white border-sky-600 shadow-xs',
+        pillInactive: 'bg-sky-50/70 text-sky-800 border-sky-200/80 hover:bg-sky-100/70',
+        dot: 'bg-sky-500',
+        cardBorder: 'border-l-4 border-l-sky-500',
+        folderBg: 'bg-sky-50/50 border-sky-200/80'
+      },
+      'คอร์สเลเซอร์แขน,ขา,บิกินี่': {
+        badge: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        pillActive: 'bg-indigo-600 text-white border-indigo-600 shadow-xs',
+        pillInactive: 'bg-indigo-50/70 text-indigo-800 border-indigo-200/80 hover:bg-indigo-100/70',
+        dot: 'bg-indigo-500',
+        cardBorder: 'border-l-4 border-l-indigo-500',
+        folderBg: 'bg-indigo-50/50 border-indigo-200/80'
+      },
+      'คอร์สแว็กซ์ร้อน': {
+        badge: 'bg-amber-50 text-amber-800 border-amber-200',
+        pillActive: 'bg-amber-600 text-white border-amber-600 shadow-xs',
+        pillInactive: 'bg-amber-50/70 text-amber-800 border-amber-200/80 hover:bg-amber-100/70',
+        dot: 'bg-amber-500',
+        cardBorder: 'border-l-4 border-l-amber-500',
+        folderBg: 'bg-amber-50/50 border-amber-200/80'
+      },
+      'คอร์สแว็กซ์ขนใบหน้า': {
+        badge: 'bg-rose-50 text-rose-800 border-rose-200',
+        pillActive: 'bg-rose-600 text-white border-rose-600 shadow-xs',
+        pillInactive: 'bg-rose-50/70 text-rose-800 border-rose-200/80 hover:bg-rose-100/70',
+        dot: 'bg-rose-500',
+        cardBorder: 'border-l-4 border-l-rose-500',
+        folderBg: 'bg-rose-50/50 border-rose-200/80'
+      }
+    };
+
+    function getCategoryStyle(cat) {
+      return CATEGORY_STYLES[cat] || {
+        badge: 'bg-ivory-100 text-champagne-700 border-ivory-200',
+        pillActive: 'gold-gradient text-white border-transparent shadow-xs',
+        pillInactive: 'bg-ivory-50 text-espresso-800 border-ivory-200 hover:bg-ivory-100',
+        dot: 'bg-champagne-500',
+        cardBorder: 'border-l-4 border-l-champagne-500',
+        folderBg: 'bg-ivory-50/70 border-ivory-200'
+      };
+    }
+
+    const STORAGE_KEY = 'dadawax_courses_v1';
+    const GAS_URL_KEY = 'dadawax_gas_url_v1';
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzlwwfXgQ228vWg6rfi1p5qLy_pRwm-rU-ZZFlemdGECCSJEqdKT_s5feHDcyKdmhQV/exec';
+
+    let selectedCategory = 'ทั้งหมด';
+    let purchaseCustomerMode = 'existing';
+    let gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_WEB_APP_URL;
+
+    const DEFAULT_CUSTOMERS = [];
+
+    function loadCustomersFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_CUSTOMERS;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : DEFAULT_CUSTOMERS;
+      } catch (err) {
+        return DEFAULT_CUSTOMERS;
+      }
+    }
+
+    let customers = loadCustomersFromStorage();
+
+    function persistCustomers() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+      } catch (err) {
+        // Ignore storage quota error
+      }
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (gasWebAppUrl && gasWebAppUrl.startsWith('http')) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = 'เชื่อมต่อ Sheet แล้ว';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'โหมดทดลอง (Local)';
+      }
+    }
+
+    async function syncToGoogleSheet(payload) {
+      if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
+      try {
+        await fetch(gasWebAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 2. HELPER FUNCTIONS: REAL-TIME DATE & TIME
+    // =========================================================================
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLocalTimeStr(dateObj = new Date()) {
+      const hh = String(dateObj.getHours()).padStart(2, '0');
+      const mm = String(dateObj.getMinutes()).padStart(2, '0');
+      const ss = String(dateObj.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function formatThaiDate(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    let liveClockTimer = null;
+
+    function syncCurrentDateTimeToUseModal() {
+      const now = new Date();
+      document.getElementById('useDate').value = getLocalDateStr(now);
+      document.getElementById('useTime').value = getLocalTimeStr(now);
+    }
+
+    function startLiveClock() {
+      stopLiveClock();
+      syncCurrentDateTimeToUseModal();
+      liveClockTimer = setInterval(() => {
+        const timeInput = document.getElementById('useTime');
+        if (timeInput && document.activeElement !== timeInput) {
+          timeInput.value = getLocalTimeStr(new Date());
+        }
+      }, 1000);
+    }
+
+    function stopLiveClock() {
+      if (liveClockTimer) {
+        clearInterval(liveClockTimer);
+        liveClockTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // 3. FAST NON-BLOCKING SEARCH & CUSTOMER LIST RENDERING
+    // =========================================================================
+    let searchDebounceTimer = null;
+
+    function debouncedRenderCustomerList() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderCustomerList, 80);
+    }
+
+    function renderCategoryPills() {
+      const bar = document.getElementById('categoryFilterBar');
+      bar.innerHTML = COURSE_CATEGORIES.map(cat => {
+        const active = selectedCategory === cat;
+        const label = cat === 'ทั้งหมด' ? 'ทุกประเภทคอร์ส' : cat.replace('คอร์ส', '');
+        if (cat === 'ทั้งหมด') {
+          return `
+            <button
+              onclick="selectCategory('${cat}')"
+              class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition border ${
+                active
+                  ? 'gold-gradient text-white border-transparent shadow-xs'
+                  : 'bg-ivory-50 text-espresso-800 border-ivory-200 hover:bg-ivory-100'
+              }"
+            >
+              ${label}
+            </button>
+          `;
+        }
+        const style = getCategoryStyle(cat);
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition border inline-flex items-center gap-1.5 ${
+              active ? style.pillActive : style.pillInactive
+            }"
+          >
+            <span class="w-2 h-2 rounded-full ${active ? 'bg-white' : style.dot}"></span>
+            <span>${label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderCustomerList();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderCustomerList();
+    }
+
+    function renderCustomerList() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const normalizedPhoneQuery = query.replace(/[^0-9]/g, '');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      clearBtn.classList.toggle('hidden', query.length === 0);
+
+      const filtered = customers.filter(cust => {
+        const nameMatch = !query || cust.name.toLowerCase().includes(query);
+        const custDigits = cust.phone.replace(/[^0-9]/g, '');
+        const phoneMatch = !query || cust.phone.toLowerCase().includes(query) ||
+          (normalizedPhoneQuery.length >= 2 && custDigits.includes(normalizedPhoneQuery));
+
+        const matchQuery = !query || nameMatch || phoneMatch;
+        const matchCategory =
+          selectedCategory === 'ทั้งหมด' ||
+          cust.courses.some(crs => crs.category === selectedCategory);
+
+        return matchQuery && matchCategory;
+      });
+
+      document.getElementById('customerCountBadge').textContent = filtered.length;
+      const container = document.getElementById('customerListContainer');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-ivory-200 shadow-soft space-y-2">
+            <p class="text-sm font-semibold text-espresso-900">ไม่พบข้อมูลลูกค้าหรือคอร์สที่ค้นหา</p>
+            <p class="text-xs text-espresso-800/60">ลองค้นหาด้วยเบอร์โทรศัพท์ หรือกดปุ่ม "+ ซื้อคอร์สใหม่" ด้านบน</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(cust => {
+        const activeCourses = selectedCategory === 'ทั้งหมด'
+          ? cust.courses
+          : cust.courses.filter(c => c.category === selectedCategory);
+
+        return `
+          <div
+            onclick="openCustomerDetail('${cust.id}')"
+            class="gold-card-bg rounded-2xl p-4 shadow-soft border border-ivory-200 hover:border-champagne-400 transition cursor-pointer active:scale-[0.99]"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-ivory-200/80 border border-champagne-400/30 flex items-center justify-center text-champagne-700 font-bold text-base shrink-0">
+                  ${cust.name.replace('คุณ', '').trim().charAt(0)}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-espresso-900 text-sm sm:text-base truncate">${cust.name}</h3>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-espresso-800/70 mt-0.5 font-num">
+                    <span>📞 ${cust.phone}</span>
+                    ${cust.lineId ? `<span>LINE: ${cust.lineId}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <span class="shrink-0 px-2.5 py-1 rounded-full bg-ivory-100 border border-ivory-200 text-champagne-700 text-[11px] font-semibold">
+                ${cust.courses.length} คอร์ส
+              </span>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-ivory-200/80 space-y-2">
+              ${activeCourses.map(crs => {
+                const remainText = crs.limitType === 'unlimited'
+                  ? `ใช้ไปแล้ว ${crs.usedSessions} ครั้ง (ไม่จำกัด)`
+                  : `คงเหลือ ${crs.totalSessions - crs.usedSessions} / ${crs.totalSessions} ครั้ง`;
+                const isLow = crs.limitType === 'limited' && (crs.totalSessions - crs.usedSessions) <= 1;
+                const catStyle = getCategoryStyle(crs.category);
+
+                return `
+                  <div class="flex items-center justify-between gap-2 bg-white/95 px-3 py-2 rounded-xl border border-ivory-200/70 ${catStyle.cardBorder}">
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-espresso-900 truncate">${crs.courseName}</p>
+                      <span class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-medium border ${catStyle.badge}">
+                        <span class="w-1.5 h-1.5 rounded-full ${catStyle.dot}"></span>
+                        <span class="truncate">${crs.category}</span>
+                      </span>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-num font-semibold ${
+                      isLow ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-ivory-100 text-espresso-900'
+                    }">
+                      ${remainText}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. CUSTOMER DETAIL MODAL (ALL COURSES & HISTORY)
+    // =========================================================================
+    function openCustomerDetail(customerId) {
+      const cust = customers.find(c => c.id === customerId);
+      if (!cust) return;
+
+      document.getElementById('modalCustomerHeader').innerHTML = `
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-espresso-900">${cust.name}</h3>
+          <p class="text-xs text-espresso-800/70 font-num mt-0.5">
+            📞 ${cust.phone} ${cust.lineId ? `• LINE: ${cust.lineId}` : ''}
+          </p>
+        </div>
+      `;
+
+      const body = document.getElementById('modalCustomerBody');
+      body.innerHTML = `
+        ${cust.allergyNote ? `
+          <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2">
+            <span>⚠️</span>
+            <div><strong>หมายเหตุผิว / ข้อควรระวัง:</strong> ${cust.allergyNote}</div>
+          </div>
+        ` : ''}
+
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-champagne-700">คอร์สทั้งหมดของลูกค้า (${cust.courses.length} รายการ)</h4>
+          <button onclick="closeModal('customerDetailModal'); openNewPurchaseModal('${cust.id}')" class="text-xs font-semibold text-champagne-700 hover:underline">
+            + ซื้อคอร์สเพิ่มให้ลูกค้านี้
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          ${cust.courses.map(crs => {
+            const remain = crs.limitType === 'unlimited' ? 'ไม่จำกัดครั้ง' : `${crs.totalSessions - crs.usedSessions} ครั้ง`;
+            const canUse = crs.limitType === 'unlimited' || (crs.totalSessions - crs.usedSessions) > 0;
+            const catStyle = getCategoryStyle(crs.category);
+
+            return `
+              <div class="bg-white rounded-2xl p-4 shadow-soft border border-ivory-200 ${catStyle.cardBorder} space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${catStyle.badge}">
+                      <span class="w-2 h-2 rounded-full ${catStyle.dot}"></span>
+                      <span>${crs.category}</span>
+                    </span>
+                    <h5 class="text-base font-bold text-espresso-900 mt-1.5">${crs.courseName}</h5>
+                    <p class="text-[11px] text-espresso-800/60 font-num mt-0.5">
+                      วันที่ซื้อ: ${formatThaiDate(crs.purchaseDate)} • ราคา ${crs.price.toLocaleString()} บ. • เจ้าของเคส: <strong>${crs.ownerStaff}</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-ivory-50 border border-ivory-200/70 text-center font-num">
+                  <div>
+                    <div class="text-[10px] text-espresso-800/60">ใช้ไปแล้ว</div>
+                    <div class="text-sm font-bold text-espresso-900">${crs.usedSessions} ครั้ง</div>
+                  </div>
+                  <div class="border-x border-ivory-200">
+                    <div class="text-[10px] text-espresso-800/60">คงเหลือ</div>
+                    <div class="text-sm font-bold text-champagne-700">${remain}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-espresso-800/60">วันหมดอายุ</div>
+                    <div class="text-xs font-semibold text-espresso-900 mt-0.5">${crs.expiryType === 'unlimited' ? 'ไม่จำกัด' : formatThaiDate(crs.expiryDate)}</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button
+                    onclick="openUseCourseModal('${cust.id}', '${crs.id}')"
+                    ${!canUse ? 'disabled' : ''}
+                    class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
+                      canUse
+                        ? 'gold-gradient text-white shadow-gold hover:opacity-95 active:scale-98'
+                        : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                    }"
+                  >
+                    <span>✍️ บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)</span>
+                  </button>
+                  <button
+                    onclick="openSheetPreview('${cust.id}', '${crs.id}')"
+                    class="py-2.5 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition"
+                    title="ดูแท็บ Google Sheet ของลูกค้า"
+                  >
+                    ดูชีตลูกค้า
+                  </button>
+                </div>
+
+                <div class="pt-2 border-t border-ivory-200/70">
+                  <p class="text-[11px] font-semibold text-espresso-800/70 mb-2">ประวัติการเข้ารับบริการ (${crs.logs.length} ครั้ง)</p>
+                  ${crs.logs.length === 0 ? `
+                    <p class="text-xs text-espresso-800/40 italic">ยังไม่มีประวัติการเข้ามาใช้บริการ</p>
+                  ` : `
+                    <div class="space-y-2">
+                      ${crs.logs.slice().reverse().map(log => `
+                        <div class="p-2.5 rounded-xl bg-ivory-50/90 border border-ivory-200 text-xs space-y-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-espresso-900 font-num">ครั้งที่ ${log.sessionNo} • ${formatThaiDate(log.date)} เวลา ${log.time}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium shrink-0">✓ เซ็นรับทราบแล้ว</span>
+                          </div>
+                          <p class="text-espresso-800/80">ผู้ทำ: <strong>${log.staff}</strong> • บริเวณ: <strong>${log.area}</strong></p>
+                          ${log.type === 'laser' ? `
+                            <p class="text-[11px] text-sky-900 bg-sky-50/70 px-2 py-1 rounded-lg font-num">
+                              สีผิว: ${log.skinTone} | พลังงาน: ${log.energy} | ความถี่: ${log.frequency} | คลื่น: ${log.wavelength} | ${log.shots}
+                            </p>
+                          ` : `
+                            <p class="text-[11px] text-amber-900 bg-amber-50/70 px-2 py-1 rounded-lg">
+                              ผิวก่อนทำ: ${log.skinBefore} | หลังทำ: ${log.skinAfter} | ยา: ${log.medication}
+                            </p>
+                          `}
+                          ${log.note ? `<p class="text-[11px] text-espresso-800/60">หมายเหตุ: ${log.note}</p>` : ''}
+                          ${log.signatureDataUrl ? `
+                            <div class="pt-1">
+                              <img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-10 bg-white border border-ivory-200 rounded-lg px-2 py-0.5 object-contain" />
+                            </div>
+                          ` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('customerDetailModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 5. RECORD COURSE USAGE MODAL + SIGNATURE PAD
+    // =========================================================================
+    let sigCanvas, sigCtx, isDrawing = false, hasSigned = false;
+
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signaturePad');
+      sigCtx = sigCanvas.getContext('2d');
+
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCanvas.width = rect.width * ratio;
+      sigCanvas.height = rect.height * ratio;
+      sigCtx.scale(ratio, ratio);
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      sigCtx.strokeStyle = '#2A211B';
+      hasSigned = false;
+      document.getElementById('sigPlaceholder').classList.remove('hidden');
+
+      const getPos = (e) => {
+        const r = sigCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const startDraw = (e) => {
+        isDrawing = true;
+        hasSigned = true;
+        document.getElementById('sigPlaceholder').classList.add('hidden');
+        const pos = getPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(pos.x, pos.y);
+      };
+
+      const draw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        sigCtx.lineTo(pos.x, pos.y);
+        sigCtx.stroke();
+      };
+
+      const endDraw = () => {
+        isDrawing = false;
+      };
+
+      sigCanvas.onmousedown = startDraw;
+      sigCanvas.onmousemove = draw;
+      window.onmouseup = endDraw;
+
+      sigCanvas.ontouchstart = startDraw;
+      sigCanvas.ontouchmove = draw;
+      sigCanvas.ontouchend = endDraw;
+    }
+
+    function clearSignature() {
+      if (!sigCanvas || !sigCtx) return;
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasSigned = false;
+      document.getElementById('sigPlaceholder').classList.remove('hidden');
+    }
+
+    function openUseCourseModal(customerId, courseId) {
+      const cust = customers.find(c => c.id === customerId);
+      const crs = cust?.courses.find(c => c.id === courseId);
+      if (!cust || !crs) return;
+
+      document.getElementById('useCustomerId').value = customerId;
+      document.getElementById('useCourseId').value = courseId;
+      document.getElementById('useModalTitle').textContent = `${cust.name} — ${crs.courseName}`;
+
+      const isLaser = crs.category.includes('เลเซอร์');
+      const clinicalContainer = document.getElementById('clinicalFieldsContainer');
+
+      if (isLaser) {
+        clinicalContainer.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-900">บันทึกค่าพลังงานและสภาพผิว (คอร์สเลเซอร์)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">Laser Log</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">บริเวณที่ทำ <span class="text-rose-500">*</span></label>
+              <input type="text" id="clinArea" required placeholder="เช่น รักแร้ 2 ข้าง, หนวด, ขาเต็ม" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">ระดับสีผิว (Fitzpatrick)</label>
+              <select id="clinSkinTone" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm">
+                <option value="Type II (ผิวขาว)">Type II (ผิวขาว)</option>
+                <option value="Type III (ผิวขาวเหลือง)" selected>Type III (ผิวขาวเหลือง)</option>
+                <option value="Type IV (ผิวสองสี/น้ำผึ้ง)">Type IV (ผิวสองสี/น้ำผึ้ง)</option>
+                <option value="Type V (ผิวคล้ำ)">Type V (ผิวคล้ำ)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">สภาพผิวก่อนทำ</label>
+            <input type="text" id="clinSkinBefore" placeholder="เช่น ผิวปกติ, ขนขึ้นบางลง, ผิวแห้งเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-espresso-800 mb-1">พลังงาน (J/cm²)</label>
+              <input type="text" id="clinEnergy" placeholder="14 J" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-espresso-800 mb-1">ความถี่ (Hz)</label>
+              <input type="text" id="clinFreq" placeholder="5 Hz" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-espresso-800 mb-1">คลื่น (nm)</label>
+              <input type="text" id="clinWave" value="808 nm" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-espresso-800 mb-1">จำนวนช็อต</label>
+              <input type="text" id="clinShots" placeholder="250 ช็อต" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุ / สภาพผิวหลังทำ (กรณีมีอาการแดง/แพ้)</label>
+            <input type="text" id="clinNote" placeholder="เช่น ปกติ / ชมพูระเรื่อเล็กน้อย ประคบเย็นและทาเจลแล้ว" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+          </div>
+        `;
+      } else {
+        clinicalContainer.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900">บันทึกสภาพผิวและการดูแลหลังแว็กซ์ (คอร์สแว็กซ์)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Waxing Log</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">บริเวณที่ทำ <span class="text-rose-500">*</span></label>
+              <input type="text" id="clinArea" required placeholder="เช่น ขาเต็ม, แขนเต็ม, บิกินี่, คิ้ว" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">การจ่ายยา / ผลิตภัณฑ์หลังทำ</label>
+              <select id="clinMedication" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm">
+                <option value="ไม่จ่ายยา (ทาโลชั่นบำรุงหลังแว็กซ์)">ไม่จ่ายยา (ทาโลชั่นบำรุงหลังแว็กซ์)</option>
+                <option value="ทายาแก้แพ้/ลดรอยแดงที่ร้าน (ไม่จ่ายยากลับ)">ทายาแก้แพ้/ลดรอยแดงที่ร้าน</option>
+                <option value="จ่ายยาทาลดอาการระคายเคืองกลับบ้าน">จ่ายยาทาลดอาการระคายเคืองกลับบ้าน</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">สภาพผิวก่อนทำ</label>
+              <input type="text" id="clinSkinBefore" placeholder="เช่น ผิวปกติ, ผิวแห้ง, ขนคุดเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">สภาพผิวหลังทำ</label>
+              <input type="text" id="clinSkinAfter" placeholder="เช่น เรียบเนียนปกติ, แดงตามรูขุมขนเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุเพิ่มเติม</label>
+            <input type="text" id="clinNote" placeholder="รายละเอียดเพิ่มเติมหรือคำแนะนำลูกค้า" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+          </div>
+        `;
+      }
+
+      document.getElementById('useCourseModal').classList.remove('hidden');
+      startLiveClock();
+      setTimeout(initSignaturePad, 50);
+    }
+
+    async function submitCourseUsage(e) {
+      e.preventDefault();
+      if (!hasSigned) {
+        showToast('⚠️ กรุณาให้ลูกค้าเซ็นรับทราบในช่องลายเซ็นก่อนบันทึก');
+        return;
+      }
+
+      const customerId = document.getElementById('useCustomerId').value;
+      const courseId = document.getElementById('useCourseId').value;
+      const cust = customers.find(c => c.id === customerId);
+      const crs = cust?.courses.find(c => c.id === courseId);
+      if (!cust || !crs) return;
+
+      const isLaser = crs.category.includes('เลเซอร์');
+      crs.usedSessions += 1;
+
+      const sigDataUrl = sigCanvas ? sigCanvas.toDataURL('image/png') : '';
+
+      const newLog = {
+        sessionNo: crs.usedSessions,
+        date: document.getElementById('useDate').value,
+        time: document.getElementById('useTime').value,
+        staff: document.getElementById('useStaff').value,
+        type: isLaser ? 'laser' : 'wax',
+        area: document.getElementById('clinArea').value,
+        skinBefore: document.getElementById('clinSkinBefore')?.value || '-',
+        note: document.getElementById('clinNote')?.value || '',
+        signed: true,
+        signatureDataUrl: sigDataUrl
+      };
+
+      if (isLaser) {
+        newLog.skinTone = document.getElementById('clinSkinTone').value;
+        newLog.energy = document.getElementById('clinEnergy').value || '-';
+        newLog.frequency = document.getElementById('clinFreq').value || '-';
+        newLog.wavelength = document.getElementById('clinWave').value || '-';
+        newLog.shots = document.getElementById('clinShots').value || '-';
+      } else {
+        newLog.skinAfter = document.getElementById('clinSkinAfter').value || '-';
+        newLog.medication = document.getElementById('clinMedication').value;
+      }
+
+      crs.logs.push(newLog);
+      persistCustomers();
+
+      const synced = await syncToGoogleSheet({
+        action: 'record_usage',
+        customer: { id: cust.id, name: cust.name, phone: cust.phone },
+        course: {
+          id: crs.id,
+          category: crs.category,
+          courseName: crs.courseName,
+          usedSessions: crs.usedSessions,
+          totalSessions: crs.totalSessions,
+          limitType: crs.limitType
+        },
+        log: newLog
+      });
+
+      stopLiveClock();
+      closeModal('useCourseModal');
+      renderCustomerList();
+      renderDriveTree();
+      openCustomerDetail(customerId);
+      showToast(synced
+        ? `✅ บันทึกตัดคอร์สและซิงค์เข้าชีต "${cust.name}" เรียบร้อย`
+        : `✅ บันทึกตัดคอร์ส "${cust.name}" เรียบร้อย (บันทึกในเครื่อง)`
+      );
+    }
+
+    // =========================================================================
+    // 6. NEW PURCHASE MODAL (EXISTING / NEW CUSTOMER)
+    // =========================================================================
+    function openNewPurchaseModal(preselectCustomerId = '') {
+      const selectEl = document.getElementById('purchaseExistingCustomer');
+      selectEl.innerHTML = customers.map(c =>
+        `<option value="${c.id}" ${c.id === preselectCustomerId ? 'selected' : ''}>${c.name} (${c.phone})</option>`
+      ).join('');
+
+      const now = new Date();
+      document.getElementById('purchaseDate').value = getLocalDateStr(now);
+
+      const nextYear = new Date(now);
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+      document.getElementById('purchaseExpiryDate').value = getLocalDateStr(nextYear);
+
+      setPurchaseCustomerMode('existing');
+      document.getElementById('newPurchaseModal').classList.remove('hidden');
+    }
+
+    function setPurchaseCustomerMode(mode) {
+      purchaseCustomerMode = mode;
+      const btnEx = document.getElementById('btnModeExisting');
+      const btnNew = document.getElementById('btnModeNew');
+      const secEx = document.getElementById('existingCustomerSection');
+      const secNew = document.getElementById('newCustomerSection');
+
+      if (mode === 'existing') {
+        btnEx.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-xs transition';
+        btnNew.className = 'py-2 rounded-lg text-xs font-medium text-espresso-800/70 transition';
+        secEx.classList.remove('hidden');
+        secNew.classList.add('hidden');
+        document.getElementById('newCustName').required = false;
+        document.getElementById('newCustPhone').required = false;
+      } else {
+        btnNew.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-xs transition';
+        btnEx.className = 'py-2 rounded-lg text-xs font-medium text-espresso-800/70 transition';
+        secNew.classList.remove('hidden');
+        secEx.classList.add('hidden');
+        document.getElementById('newCustName').required = true;
+        document.getElementById('newCustPhone').required = true;
+      }
+    }
+
+    function toggleSessionCountInput() {
+      const type = document.getElementById('purchaseLimitType').value;
+      document.getElementById('sessionCountWrapper').classList.toggle('opacity-40', type === 'unlimited');
+      document.getElementById('purchaseTotalSessions').disabled = (type === 'unlimited');
+    }
+
+    function toggleExpiryDateInput() {
+      const type = document.getElementById('purchaseExpiryType').value;
+      document.getElementById('expiryDateWrapper').classList.toggle('opacity-40', type === 'unlimited');
+      document.getElementById('purchaseExpiryDate').disabled = (type === 'unlimited');
+    }
+
+    async function submitNewPurchase(e) {
+      e.preventDefault();
+      let targetCustomer;
+
+      if (purchaseCustomerMode === 'new') {
+        const name = document.getElementById('newCustName').value.trim();
+        const phone = document.getElementById('newCustPhone').value.trim();
+        targetCustomer = {
+          id: 'CUST-' + String(customers.length + 1).padStart(3, '0'),
+          name,
+          phone,
+          lineId: document.getElementById('newCustLine').value.trim(),
+          allergyNote: document.getElementById('newCustAllergy').value.trim(),
+          courses: []
+        };
+        customers.unshift(targetCustomer);
+      } else {
+        const custId = document.getElementById('purchaseExistingCustomer').value;
+        targetCustomer = customers.find(c => c.id === custId);
+      }
+
+      if (!targetCustomer) return;
+
+      const limitType = document.getElementById('purchaseLimitType').value;
+      const expiryType = document.getElementById('purchaseExpiryType').value;
+
+      const newCourse = {
+        id: 'CRS-' + Date.now(),
+        category: document.getElementById('purchaseCategory').value,
+        courseName: document.getElementById('purchaseCourseName').value.trim(),
+        limitType,
+        totalSessions: limitType === 'unlimited' ? 0 : Number(document.getElementById('purchaseTotalSessions').value || 1),
+        usedSessions: 0,
+        price: Number(document.getElementById('purchasePrice').value || 0),
+        purchaseDate: document.getElementById('purchaseDate').value,
+        expiryType,
+        expiryDate: expiryType === 'unlimited' ? '' : document.getElementById('purchaseExpiryDate').value,
+        ownerStaff: document.getElementById('purchaseOwnerStaff').value,
+        logs: []
+      };
+
+      targetCustomer.courses.unshift(newCourse);
+      persistCustomers();
+
+      await syncToGoogleSheet({
+        action: 'create_course',
+        customer: targetCustomer,
+        course: newCourse
+      });
+
+      closeModal('newPurchaseModal');
+      renderCustomerList();
+      renderDriveTree();
+      showToast(`✅ เปิดบิลคอร์สใหม่ให้ ${targetCustomer.name} เรียบร้อย`);
+    }
+
+    // =========================================================================
+    // 7. GOOGLE DRIVE & GOOGLE SHEET STRUCTURE SIMULATOR
+    // =========================================================================
+    function renderDriveTree() {
+      const container = document.getElementById('driveTreeContainer');
+      const categories = COURSE_CATEGORIES.slice(1);
+
+      container.innerHTML = categories.map(cat => {
+        const matchingEntries = [];
+        customers.forEach(c => {
+          c.courses.filter(crs => crs.category === cat).forEach(crs => {
+            matchingEntries.push({ customer: c, course: crs });
+          });
+        });
+        const catStyle = getCategoryStyle(cat);
+
+        return `
+          <div class="rounded-2xl border p-3.5 space-y-2.5 ${catStyle.folderBg}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 font-semibold text-sm text-espresso-900">
+                <span class="w-3 h-3 rounded-full ${catStyle.dot}"></span>
+                <span>📁 ${cat}</span>
+              </div>
+              <span class="text-xs font-num px-2 py-0.5 rounded-full bg-white/90 border font-semibold ${catStyle.badge}">${matchingEntries.length} แท็บลูกค้า</span>
+            </div>
+
+            <div class="pl-4 border-l-2 border-espresso-800/15 space-y-1.5">
+              ${matchingEntries.length === 0 ? `
+                <p class="text-xs text-espresso-800/40 italic">ยังไม่มีลูกค้าในโฟลเดอร์นี้</p>
+              ` : matchingEntries.map(item => `
+                <button
+                  onclick="openSheetPreview('${item.customer.id}', '${item.course.id}')"
+                  class="w-full flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-ivory-200 hover:border-emerald-400 text-left transition"
+                >
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-emerald-900 truncate">📄 แท็บ: ${item.customer.name} (${item.customer.phone})</p>
+                    <p class="text-[11px] text-espresso-800/60 truncate">${item.course.courseName}</p>
+                  </div>
+                  <span class="text-[11px] text-emerald-700 font-semibold shrink-0 ml-2">เปิดดูชีต →</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSheetPreview(customerId, courseId) {
+      const cust = customers.find(c => c.id === customerId);
+      const crs = cust?.courses.find(c => c.id === courseId);
+      if (!cust || !crs) return;
+
+      const isLaser = crs.category.includes('เลเซอร์');
+      document.getElementById('sheetFolderBreadcrumb').textContent = `Google Drive / DADA WAX - คอร์สลูกค้า / ${crs.category}`;
+      document.getElementById('sheetTabTitle').textContent = `แท็บชีต: ${cust.name} (${cust.phone})`;
+
+      const body = document.getElementById('sheetPreviewBody');
+      body.innerHTML = `
+        <div class="space-y-4 text-xs">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 font-num">
+            <div>
+              <span class="text-slate-400 block">ชื่อลูกค้า / เบอร์โทร</span>
+              <strong class="text-slate-800">${cust.name} (${cust.phone})</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block">คอร์สที่ซื้อ / ราคา</span>
+              <strong class="text-slate-800">${crs.courseName} (${crs.price.toLocaleString()} บ.)</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block">จำนวนใช้ / คงเหลือ</span>
+              <strong class="text-emerald-700">${
+                crs.limitType === 'unlimited'
+                  ? `ใช้ไปแล้ว ${crs.usedSessions} ครั้ง (ไม่จำกัด)`
+                  : `ใช้ ${crs.usedSessions} / คงเหลือ ${crs.totalSessions - crs.usedSessions} (จาก ${crs.totalSessions})`
+              }</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block">ผู้ปิดการขาย / หมดอายุ</span>
+              <strong class="text-slate-800">${crs.ownerStaff} • ${crs.expiryType === 'unlimited' ? 'ไม่จำกัด' : formatThaiDate(crs.expiryDate)}</strong>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-900 text-white text-[11px]">
+                  <th class="p-2.5 border-r border-emerald-800">ครั้งที่</th>
+                  <th class="p-2.5 border-r border-emerald-800">วันที่</th>
+                  <th class="p-2.5 border-r border-emerald-800">เวลา</th>
+                  <th class="p-2.5 border-r border-emerald-800">ผู้ทำบริการ</th>
+                  <th class="p-2.5 border-r border-emerald-800">บริเวณที่ทำ</th>
+                  ${isLaser ? `
+                    <th class="p-2.5 border-r border-emerald-800">ระดับสีผิว</th>
+                    <th class="p-2.5 border-r border-emerald-800">ผิวก่อนทำ</th>
+                    <th class="p-2.5 border-r border-emerald-800">พลังงาน/ความถี่/คลื่น/ช็อต</th>
+                  ` : `
+                    <th class="p-2.5 border-r border-emerald-800">ผิวก่อนทำ</th>
+                    <th class="p-2.5 border-r border-emerald-800">ผิวหลังทำ</th>
+                    <th class="p-2.5 border-r border-emerald-800">การจ่ายยา</th>
+                  `}
+                  <th class="p-2.5 border-r border-emerald-800">หมายเหตุ</th>
+                  <th class="p-2.5">ลายเซ็นลูกค้า</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-num">
+                ${crs.logs.length === 0 ? `
+                  <tr><td colspan="10" class="p-4 text-center text-slate-400">ยังไม่มีรายการบันทึกการใช้บริการในแท็บนี้</td></tr>
+                ` : crs.logs.map(l => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-2.5 border-r border-slate-200 font-semibold">${l.sessionNo}</td>
+                    <td class="p-2.5 border-r border-slate-200">${formatThaiDate(l.date)}</td>
+                    <td class="p-2.5 border-r border-slate-200">${l.time}</td>
+                    <td class="p-2.5 border-r border-slate-200">${l.staff}</td>
+                    <td class="p-2.5 border-r border-slate-200">${l.area}</td>
+                    ${isLaser ? `
+                      <td class="p-2.5 border-r border-slate-200">${l.skinTone}</td>
+                      <td class="p-2.5 border-r border-slate-200">${l.skinBefore}</td>
+                      <td class="p-2.5 border-r border-slate-200">${l.energy} / ${l.frequency} / ${l.wavelength} / ${l.shots}</td>
+                    ` : `
+                      <td class="p-2.5 border-r border-slate-200">${l.skinBefore}</td>
+                      <td class="p-2.5 border-r border-slate-200">${l.skinAfter}</td>
+                      <td class="p-2.5 border-r border-slate-200">${l.medication}</td>
+                    `}
+                    <td class="p-2.5 border-r border-slate-200">${l.note || '-'}</td>
+                    <td class="p-2.5 text-emerald-700 font-semibold">✓ เซ็นรับทราบ</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('sheetPreviewModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. GAS WEB APP CONFIG & CODE GENERATOR
+    // =========================================================================
+    const GAS_COURSE_SCRIPT = `function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const rootFolder = getOrCreateFolder_('DADA WAX - คอร์สลูกค้า');
+    const categoryFolder = getOrCreateFolderIn_(rootFolder, data.course.category);
+
+    const sheetTitle = 'คอร์ส - ' + data.course.category;
+    const ss = getOrCreateSpreadsheetIn_(categoryFolder, sheetTitle);
+    const tabName = (data.customer.name + ' (' + data.customer.phone + ')').slice(0, 95);
+    const tab = getOrCreateCustomerTab_(ss, tabName, data.course.category);
+
+    if (data.action === 'create_course') {
+      tab.getRange('B2').setValue(data.course.courseName);
+      tab.getRange('D2').setValue(data.course.price);
+      tab.getRange('F2').setValue(data.course.limitType === 'unlimited' ? 'ไม่จำกัด' : data.course.totalSessions);
+      tab.getRange('H2').setValue(data.course.ownerStaff);
+      tab.getRange('J2').setValue(data.course.expiryType === 'unlimited' ? 'ไม่จำกัด' : data.course.expiryDate);
+    } else if (data.action === 'record_usage') {
+      const l = data.log;
+      const nextRow = Math.max(6, tab.getLastRow() + 1);
+      tab.getRange(nextRow, 1, 1, 10).setValues([[
+        l.sessionNo,
+        l.date,
+        l.time,
+        l.staff,
+        l.area,
+        l.type === 'laser' ? (l.skinTone + ' | ' + l.skinBefore) : l.skinBefore,
+        l.type === 'laser' ? (l.energy + ' / ' + l.frequency + ' / ' + l.wavelength + ' / ' + l.shots) : l.skinAfter,
+        l.type === 'laser' ? '-' : l.medication,
+        l.note || '-',
+        l.signed ? 'เซ็นรับทราบแล้ว' : '-'
+      ]]);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getOrCreateFolder_(name) {
+  const it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
+}
+
+function getOrCreateFolderIn_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function getOrCreateSpreadsheetIn_(folder, title) {
+  const files = folder.getFilesByName(title);
+  if (files.hasNext()) return SpreadsheetApp.openById(files.next().getId());
+  const ss = SpreadsheetApp.create(title);
+  DriveApp.getFileById(ss.getId()).moveTo(folder);
+  return ss;
+}
+
+function getOrCreateCustomerTab_(ss, tabName, category) {
+  let tab = ss.getSheetByName(tabName);
+  if (!tab) {
+    tab = ss.insertSheet(tabName);
+    tab.getRange('A1:J2').setValues([
+      ['แพ็กเกจ', '', 'ราคา', '', 'จำนวนครั้ง', '', 'เจ้าของเคส', '', 'วันหมดอายุ', ''],
+      ['-', '', 0, '', 0, '', '-', '', '-', '']
+    ]);
+    tab.getRange('A5:J5').setValues([[
+      'ครั้งที่', 'วันที่', 'เวลา', 'ผู้ทำบริการ', 'บริเวณที่ทำ',
+      'สีผิว/ผิวก่อนทำ', 'พลังงาน/ผิวหลังทำ', 'การจ่ายยา', 'หมายเหตุ', 'ลายเซ็นลูกค้า'
+    ]]);
+  }
+  return tab;
+}`;
+
+    function openSyncConfigModal() {
+      document.getElementById('gasWebAppUrlInput').value = gasWebAppUrl;
+      document.getElementById('gasCourseCodeBox').value = GAS_COURSE_SCRIPT;
+      document.getElementById('syncConfigModal').classList.remove('hidden');
+    }
+
+    function saveGasWebAppUrl() {
+      gasWebAppUrl = document.getElementById('gasWebAppUrlInput').value.trim();
+      localStorage.setItem(GAS_URL_KEY, gasWebAppUrl);
+      updateSyncBadge();
+      closeModal('syncConfigModal');
+      showToast(gasWebAppUrl ? '✅ บันทึกลิงก์ Google Apps Script เรียบร้อย' : 'ℹ️ เปลี่ยนกลับเป็นโหมดทดลองในเครื่อง');
+    }
+
+    function copyGasCourseCode() {
+      const box = document.getElementById('gasCourseCodeBox');
+      box.select();
+      document.execCommand('copy');
+      showToast('✅ คัดลอกโค้ด Google Apps Script แล้ว');
+    }
+
+    // =========================================================================
+    // 9. NAVIGATION & UI UTILITIES
+    // =========================================================================
+    function switchMainTab(tab) {
+      const dirView = document.getElementById('directoryView');
+      const driveView = document.getElementById('driveStructureView');
+      const navDir = document.getElementById('navDirectory');
+      const navDrive = document.getElementById('navDrive');
+
+      if (tab === 'directory') {
+        dirView.classList.remove('hidden');
+        driveView.classList.add('hidden');
+        navDir.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-champagne-600 bg-ivory-100 font-semibold transition';
+        navDrive.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition';
+      } else {
+        dirView.classList.add('hidden');
+        driveView.classList.remove('hidden');
+        renderDriveTree();
+        navDrive.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-champagne-600 bg-ivory-100 font-semibold transition';
+        navDir.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition';
+      }
+    }
+
+    function closeModal(modalId) {
+      if (modalId === 'useCourseModal') {
+        stopLiveClock();
+      }
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSyncBadge();
+      renderCategoryPills();
+      renderCustomerList();
+      renderDriveTree();
+    });
+  </script>
+</body>
+</html>
