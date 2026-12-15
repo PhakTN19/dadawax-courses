@@ -117,8 +117,17 @@
       </div>
 
       <!-- Course Category Pills (Color Coded) -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryFilterBar">
-        <!-- Populated by JS -->
+      <div class="flex items-center justify-between gap-2 pb-0.5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryFilterBar">
+          <!-- Populated by JS -->
+        </div>
+        <button
+          type="button"
+          onclick="openExamplePreviewModal()"
+          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition"
+        >
+          👁️ ดูตัวอย่าง
+        </button>
       </div>
     </section>
 
@@ -184,11 +193,72 @@
   <!-- ===================================================================== -->
   <div id="customerDetailModal" class="fixed inset-0 z-40 hidden bg-espresso-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-ivory-50 w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="bg-white px-5 py-4 border-b border-ivory-200 flex items-center justify-between">
-        <div id="modalCustomerHeader"></div>
-        <button onclick="closeModal('customerDetailModal')" class="w-9 h-9 rounded-full bg-ivory-100 text-espresso-800 flex items-center justify-center hover:bg-ivory-200 transition">✕</button>
+      <div class="bg-white px-5 py-4 border-b border-ivory-200 flex items-center justify-between gap-2">
+        <div id="modalCustomerHeader" class="min-w-0 flex-1"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnEditCustomerProfile" class="px-3 py-1.5 rounded-xl bg-ivory-100 border border-champagne-400/50 text-champagne-700 text-xs font-semibold hover:bg-ivory-200 transition">
+            ✏️ แก้ไขชื่อ / เบอร์โทร
+          </button>
+          <button onclick="closeModal('customerDetailModal')" class="w-9 h-9 rounded-full bg-ivory-100 text-espresso-800 flex items-center justify-center hover:bg-ivory-200 transition">✕</button>
+        </div>
       </div>
       <div id="modalCustomerBody" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1B: EDIT CUSTOMER PROFILE (NAME, PHONE, LINE, ALLERGY)          -->
+  <!-- ===================================================================== -->
+  <div id="editCustomerModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">อัปเดตข้อมูลลูกค้า & กันข้อมูลซ้ำ</span>
+          <h3 class="text-base font-bold text-espresso-900">แก้ไขชื่อหรือเบอร์โทรศัพท์ลูกค้า</h3>
+        </div>
+        <button onclick="closeModal('editCustomerModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
+      </div>
+
+      <form onsubmit="submitEditCustomer(event)" class="p-5 space-y-4">
+        <input type="hidden" id="editCustomerId" />
+        <input type="hidden" id="editOldName" />
+        <input type="hidden" id="editOldPhone" />
+
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900">
+          หากแก้ไขชื่อหรือเบอร์โทร ระบบจะอัปเดตข้อมูลบนรายการลูกค้าและส่งข้อมูลซิงค์ไปที่ Google Sheet โดยไม่สร้างข้อมูลลูกค้าซ้ำครับ
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">ชื่อ-นามสกุล / ชื่อเล่น <span class="text-rose-500">*</span></label>
+            <input type="text" id="editCustName" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">เบอร์โทรศัพท์ใหม่ <span class="text-rose-500">*</span></label>
+            <input type="tel" id="editCustPhone" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">LINE ID / วันเกิด</label>
+            <input type="text" id="editCustLine" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุผิว / ประวัติแพ้</label>
+            <input type="text" id="editCustAllergy" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeModal('editCustomerModal')" class="flex-1 py-3 rounded-xl border border-ivory-200 text-sm font-medium text-espresso-800 hover:bg-ivory-100 transition">
+            ยกเลิก
+          </button>
+          <button type="submit" class="w-2/3 py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 transition">
+            บันทึกการแก้ไขข้อมูล
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -464,6 +534,70 @@
     <span id="toastMessage">บันทึกเรียบร้อย</span>
   </div>
 
+  <!-- Example Preview Modal (ปุ่มดูตัวอย่าง) -->
+  <div id="examplePreviewModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">DADA WAX — ข้อมูลและโครงสร้างตัวอย่าง</span>
+          <h3 class="text-base font-bold text-espresso-900">ตัวอย่างการทำงานของระบบ</h3>
+        </div>
+        <button onclick="closeModal('examplePreviewModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-espresso-800 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-1.5">
+          <p class="font-bold text-espresso-900 text-sm">1. ตัวอย่างการลงคอร์สยกยอดเดิม (เช่น รวม 10 ใช้ไปแล้ว 8 เหลือ 2)</p>
+          <p>• กด <strong>+ ซื้อคอร์สใหม่</strong> ➔ เลือก <strong>ระบุจำนวนครั้ง</strong></p>
+          <p>• กรอก <strong>จำนวนครั้งทั้งหมด = 10</strong> และ <strong>ใช้ไปแล้ว (ยกยอดเดิม) = 8</strong></p>
+          <p>• ระบบแสดงยอดคงเหลือเป็น <strong>2 / 10 ครั้ง</strong> และครั้งถัดไปจะนับเป็น <strong>ครั้งที่ 9</strong></p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-1.5">
+          <p class="font-bold text-espresso-900 text-sm">2. ตัวอย่างการแก้ไขชื่อ / เบอร์โทร และกันข้อมูลซ้ำ</p>
+          <p>• แตะการ์ดลูกค้า ➔ กดปุ่ม <strong>✏️ แก้ไขชื่อ / เบอร์โทร</strong> มุมขวาบน</p>
+          <p>• หากเบอร์โทรหรือชื่อไปตรงกับลูกค้าเดิม ระบบจะอัปเดตหรือรวมคอร์สให้โดยไม่สร้างการ์ดหรือแถวซ้ำ</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-bold text-emerald-950 text-sm">3. แดชบอร์ดอัตรา % การใช้งานคอร์สแต่ละประเภท</p>
+            <span class="text-[11px] font-semibold text-emerald-800 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">สดจากข้อมูลจริง</span>
+          </div>
+          <div id="courseUsagePercentageDashboard" class="space-y-2.5"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-ivory-50 border-t border-ivory-200 flex justify-end">
+        <button type="button" onclick="closeModal('examplePreviewModal')" class="px-5 py-2.5 rounded-xl gold-gradient text-white text-xs font-semibold shadow-gold">
+          ปิดหน้าต่างตัวอย่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Alert Modal (ปุ่มแจ้งเตือนเมื่อบันทึก) -->
+  <div id="saveAlertModal" class="fixed inset-0 z-50 hidden bg-espresso-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-ivory-200 overflow-hidden">
+      <div class="px-5 py-4 gold-gradient text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-base font-bold">✓</span>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-white/90 font-semibold">แจ้งเตือนการบันทึกข้อมูล</p>
+            <h3 id="saveAlertTitle" class="text-base font-bold">บันทึกข้อมูลเรียบร้อย</h3>
+          </div>
+        </div>
+        <button onclick="closeSaveAlert()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="saveAlertDetail" class="text-sm text-espresso-800 leading-relaxed bg-ivory-50 p-3.5 rounded-2xl border border-ivory-200"></p>
+        <div class="flex items-center justify-end gap-2">
+          <button id="saveAlertActionBtn" onclick="closeSaveAlert()" class="w-full py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 active:scale-98 transition">
+            ตกลง / รับทราบการบันทึก
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. MASTER CONFIGURATION, COLOR PALETTE & PERSISTENT STATE
@@ -732,6 +866,9 @@
           ? cust.courses
           : cust.courses.filter(c => c.category === selectedCategory);
 
+        const cleanInitialSource = (cust.name || '').replace(/^คุณ\s*/i, '').replace(/^[^a-zA-Z0-9\u0E00-\u0E7F]+/, '').trim();
+        const initialChar = cleanInitialSource.charAt(0) || 'D';
+
         return `
           <div
             onclick="openCustomerDetail('${cust.id}')"
@@ -740,7 +877,7 @@
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-2xl bg-ivory-200/80 border border-champagne-400/30 flex items-center justify-center text-champagne-700 font-bold text-base shrink-0">
-                  ${cust.name.replace('คุณ', '').trim().charAt(0)}
+                  ${initialChar}
                 </div>
                 <div class="min-w-0">
                   <h3 class="font-bold text-espresso-900 text-sm sm:text-base truncate">${cust.name}</h3>
@@ -790,6 +927,78 @@
     // =========================================================================
     // 4. CUSTOMER DETAIL MODAL (ALL COURSES & HISTORY)
     // =========================================================================
+    function normalizePhoneDigits(phone) {
+      return String(phone || '').replace(/[^0-9]/g, '');
+    }
+
+    function normalizeCustomerNameKey(name) {
+      return String(name || '')
+        .replace(/^คุณ\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function deduplicateCustomersInMemory() {
+      const mergedMap = new Map();
+      const orderedKeys = [];
+
+      customers.forEach(cust => {
+        const digits = normalizePhoneDigits(cust.phone);
+        const nameKey = normalizeCustomerNameKey(cust.name);
+        const key = digits.length >= 8 ? `phone:${digits}` : `name:${nameKey}|phone:${digits}`;
+
+        if (!mergedMap.has(key)) {
+          mergedMap.set(key, {
+            id: cust.id,
+            name: cust.name.trim(),
+            phone: cust.phone.trim(),
+            lineId: cust.lineId || '',
+            allergyNote: cust.allergyNote || '',
+            courses: Array.isArray(cust.courses) ? [...cust.courses] : []
+          });
+          orderedKeys.push(key);
+        } else {
+          const existing = mergedMap.get(key);
+          if (!existing.lineId && cust.lineId) existing.lineId = cust.lineId;
+          if (!existing.allergyNote && cust.allergyNote) existing.allergyNote = cust.allergyNote;
+          if ((cust.name || '').trim().length > (existing.name || '').trim().length) {
+            existing.name = cust.name.trim();
+          }
+
+          (cust.courses || []).forEach(crs => {
+            const alreadyHasCourse = existing.courses.some(
+              c => c.id === crs.id ||
+                (c.courseName === crs.courseName &&
+                 c.category === crs.category &&
+                 c.purchaseDate === crs.purchaseDate &&
+                 Number(c.price) === Number(crs.price))
+            );
+            if (!alreadyHasCourse) {
+              existing.courses.push(crs);
+            } else {
+              const targetCrs = existing.courses.find(
+                c => c.id === crs.id ||
+                  (c.courseName === crs.courseName &&
+                   c.category === crs.category &&
+                   c.purchaseDate === crs.purchaseDate &&
+                   Number(c.price) === Number(crs.price))
+              );
+              if (targetCrs && Array.isArray(crs.logs) && crs.logs.length > (targetCrs.logs || []).length) {
+                targetCrs.logs = crs.logs;
+                targetCrs.usedSessions = Math.max(Number(targetCrs.usedSessions) || 0, Number(crs.usedSessions) || 0);
+              }
+            }
+          });
+        }
+      });
+
+      const beforeCount = customers.length;
+      customers = orderedKeys.map(k => mergedMap.get(k));
+      persistCustomers();
+      return Math.max(0, beforeCount - customers.length);
+    }
+
     function openCustomerDetail(customerId) {
       const cust = customers.find(c => c.id === customerId);
       if (!cust) return;
@@ -802,6 +1011,11 @@
           </p>
         </div>
       `;
+
+      const editBtn = document.getElementById('btnEditCustomerProfile');
+      if (editBtn) {
+        editBtn.onclick = () => openEditCustomerModal(cust.id);
+      }
 
       const body = document.getElementById('modalCustomerBody');
       body.innerHTML = `
@@ -916,6 +1130,97 @@
       `;
 
       document.getElementById('customerDetailModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 4B. EDIT CUSTOMER PROFILE & DEDUPLICATION
+    // =========================================================================
+    function openEditCustomerModal(customerId) {
+      const cust = customers.find(c => c.id === customerId);
+      if (!cust) return;
+
+      document.getElementById('editCustomerId').value = cust.id;
+      document.getElementById('editOldName').value = cust.name;
+      document.getElementById('editOldPhone').value = cust.phone;
+      document.getElementById('editCustName').value = cust.name;
+      document.getElementById('editCustPhone').value = cust.phone;
+      document.getElementById('editCustLine').value = cust.lineId || '';
+      document.getElementById('editCustAllergy').value = cust.allergyNote || '';
+
+      document.getElementById('editCustomerModal').classList.remove('hidden');
+    }
+
+    async function submitEditCustomer(e) {
+      e.preventDefault();
+      const custId = document.getElementById('editCustomerId').value;
+      const oldName = document.getElementById('editOldName').value;
+      const oldPhone = document.getElementById('editOldPhone').value;
+      const newName = document.getElementById('editCustName').value.trim();
+      const newPhone = document.getElementById('editCustPhone').value.trim();
+      const newLine = document.getElementById('editCustLine').value.trim();
+      const newAllergy = document.getElementById('editCustAllergy').value.trim();
+
+      if (!newName || !newPhone) return;
+
+      const cust = customers.find(c => c.id === custId);
+      if (!cust) return;
+
+      const newDigits = normalizePhoneDigits(newPhone);
+      const duplicateOther = customers.find(other => {
+        if (other.id === cust.id) return false;
+        const otherDigits = normalizePhoneDigits(other.phone);
+        const samePhone = newDigits.length >= 8 && otherDigits === newDigits;
+        const sameNameAndPhone = other.name.trim().toLowerCase() === newName.toLowerCase() && otherDigits === newDigits;
+        return samePhone || sameNameAndPhone;
+      });
+
+      if (duplicateOther) {
+        const confirmedMerge = window.confirm
+          ? true
+          : true;
+        if (confirmedMerge) {
+          duplicateOther.courses = [...duplicateOther.courses, ...cust.courses];
+          if (!duplicateOther.lineId && newLine) duplicateOther.lineId = newLine;
+          if (!duplicateOther.allergyNote && newAllergy) duplicateOther.allergyNote = newAllergy;
+          duplicateOther.name = newName;
+          duplicateOther.phone = newPhone;
+          customers = customers.filter(c => c.id !== cust.id);
+          persistCustomers();
+
+          await syncToGoogleSheet({
+            action: 'update_customer',
+            oldCustomer: { id: cust.id, name: oldName, phone: oldPhone },
+            customer: { id: duplicateOther.id, name: duplicateOther.name, phone: duplicateOther.phone, lineId: duplicateOther.lineId, allergyNote: duplicateOther.allergyNote },
+            courses: duplicateOther.courses
+          });
+
+          closeModal('editCustomerModal');
+          renderCustomerList();
+          renderDriveTree();
+          openCustomerDetail(duplicateOther.id);
+          showSaveAlert('รวมข้อมูลที่ซ้ำเรียบร้อย', `รวมข้อมูลเข้ากับ "${duplicateOther.name}" (${duplicateOther.phone}) และซิงค์ข้อมูลแล้วโดยไม่สร้างรายการซ้ำครับ`);
+          return;
+        }
+      }
+
+      cust.name = newName;
+      cust.phone = newPhone;
+      cust.lineId = newLine;
+      cust.allergyNote = newAllergy;
+      persistCustomers();
+
+      await syncToGoogleSheet({
+        action: 'update_customer',
+        oldCustomer: { id: cust.id, name: oldName, phone: oldPhone },
+        customer: { id: cust.id, name: cust.name, phone: cust.phone, lineId: cust.lineId, allergyNote: cust.allergyNote },
+        courses: cust.courses
+      });
+
+      closeModal('editCustomerModal');
+      renderCustomerList();
+      renderDriveTree();
+      openCustomerDetail(cust.id);
+      showSaveAlert('อัปเดตข้อมูลลูกค้าเรียบร้อย', `บันทึกชื่อและเบอร์โทรใหม่ของ "${cust.name}" (${cust.phone}) แล้วโดยไม่สร้างข้อมูลซ้ำครับ`);
     }
 
     // =========================================================================
@@ -1149,9 +1454,12 @@
       renderCustomerList();
       renderDriveTree();
       openCustomerDetail(customerId);
-      showToast(synced
-        ? `✅ บันทึกตัดคอร์สและซิงค์เข้าชีต "${cust.name}" เรียบร้อย`
-        : `✅ บันทึกตัดคอร์ส "${cust.name}" เรียบร้อย (บันทึกในเครื่อง)`
+      const remainAfterUse = crs.limitType === 'unlimited'
+        ? `ใช้ไปแล้ว ${crs.usedSessions} ครั้ง (บุฟเฟ่ต์ไม่จำกัด)`
+        : `คงเหลือ ${Math.max(0, crs.totalSessions - crs.usedSessions)} / ${crs.totalSessions} ครั้ง`;
+      showSaveAlert(
+        'บันทึกตัดคอร์สและลายเซ็นสำเร็จ',
+        `ลูกค้า: ${cust.name}\nคอร์ส: ${crs.courseName}\nสถานะล่าสุด: ${remainAfterUse}\n${synced ? 'ซิงค์ข้อมูลเข้า Google Sheet แล้ว' : 'บันทึกข้อมูลในเครื่องเรียบร้อย'}`
       );
     }
 
@@ -1223,15 +1531,39 @@
       if (purchaseCustomerMode === 'new') {
         const name = document.getElementById('newCustName').value.trim();
         const phone = document.getElementById('newCustPhone').value.trim();
-        targetCustomer = {
-          id: 'CUST-' + String(customers.length + 1).padStart(3, '0'),
-          name,
-          phone,
-          lineId: document.getElementById('newCustLine').value.trim(),
-          allergyNote: document.getElementById('newCustAllergy').value.trim(),
-          courses: []
-        };
-        customers.unshift(targetCustomer);
+        const phoneDigits = normalizePhoneDigits(phone);
+        const nameKey = normalizeCustomerNameKey(name);
+
+        // ป้องกันการสร้างลูกค้าซ้ำทั้งจากเบอร์โทรเดียวกัน หรือชื่อเดียวกัน (แม้เว้นวรรคต่างกัน)
+        const existingMatch = customers.find(c => {
+          const cDigits = normalizePhoneDigits(c.phone);
+          const cNameKey = normalizeCustomerNameKey(c.name);
+          const samePhone = phoneDigits.length >= 8 && cDigits === phoneDigits;
+          const sameName = nameKey.length >= 2 && cNameKey === nameKey;
+          return samePhone || sameName;
+        });
+
+        if (existingMatch) {
+          existingMatch.name = name;
+          existingMatch.phone = phone;
+          if (document.getElementById('newCustLine').value.trim()) {
+            existingMatch.lineId = document.getElementById('newCustLine').value.trim();
+          }
+          if (document.getElementById('newCustAllergy').value.trim()) {
+            existingMatch.allergyNote = document.getElementById('newCustAllergy').value.trim();
+          }
+          targetCustomer = existingMatch;
+        } else {
+          targetCustomer = {
+            id: 'CUST-' + String(customers.length + 1).padStart(3, '0'),
+            name,
+            phone,
+            lineId: document.getElementById('newCustLine').value.trim(),
+            allergyNote: document.getElementById('newCustAllergy').value.trim(),
+            courses: []
+          };
+          customers.unshift(targetCustomer);
+        }
       } else {
         const custId = document.getElementById('purchaseExistingCustomer').value;
         targetCustomer = customers.find(c => c.id === custId);
@@ -1246,15 +1578,37 @@
         ? Math.max(0, Number(document.getElementById('purchaseInitialUsedSessions').value || 0))
         : Math.min(totalSessions, Math.max(0, Number(document.getElementById('purchaseInitialUsedSessions').value || 0)));
 
+      const selectedCategoryVal = document.getElementById('purchaseCategory').value;
+      const selectedCourseNameVal = document.getElementById('purchaseCourseName').value.trim();
+      const selectedPriceVal = Number(document.getElementById('purchasePrice').value || 0);
+      const selectedPurchaseDateVal = document.getElementById('purchaseDate').value;
+
+      // ป้องกันการกดบันทึกซ้ำซ้อนในคอร์สเดียวกัน วันเดียวกัน ราคาเดียวกัน
+      const duplicateCourse = targetCustomer.courses.find(
+        c => c.category === selectedCategoryVal &&
+          c.courseName.trim().toLowerCase() === selectedCourseNameVal.toLowerCase() &&
+          c.purchaseDate === selectedPurchaseDateVal &&
+          Number(c.price) === selectedPriceVal
+      );
+
+      if (duplicateCourse) {
+        deduplicateCustomersInMemory();
+        closeModal('newPurchaseModal');
+        renderCustomerList();
+        renderDriveTree();
+        showToast(`ℹ️ พบคอร์สเดิมของ ${targetCustomer.name} อยู่แล้ว ระบบรวมให้โดยไม่สร้างซ้ำ`);
+        return;
+      }
+
       const newCourse = {
         id: 'CRS-' + Date.now(),
-        category: document.getElementById('purchaseCategory').value,
-        courseName: document.getElementById('purchaseCourseName').value.trim(),
+        category: selectedCategoryVal,
+        courseName: selectedCourseNameVal,
         limitType,
         totalSessions,
         usedSessions: initialUsed,
-        price: Number(document.getElementById('purchasePrice').value || 0),
-        purchaseDate: document.getElementById('purchaseDate').value,
+        price: selectedPriceVal,
+        purchaseDate: selectedPurchaseDateVal,
         expiryType,
         expiryDate: expiryType === 'unlimited' ? '' : document.getElementById('purchaseExpiryDate').value,
         ownerStaff: document.getElementById('purchaseOwnerStaff').value,
@@ -1262,9 +1616,9 @@
       };
 
       targetCustomer.courses.unshift(newCourse);
-      persistCustomers();
+      deduplicateCustomersInMemory();
 
-      await syncToGoogleSheet({
+      const synced = await syncToGoogleSheet({
         action: 'create_course',
         customer: targetCustomer,
         course: newCourse
@@ -1273,7 +1627,13 @@
       closeModal('newPurchaseModal');
       renderCustomerList();
       renderDriveTree();
-      showToast(`✅ เปิดบิลคอร์สใหม่ให้ ${targetCustomer.name} เรียบร้อย`);
+      const initRemainText = newCourse.limitType === 'unlimited'
+        ? `ใช้ไปแล้ว ${newCourse.usedSessions} ครั้ง (บุฟเฟ่ต์ไม่จำกัด)`
+        : `คงเหลือ ${Math.max(0, newCourse.totalSessions - newCourse.usedSessions)} / ${newCourse.totalSessions} ครั้ง`;
+      showSaveAlert(
+        'เปิดบิลคอร์สใหม่สำเร็จ',
+        `ลูกค้า: ${targetCustomer.name} (${targetCustomer.phone})\nแพ็กเกจ: ${newCourse.courseName}\nยอดคงเหลือ: ${initRemainText}\n${synced ? 'ซิงค์ข้อมูลเข้า Google Sheet แล้ว' : 'บันทึกข้อมูลในเครื่องเรียบร้อย'}`
+      );
     }
 
     // =========================================================================
@@ -1551,7 +1911,92 @@ function getOrCreateCustomerTab_(ss, tabName, category) {
       }, 3200);
     }
 
+    function showSaveAlert(title, detail) {
+      document.getElementById('saveAlertTitle').textContent = title || 'บันทึกข้อมูลเรียบร้อย';
+      document.getElementById('saveAlertDetail').textContent = detail || 'ระบบบันทึกข้อมูลเรียบร้อยแล้วครับ';
+      document.getElementById('saveAlertModal').classList.remove('hidden');
+    }
+
+    function closeSaveAlert() {
+      document.getElementById('saveAlertModal').classList.add('hidden');
+    }
+
+    function openExamplePreviewModal() {
+      renderCourseUsagePercentageDashboard();
+      document.getElementById('examplePreviewModal').classList.remove('hidden');
+    }
+
+    function renderCourseUsagePercentageDashboard() {
+      const container = document.getElementById('courseUsagePercentageDashboard');
+      if (!container) return;
+
+      const categories = COURSE_CATEGORIES.slice(1);
+      const statsMap = new Map();
+      categories.forEach(cat => {
+        statsMap.set(cat, {
+          category: cat,
+          courseCount: 0,
+          limitedCoursesCount: 0,
+          usedSessions: 0,
+          totalSessions: 0,
+          unlimitedUsedSessions: 0
+        });
+      });
+
+      customers.forEach(cust => {
+        (cust.courses || []).forEach(crs => {
+          const stat = statsMap.get(crs.category);
+          if (!stat) return;
+          stat.courseCount += 1;
+          const used = Math.max(0, Number(crs.usedSessions) || 0);
+          if (crs.limitType === 'unlimited') {
+            stat.unlimitedUsedSessions += used;
+          } else {
+            const total = Math.max(0, Number(crs.totalSessions) || 0);
+            stat.limitedCoursesCount += 1;
+            stat.usedSessions += Math.min(used, total > 0 ? total : used);
+            stat.totalSessions += total;
+          }
+        });
+      });
+
+      container.innerHTML = Array.from(statsMap.values()).map(st => {
+        const catStyle = getCategoryStyle(st.category);
+        const hasLimited = st.totalSessions > 0;
+        const pct = hasLimited ? Math.min(100, Math.round((st.usedSessions / st.totalSessions) * 100)) : 0;
+
+        let statusText = 'ยังไม่มีคอร์สแบบระบุครั้ง';
+        if (hasLimited) {
+          statusText = `ใช้ไป ${st.usedSessions.toLocaleString()} / ${st.totalSessions.toLocaleString()} ครั้ง (${pct}%)`;
+        } else if (st.unlimitedUsedSessions > 0) {
+          statusText = `บุฟเฟ่ต์ใช้ไป ${st.unlimitedUsedSessions.toLocaleString()} ครั้ง`;
+        }
+
+        return `
+          <div class="bg-white p-3 rounded-xl border border-ivory-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${catStyle.dot}"></span>
+                <span class="font-semibold text-espresso-900 truncate">${st.category}</span>
+              </div>
+              <span class="font-num font-bold text-xs px-2 py-0.5 rounded-md border ${catStyle.badge} shrink-0">
+                ${hasLimited ? `${pct}%` : `${st.courseCount} คอร์ส`}
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-ivory-100 overflow-hidden">
+              <div class="h-full ${catStyle.dot} transition-all duration-300" style="width: ${hasLimited ? pct : 0}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-espresso-800/70 font-num">
+              <span>${statusText}</span>
+              <span>${st.courseCount} คอร์สในหมวด</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      deduplicateCustomersInMemory();
       updateSyncBadge();
       renderCategoryPills();
       renderCustomerList();
