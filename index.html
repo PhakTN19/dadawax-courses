@@ -310,14 +310,46 @@
         <!-- Dynamic Clinical Fields: LASER vs WAX -->
         <div id="clinicalFieldsContainer" class="p-4 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-3"></div>
 
+        <!-- Multi-Service Deduction Helper (สำหรับใช้คอร์สเดียวกันตัดหลายบริการในครั้งเดียว) -->
+        <div id="multiServiceDeductionBox" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-espresso-900">ใช้คอร์สเดียวกันตัดหลายบริการ</p>
+              <p class="text-[11px] text-espresso-800/70">กรอกแยกเป็นรายการบริการ/จุดย่อย เพื่อรวมบริเวณทำและหักจำนวนครั้งตามจริง</p>
+            </div>
+            <button type="button" onclick="addMultiServiceItem()" class="px-2.5 py-1.5 rounded-xl bg-white border border-champagne-400/60 text-champagne-700 text-[11px] font-semibold hover:bg-ivory-100 transition shrink-0">
+              + เพิ่มบริการย่อย
+            </button>
+          </div>
+          <div id="multiServiceItemsList" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-1 border-t border-amber-200/70 text-[11px] font-num">
+            <span class="text-espresso-800/75">จำนวนครั้งที่จะตัดในบิลนี้:</span>
+            <span id="deductSessionsSummary" class="font-bold text-champagne-700">1 ครั้ง</span>
+          </div>
+        </div>
+
         <!-- Customer Signature Pad -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="text-xs font-semibold text-espresso-900 flex items-center gap-1.5">
               <span>ลายเซ็นลูกค้ายืนยันรับทราบการใช้คอร์ส</span>
-              <span class="text-rose-500">*</span>
+              <span id="sigRequiredAsterisk" class="text-rose-500">*</span>
             </label>
-            <button type="button" onclick="clearSignature()" class="text-xs text-champagne-700 hover:text-espresso-900 underline font-medium">ล้างลายเซ็น</button>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="btnStaffRecordMode"
+                onclick="toggleStaffRecordMode()"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/70 transition"
+              >
+                🧑‍💼 บันทึกโดยพนักงาน (ลูกค้าลืมเซ็น / เซ็นย้อนหลัง)
+              </button>
+              <button type="button" onclick="clearSignature()" class="text-xs text-champagne-700 hover:text-espresso-900 underline font-medium">ล้างลายเซ็น</button>
+            </div>
+          </div>
+          <div id="staffRecordNotice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
+            <span>โหมดบันทึกโดยพนักงาน: บันทึกตัดคอร์สและเซ็นรับทราบแทนชั่วคราวไว้ก่อน แล้วค่อยให้ลูกค้ามาเซ็นย้อนหลังได้ครับ</span>
+            <button type="button" onclick="setStaffRecordMode(false)" class="font-bold underline shrink-0">ให้ลูกค้าเซ็นเลย</button>
           </div>
           <div class="relative rounded-2xl border-2 border-dashed border-champagne-400/60 bg-ivory-50/70 overflow-hidden">
             <canvas id="signaturePad" class="w-full h-36 block cursor-crosshair"></canvas>
@@ -1099,17 +1131,23 @@
                       ${crs.logs.slice().reverse().map(log => `
                         <div class="p-2.5 rounded-xl bg-ivory-50/90 border border-ivory-200 text-xs space-y-1">
                           <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-espresso-900 font-num">ครั้งที่ ${log.sessionNo} • ${formatThaiDate(log.date)} เวลา ${log.time}</span>
-                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium shrink-0">✓ เซ็นรับทราบแล้ว</span>
+                            <span class="font-semibold text-espresso-900 font-num">ครั้งที่ ${log.sessionNoRange || log.sessionNo} • ${formatThaiDate(log.date)} เวลา ${log.time}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full ${
+                              log.signed
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-amber-50 text-amber-800 border border-amber-200'
+                            } font-medium shrink-0">
+                              ${log.signed ? '✓ เซ็นรับทราบแล้ว' : '⏳ พนักงานบันทึก (รอลูกค้าเซ็นย้อนหลัง)'}
+                            </span>
                           </div>
-                          <p class="text-espresso-800/80">ผู้ทำ: <strong>${log.staff}</strong> • บริเวณ: <strong>${log.area}</strong></p>
+                          <p class="text-espresso-800/80">ผู้ทำ: <strong>${log.staff}</strong> • บริเวณ: <strong>${log.area}</strong> ${log.sessionsDeducted > 1 ? `• <span class="text-champagne-700 font-semibold">ตัด ${log.sessionsDeducted} ครั้ง</span>` : ''}</p>
                           ${log.type === 'laser' ? `
-                            <p class="text-[11px] text-sky-900 bg-sky-50/70 px-2 py-1 rounded-lg font-num">
-                              สีผิว: ${log.skinTone} | พลังงาน: ${log.energy} | ความถี่: ${log.frequency} | คลื่น: ${log.wavelength} | ${log.shots}
+                            <p class="text-espresso-800/75 font-num">
+                              สีผิว: ${log.skinTone} | ผิวก่อนทำ: ${log.skinBefore} | พลังงาน: ${log.energy} | ความถี่: ${log.frequency} | คลื่น: ${log.wavelength} | ช็อต: ${log.shots}
                             </p>
                           ` : `
-                            <p class="text-[11px] text-amber-900 bg-amber-50/70 px-2 py-1 rounded-lg">
-                              ผิวก่อนทำ: ${log.skinBefore} | หลังทำ: ${log.skinAfter} | ยา: ${log.medication}
+                            <p class="text-espresso-800/75">
+                              ผิวก่อนทำ: ${log.skinBefore} | ผิวหลังทำ: ${log.skinAfter} | การจ่ายยา: ${log.medication}
                             </p>
                           `}
                           ${log.note ? `<p class="text-[11px] text-espresso-800/60">หมายเหตุ: ${log.note}</p>` : ''}
@@ -1117,7 +1155,18 @@
                             <div class="pt-1">
                               <img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-10 bg-white border border-ivory-200 rounded-lg px-2 py-0.5 object-contain" />
                             </div>
-                          ` : ''}
+                          ` : `
+                            <div class="pt-1 flex items-center justify-between gap-2">
+                              <span class="text-[11px] text-amber-800 italic">บันทึกโดยพนักงาน (ยังไม่มีลายเซ็นลูกค้า)</span>
+                              <button
+                                type="button"
+                                onclick="openRetroSignatureModal('${cust.id}', '${crs.id}', '${log.id || log.sessionNo}')"
+                                class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-semibold hover:bg-amber-200 transition"
+                              >
+                                ✍️ ให้ลูกค้าเซ็นย้อนหลัง
+                              </button>
+                            </div>
+                          `}
                         </div>
                       `).join('')}
                     </div>
@@ -1227,6 +1276,117 @@
     // 5. RECORD COURSE USAGE MODAL + SIGNATURE PAD
     // =========================================================================
     let sigCanvas, sigCtx, isDrawing = false, hasSigned = false;
+    let isStaffRecordMode = false;
+
+    function setStaffRecordMode(enabled) {
+      isStaffRecordMode = Boolean(enabled);
+      const btn = document.getElementById('btnStaffRecordMode');
+      const notice = document.getElementById('staffRecordNotice');
+      const asterisk = document.getElementById('sigRequiredAsterisk');
+      const placeholder = document.getElementById('sigPlaceholder');
+
+      if (btn) {
+        btn.className = isStaffRecordMode
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 text-white border border-amber-600 transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/70 transition';
+      }
+      if (notice) notice.classList.toggle('hidden', !isStaffRecordMode);
+      if (asterisk) asterisk.classList.toggle('hidden', isStaffRecordMode);
+      if (placeholder && !hasSigned) {
+        placeholder.textContent = isStaffRecordMode
+          ? 'ลูกค้าลืมเซ็น — พนักงานกดบันทึกได้เลย หรือเซ็นชั่วคราวที่นี่'
+          : 'เซ็นชื่อลูกค้าที่นี่ (ใช้นิ้วหรือปากกา Apple Pencil)';
+      }
+    }
+
+    function toggleStaffRecordMode() {
+      setStaffRecordMode(!isStaffRecordMode);
+    }
+
+    function resetMultiServiceItems() {
+      const list = document.getElementById('multiServiceItemsList');
+      if (!list) return;
+      list.innerHTML = '';
+      updateDeductSessionsSummary();
+    }
+
+    function addMultiServiceItem(defaultArea = '', defaultCount = 1) {
+      const list = document.getElementById('multiServiceItemsList');
+      if (!list) return;
+      const rowId = 'ms-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      const row = document.createElement('div');
+      row.id = rowId;
+      row.className = 'flex items-center gap-2 bg-white p-2 rounded-xl border border-amber-200/80';
+      row.innerHTML = `
+        <input
+          type="text"
+          value="${defaultArea}"
+          oninput="syncMultiServiceToArea()"
+          placeholder="ชื่อบริการ / บริเวณ เช่น แว็กซ์หนวด, แว็กซ์คิ้ว"
+          class="ms-area flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-ivory-50 border border-ivory-200 text-xs"
+        />
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="text-[11px] text-espresso-800/70">ตัด</span>
+          <input
+            type="number"
+            min="1"
+            value="${defaultCount}"
+            oninput="updateDeductSessionsSummary()"
+            class="ms-count w-14 px-2 py-1.5 rounded-lg bg-ivory-50 border border-ivory-200 text-xs font-num text-center font-semibold"
+          />
+          <span class="text-[11px] text-espresso-800/70">ครั้ง</span>
+        </div>
+        <button
+          type="button"
+          onclick="removeMultiServiceItem('${rowId}')"
+          class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold shrink-0"
+          title="ลบรายการนี้"
+        >
+          ✕
+        </button>
+      `;
+      list.appendChild(row);
+      updateDeductSessionsSummary();
+    }
+
+    function removeMultiServiceItem(rowId) {
+      const el = document.getElementById(rowId);
+      if (el) el.remove();
+      syncMultiServiceToArea();
+      updateDeductSessionsSummary();
+    }
+
+    function getMultiServiceEntries() {
+      const list = document.getElementById('multiServiceItemsList');
+      if (!list) return [];
+      const rows = Array.from(list.querySelectorAll('[id^="ms-"]'));
+      return rows
+        .map(r => {
+          const area = (r.querySelector('.ms-area')?.value || '').trim();
+          const count = Math.max(1, Number(r.querySelector('.ms-count')?.value || 1));
+          return { area, count };
+        })
+        .filter(item => item.area.length > 0);
+    }
+
+    function syncMultiServiceToArea() {
+      const entries = getMultiServiceEntries();
+      if (entries.length === 0) return;
+      const areaInput = document.getElementById('clinArea');
+      if (areaInput) {
+        areaInput.value = entries.map(e => e.count > 1 ? `${e.area} (${e.count} ครั้ง)` : e.area).join(' + ');
+      }
+    }
+
+    function updateDeductSessionsSummary() {
+      const summaryEl = document.getElementById('deductSessionsSummary');
+      if (!summaryEl) return;
+      const entries = getMultiServiceEntries();
+      const total = entries.length > 0
+        ? entries.reduce((sum, item) => sum + item.count, 0)
+        : 1;
+      summaryEl.textContent = `${total} ครั้ง`;
+    }
 
     function initSignaturePad() {
       sigCanvas = document.getElementById('signaturePad');
@@ -1243,49 +1403,63 @@
       sigCtx.strokeStyle = '#2A211B';
       hasSigned = false;
       document.getElementById('sigPlaceholder').classList.remove('hidden');
+      setStaffRecordMode(isStaffRecordMode);
 
-      const getPos = (e) => {
+      const getPos = (evt) => {
         const r = sigCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - r.left, y: clientY - r.top };
+        const touch = evt.touches && evt.touches[0];
+        const clientX = touch ? touch.clientX : evt.clientX;
+        const clientY = touch ? touch.clientY : evt.clientY;
+        return {
+          x: clientX - r.left,
+          y: clientY - r.top
+        };
       };
 
-      const startDraw = (e) => {
+      const startDraw = (evt) => {
+        evt.preventDefault();
         isDrawing = true;
-        hasSigned = true;
-        document.getElementById('sigPlaceholder').classList.add('hidden');
-        const pos = getPos(e);
+        const pos = getPos(evt);
         sigCtx.beginPath();
         sigCtx.moveTo(pos.x, pos.y);
       };
 
-      const draw = (e) => {
+      const moveDraw = (evt) => {
         if (!isDrawing) return;
-        e.preventDefault();
-        const pos = getPos(e);
+        evt.preventDefault();
+        const pos = getPos(evt);
         sigCtx.lineTo(pos.x, pos.y);
         sigCtx.stroke();
+        if (!hasSigned) {
+          hasSigned = true;
+          document.getElementById('sigPlaceholder').classList.add('hidden');
+        }
       };
 
-      const endDraw = () => {
+      const endDraw = (evt) => {
+        if (!isDrawing) return;
+        if (evt) evt.preventDefault();
         isDrawing = false;
+        sigCtx.closePath();
       };
 
       sigCanvas.onmousedown = startDraw;
-      sigCanvas.onmousemove = draw;
+      sigCanvas.onmousemove = moveDraw;
       window.onmouseup = endDraw;
 
       sigCanvas.ontouchstart = startDraw;
-      sigCanvas.ontouchmove = draw;
-      sigCanvas.ontouchend = endDraw;
+      sigCanvas.ontouchmove = moveDraw;
+      window.ontouchend = endDraw;
     }
 
     function clearSignature() {
       if (!sigCanvas || !sigCtx) return;
-      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCtx.clearRect(0, 0, rect.width * ratio, rect.height * ratio);
       hasSigned = false;
       document.getElementById('sigPlaceholder').classList.remove('hidden');
+      setStaffRecordMode(isStaffRecordMode);
     }
 
     function openUseCourseModal(customerId, courseId) {
@@ -1293,66 +1467,66 @@
       const crs = cust?.courses.find(c => c.id === courseId);
       if (!cust || !crs) return;
 
-      document.getElementById('useCustomerId').value = customerId;
-      document.getElementById('useCourseId').value = courseId;
+      document.getElementById('useCustomerId').value = cust.id;
+      document.getElementById('useCourseId').value = crs.id;
       document.getElementById('useModalTitle').textContent = `${cust.name} — ${crs.courseName}`;
 
       const isLaser = crs.category.includes('เลเซอร์');
-      const clinicalContainer = document.getElementById('clinicalFieldsContainer');
+      const clinicalBox = document.getElementById('clinicalFieldsContainer');
 
       if (isLaser) {
-        clinicalContainer.innerHTML = `
+        clinicalBox.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-sky-900">บันทึกค่าพลังงานและสภาพผิว (คอร์สเลเซอร์)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">Laser Log</span>
+            <span class="text-xs font-bold text-espresso-900">บันทึกข้อมูลทางคลินิก (คอร์สเลเซอร์)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne-400/20 text-champagne-700 font-semibold">Laser Log</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-espresso-800 mb-1">บริเวณที่ทำ <span class="text-rose-500">*</span></label>
-              <input type="text" id="clinArea" required placeholder="เช่น รักแร้ 2 ข้าง, หนวด, ขาเต็ม" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+              <input type="text" id="clinArea" required placeholder="เช่น หนวด, เครา, รักแร้, ขา, บิกินี่" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">ระดับสีผิว (Fitzpatrick)</label>
+              <label class="block text-xs font-medium text-espresso-800 mb-1">ระดับสีผิว (Skin Tone)</label>
               <select id="clinSkinTone" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm">
-                <option value="Type II (ผิวขาว)">Type II (ผิวขาว)</option>
-                <option value="Type III (ผิวขาวเหลือง)" selected>Type III (ผิวขาวเหลือง)</option>
-                <option value="Type IV (ผิวสองสี/น้ำผึ้ง)">Type IV (ผิวสองสี/น้ำผึ้ง)</option>
-                <option value="Type V (ผิวคล้ำ)">Type V (ผิวคล้ำ)</option>
+                <option value="Type II - ผิวขาว/ขาวเหลือง">Type II - ผิวขาว/ขาวเหลือง</option>
+                <option value="Type III - ผิวเหลือง/ปานกลาง">Type III - ผิวเหลือง/ปานกลาง</option>
+                <option value="Type IV - ผิวสองสี/แทน">Type IV - ผิวสองสี/แทน</option>
+                <option value="Type V - ผิวคล้ำ">Type V - ผิวคล้ำ</option>
               </select>
             </div>
           </div>
           <div>
             <label class="block text-xs font-medium text-espresso-800 mb-1">สภาพผิวก่อนทำ</label>
-            <input type="text" id="clinSkinBefore" placeholder="เช่น ผิวปกติ, ขนขึ้นบางลง, ผิวแห้งเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            <input type="text" id="clinSkinBefore" placeholder="เช่น ผิวเรียบปกติ, มีตุ่มขนคุดเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
               <label class="block text-[11px] font-medium text-espresso-800 mb-1">พลังงาน (J/cm²)</label>
-              <input type="text" id="clinEnergy" placeholder="14 J" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+              <input type="text" id="clinEnergy" placeholder="เช่น 14 J" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-espresso-800 mb-1">ความถี่ (Hz)</label>
-              <input type="text" id="clinFreq" placeholder="5 Hz" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+              <input type="text" id="clinFreq" placeholder="เช่น 5 Hz" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-espresso-800 mb-1">คลื่น (nm)</label>
-              <input type="text" id="clinWave" value="808 nm" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+              <input type="text" id="clinWave" placeholder="เช่น 755/808/1064" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-espresso-800 mb-1">จำนวนช็อต</label>
-              <input type="text" id="clinShots" placeholder="250 ช็อต" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
+              <input type="text" id="clinShots" placeholder="เช่น 450" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุ / สภาพผิวหลังทำ (กรณีมีอาการแดง/แพ้)</label>
-            <input type="text" id="clinNote" placeholder="เช่น ปกติ / ชมพูระเรื่อเล็กน้อย ประคบเย็นและทาเจลแล้ว" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
+            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุเพิ่มเติม</label>
+            <input type="text" id="clinNote" placeholder="อาการหลังยิงเลเซอร์หรือคำแนะนำเพิ่มเติม" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
           </div>
         `;
       } else {
-        clinicalContainer.innerHTML = `
+        clinicalBox.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-900">บันทึกสภาพผิวและการดูแลหลังแว็กซ์ (คอร์สแว็กซ์)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Waxing Log</span>
+            <span class="text-xs font-bold text-espresso-900">บันทึกสภาพผิวและการดูแลหลังแว็กซ์ (คอร์สแว็กซ์)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne-400/20 text-champagne-700 font-semibold">Waxing Log</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1386,14 +1560,16 @@
       }
 
       document.getElementById('useCourseModal').classList.remove('hidden');
+      setStaffRecordMode(false);
+      resetMultiServiceItems();
       startLiveClock();
       setTimeout(initSignaturePad, 50);
     }
 
     async function submitCourseUsage(e) {
       e.preventDefault();
-      if (!hasSigned) {
-        showToast('⚠️ กรุณาให้ลูกค้าเซ็นรับทราบในช่องลายเซ็นก่อนบันทึก');
+      if (!hasSigned && !isStaffRecordMode) {
+        showToast('⚠️ กรุณาให้ลูกค้าเซ็นรับทราบ หรือกดปุ่ม "บันทึกโดยพนักงาน"');
         return;
       }
 
@@ -1403,21 +1579,44 @@
       const crs = cust?.courses.find(c => c.id === courseId);
       if (!cust || !crs) return;
 
-      const isLaser = crs.category.includes('เลเซอร์');
-      crs.usedSessions += 1;
+      const multiEntries = getMultiServiceEntries();
+      const sessionsToDeduct = multiEntries.length > 0
+        ? multiEntries.reduce((sum, item) => sum + item.count, 0)
+        : 1;
 
-      const sigDataUrl = sigCanvas ? sigCanvas.toDataURL('image/png') : '';
+      if (crs.limitType !== 'unlimited') {
+        const remainingBefore = Math.max(0, crs.totalSessions - crs.usedSessions);
+        if (sessionsToDeduct > remainingBefore) {
+          showToast(`⚠️ คอร์สนี้เหลือเพียง ${remainingBefore} ครั้ง ไม่สามารถตัด ${sessionsToDeduct} ครั้งได้`);
+          return;
+        }
+      }
+
+      const isLaser = crs.category.includes('เลเซอร์');
+      const startSessionNo = crs.usedSessions + 1;
+      crs.usedSessions += sessionsToDeduct;
+      const endSessionNo = crs.usedSessions;
+      const sessionNoRange = sessionsToDeduct > 1 ? `${startSessionNo}-${endSessionNo}` : `${endSessionNo}`;
+
+      const sigDataUrl = hasSigned && sigCanvas ? sigCanvas.toDataURL('image/png') : '';
+      const areaText = multiEntries.length > 0
+        ? multiEntries.map(item => item.count > 1 ? `${item.area} (${item.count} ครั้ง)` : item.area).join(' + ')
+        : document.getElementById('clinArea').value;
 
       const newLog = {
-        sessionNo: crs.usedSessions,
+        id: 'LOG-' + Date.now(),
+        sessionNo: endSessionNo,
+        sessionNoRange,
+        sessionsDeducted: sessionsToDeduct,
         date: document.getElementById('useDate').value,
         time: document.getElementById('useTime').value,
         staff: document.getElementById('useStaff').value,
         type: isLaser ? 'laser' : 'wax',
-        area: document.getElementById('clinArea').value,
+        area: areaText,
         skinBefore: document.getElementById('clinSkinBefore')?.value || '-',
         note: document.getElementById('clinNote')?.value || '',
-        signed: true,
+        signed: Boolean(hasSigned),
+        recordedByStaff: Boolean(isStaffRecordMode && !hasSigned),
         signatureDataUrl: sigDataUrl
       };
 
@@ -1450,6 +1649,7 @@
       });
 
       stopLiveClock();
+      setStaffRecordMode(false);
       closeModal('useCourseModal');
       renderCustomerList();
       renderDriveTree();
@@ -1458,9 +1658,31 @@
         ? `ใช้ไปแล้ว ${crs.usedSessions} ครั้ง (บุฟเฟ่ต์ไม่จำกัด)`
         : `คงเหลือ ${Math.max(0, crs.totalSessions - crs.usedSessions)} / ${crs.totalSessions} ครั้ง`;
       showSaveAlert(
-        'บันทึกตัดคอร์สและลายเซ็นสำเร็จ',
-        `ลูกค้า: ${cust.name}\nคอร์ส: ${crs.courseName}\nสถานะล่าสุด: ${remainAfterUse}\n${synced ? 'ซิงค์ข้อมูลเข้า Google Sheet แล้ว' : 'บันทึกข้อมูลในเครื่องเรียบร้อย'}`
+        isStaffRecordMode && !hasSigned ? 'บันทึกโดยพนักงานเรียบร้อย (รอลูกค้าเซ็นย้อนหลัง)' : 'บันทึกตัดคอร์สและลายเซ็นสำเร็จ',
+        `ลูกค้า: ${cust.name}\nคอร์ส: ${crs.courseName}\nหักใช้งาน: ${sessionsToDeduct} ครั้ง (ครั้งที่ ${sessionNoRange})\nสถานะล่าสุด: ${remainAfterUse}\n${synced ? 'ซิงค์ข้อมูลเข้า Google Sheet แล้ว' : 'บันทึกข้อมูลในเครื่องเรียบร้อย'}`
       );
+    }
+
+    function openRetroSignatureModal(customerId, courseId, logIdOrNo) {
+      const cust = customers.find(c => c.id === customerId);
+      const crs = cust?.courses.find(c => c.id === courseId);
+      const targetLog = crs?.logs.find(l => String(l.id || l.sessionNo) === String(logIdOrNo));
+      if (!cust || !crs || !targetLog) return;
+
+      openUseCourseModal(customerId, courseId);
+      setTimeout(() => {
+        setStaffRecordMode(false);
+        document.getElementById('useDate').value = targetLog.date || getLocalDateStr();
+        document.getElementById('useTime').value = targetLog.time || getLocalTimeStr();
+        document.getElementById('useStaff').value = targetLog.staff || 'ติ้ม';
+        if (document.getElementById('clinArea')) document.getElementById('clinArea').value = targetLog.area || '';
+        if (document.getElementById('clinSkinBefore')) document.getElementById('clinSkinBefore').value = targetLog.skinBefore || '';
+        if (document.getElementById('clinNote')) document.getElementById('clinNote').value = targetLog.note || '';
+        crs.usedSessions = Math.max(0, crs.usedSessions - (targetLog.sessionsDeducted || 1));
+        crs.logs = crs.logs.filter(l => l !== targetLog);
+        persistCustomers();
+        showToast('✍️ กรุณาให้ลูกค้าเซ็นยืนยันย้อนหลังแล้วกดบันทึกครับ');
+      }, 120);
     }
 
     // =========================================================================
