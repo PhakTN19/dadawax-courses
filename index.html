@@ -311,19 +311,19 @@
         <div id="clinicalFieldsContainer" class="p-4 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-3"></div>
 
         <!-- Multi-Service Deduction Helper (สำหรับใช้คอร์สเดียวกันตัดหลายบริการในครั้งเดียว) -->
-        <div id="multiServiceDeductionBox" class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+        <div id="multiServiceDeductionBox" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-bold text-espresso-900">ใช้คอร์สเดียวกันตัดหลายบริการ</p>
-              <p class="text-[11px] text-espresso-800/70">กรอกแยกเป็นรายการบริการ/จุดย่อย เพื่อรวมบริเวณทำและหักจำนวนครั้งตามจริง</p>
+              <p class="text-xs font-bold text-espresso-900">ลงหลายรายการในครั้งเดียว (คอร์สเดียวกัน)</p>
+              <p class="text-[11px] text-espresso-800/75">กด "+ เพิ่มบริการย่อย" เพื่อกรอกหลายบริการ/หลายจุดและหักจำนวนครั้งรวมอัตโนมัติ</p>
             </div>
-            <button type="button" onclick="addMultiServiceItem()" class="px-2.5 py-1.5 rounded-xl bg-white border border-champagne-400/60 text-champagne-700 text-[11px] font-semibold hover:bg-ivory-100 transition shrink-0">
+            <button type="button" id="btnAddMultiService" onclick="addMultiServiceItem()" class="px-3 py-1.5 rounded-xl bg-champagne-600 text-white text-xs font-semibold shadow-xs hover:bg-champagne-700 transition shrink-0">
               + เพิ่มบริการย่อย
             </button>
           </div>
           <div id="multiServiceItemsList" class="space-y-2"></div>
-          <div class="flex items-center justify-between pt-1 border-t border-amber-200/70 text-[11px] font-num">
-            <span class="text-espresso-800/75">จำนวนครั้งที่จะตัดในบิลนี้:</span>
+          <div class="flex items-center justify-between pt-1.5 border-t border-amber-200/80 text-xs font-num">
+            <span class="text-espresso-800/80">จำนวนครั้งที่จะตัดรวมในบิลนี้:</span>
             <span id="deductSessionsSummary" class="font-bold text-champagne-700">1 ครั้ง</span>
           </div>
         </div>
@@ -335,20 +335,20 @@
               <span>ลายเซ็นลูกค้ายืนยันรับทราบการใช้คอร์ส</span>
               <span id="sigRequiredAsterisk" class="text-rose-500">*</span>
             </label>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 id="btnStaffRecordMode"
                 onclick="toggleStaffRecordMode()"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/70 transition"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 border border-amber-400 text-amber-950 hover:bg-amber-200/80 transition"
               >
-                🧑‍💼 บันทึกโดยพนักงาน (ลูกค้าลืมเซ็น / เซ็นย้อนหลัง)
+                🧑‍💼 บันทึกโดยพนักงาน (มาเซ็นทีหลัง)
               </button>
               <button type="button" onclick="clearSignature()" class="text-xs text-champagne-700 hover:text-espresso-900 underline font-medium">ล้างลายเซ็น</button>
             </div>
           </div>
           <div id="staffRecordNotice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
-            <span>โหมดบันทึกโดยพนักงาน: บันทึกตัดคอร์สและเซ็นรับทราบแทนชั่วคราวไว้ก่อน แล้วค่อยให้ลูกค้ามาเซ็นย้อนหลังได้ครับ</span>
+            <span>โหมดบันทึกโดยพนักงาน: บันทึกตัดคอร์สไว้ก่อนโดยยังไม่บังคับลายเซ็น และให้ลูกค้ากลับมาเซ็นย้อนหลังได้จากประวัติการใช้บริการครับ</span>
             <button type="button" onclick="setStaffRecordMode(false)" class="font-bold underline shrink-0">ให้ลูกค้าเซ็นเลย</button>
           </div>
           <div class="relative rounded-2xl border-2 border-dashed border-champagne-400/60 bg-ivory-50/70 overflow-hidden">
