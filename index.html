@@ -354,7 +354,7 @@
     // =========================================================================
     // 1. CONFIGURATION & EMBEDDED GOOGLE APPS SCRIPT WEB APP URL
     // =========================================================================
-    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzuy1CDw1C9XzWV1Ym-c300U-wKq8DgyAEPz0ClMPa1iEWkWMpJVXgz_PR08yGj4wj5/exec';
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwBZNyXQ-TII--nqmTwgg3n-igZVLbcA21RHSSdzKWoqGYpEzXTzIqfxbh8AhmpEJ-OQQ/exec';
     const STORAGE_KEY_CUSTOMERS = 'dadawax_customers_v1';
     const STORAGE_KEY_GAS_URL = 'dadawax_gas_url_v1';
 
@@ -366,6 +366,63 @@
       'คอร์สแว็กซ์ร้อน',
       'คอร์สแว็กซ์ขนใบหน้า'
     ];
+
+    // จานสีแยกตามประเภทคอร์สทั้ง 5 หมวด (ชัดเจน อ่านง่าย ไม่ซ้ำกัน)
+    const CATEGORY_STYLES = {
+      'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)': {
+        dot: 'bg-sky-500',
+        pillActive: 'bg-sky-600 text-white border-sky-600',
+        pillIdle: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100',
+        badge: 'bg-sky-100 text-sky-900 border-sky-200',
+        rowBg: 'bg-sky-50/80 border-sky-200/80',
+        cardBorder: 'border-l-4 border-l-sky-500'
+      },
+      'คอร์สเลเซอร์หนวด,เครา,รักแร้': {
+        dot: 'bg-indigo-500',
+        pillActive: 'bg-indigo-600 text-white border-indigo-600',
+        pillIdle: 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100',
+        badge: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+        rowBg: 'bg-indigo-50/80 border-indigo-200/80',
+        cardBorder: 'border-l-4 border-l-indigo-500'
+      },
+      'คอร์สเลเซอร์แขน,ขา,บิกินี่': {
+        dot: 'bg-violet-500',
+        pillActive: 'bg-violet-600 text-white border-violet-600',
+        pillIdle: 'bg-violet-50 text-violet-900 border-violet-200 hover:bg-violet-100',
+        badge: 'bg-violet-100 text-violet-900 border-violet-200',
+        rowBg: 'bg-violet-50/80 border-violet-200/80',
+        cardBorder: 'border-l-4 border-l-violet-500'
+      },
+      'คอร์สแว็กซ์ร้อน': {
+        dot: 'bg-rose-500',
+        pillActive: 'bg-rose-600 text-white border-rose-600',
+        pillIdle: 'bg-rose-50 text-rose-900 border-rose-200 hover:bg-rose-100',
+        badge: 'bg-rose-100 text-rose-900 border-rose-200',
+        rowBg: 'bg-rose-50/80 border-rose-200/80',
+        cardBorder: 'border-l-4 border-l-rose-500'
+      },
+      'คอร์สแว็กซ์ขนใบหน้า': {
+        dot: 'bg-amber-500',
+        pillActive: 'bg-amber-600 text-white border-amber-600',
+        pillIdle: 'bg-amber-50 text-amber-950 border-amber-200 hover:bg-amber-100',
+        badge: 'bg-amber-100 text-amber-950 border-amber-200',
+        rowBg: 'bg-amber-50/80 border-amber-200/80',
+        cardBorder: 'border-l-4 border-l-amber-500'
+      }
+    };
+
+    const DEFAULT_CATEGORY_STYLE = {
+      dot: 'bg-emerald-500',
+      pillActive: 'bg-wax-ink text-white border-wax-ink',
+      pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink',
+      badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+      rowBg: 'bg-wax-bg/70 border-wax-line',
+      cardBorder: 'border-l-4 border-l-wax-gold'
+    };
+
+    function getCategoryStyle(cat) {
+      return CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLE;
+    }
 
     let gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEB_APP_URL;
     let selectedCategory = 'ทั้งหมด';
@@ -511,16 +568,22 @@
       const wrap = document.getElementById('categoryPills');
       wrap.innerHTML = CATEGORIES.map(cat => {
         const active = cat === selectedCategory;
+        const style = cat === 'ทั้งหมด'
+          ? {
+              dot: 'bg-wax-gold',
+              pillActive: 'bg-wax-ink text-white border-wax-ink',
+              pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink'
+            }
+          : getCategoryStyle(cat);
         return `
           <button
             type="button"
             onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
-              active
-                ? 'bg-wax-ink text-white border-wax-ink'
-                : 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink'
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition border flex items-center gap-1.5 ${
+              active ? style.pillActive : style.pillIdle
             }"
           >
+            <span class="w-2 h-2 rounded-full ${active ? 'bg-white' : style.dot}"></span>
             ${cat}
           </button>
         `;
@@ -561,29 +624,34 @@
 
       container.innerHTML = filtered.map(c => {
         const courses = c.courses || [];
+        const primaryStyle = courses[0] ? getCategoryStyle(courses[0].category) : DEFAULT_CATEGORY_STYLE;
         return `
           <button
             type="button"
             onclick="openCustomerDetail('${c.id}')"
-            class="text-left bg-white rounded-2xl p-4 border border-wax-line hover:border-wax-gold transition shadow-sm space-y-2.5"
+            class="text-left bg-white rounded-2xl p-4 border border-wax-line ${primaryStyle.cardBorder} hover:border-wax-gold transition shadow-sm space-y-2.5"
           >
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="font-bold text-wax-ink">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div>
                 <div class="text-xs text-wax-muted">${escapeHtml(c.phone || '-')}</div>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wax-bg text-wax-goldDark">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${primaryStyle.badge}">
                 ${courses.length} คอร์ส
               </span>
             </div>
-            <div class="space-y-1">
+            <div class="space-y-1.5">
               ${courses.slice(0, 2).map(course => {
+                const style = getCategoryStyle(course.category);
                 const remain = course.limitType === 'unlimited'
                   ? 'ไม่จำกัด'
                   : Math.max(0, (Number(course.totalSessions) || 0) - (Number(course.usedSessions) || 0)) + ' ครั้ง';
                 return `
-                  <div class="text-xs text-wax-muted flex items-center justify-between bg-wax-bg/70 px-2.5 py-1.5 rounded-xl">
-                    <span class="truncate pr-2">${escapeHtml(course.courseName || course.category)}</span>
+                  <div class="text-xs text-wax-ink flex items-center justify-between border ${style.rowBg} px-2.5 py-1.5 rounded-xl">
+                    <span class="truncate pr-2 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full shrink-0 ${style.dot}"></span>
+                      <span class="truncate">${escapeHtml(course.courseName || course.category)}</span>
+                    </span>
                     <span class="font-bold text-wax-ink shrink-0">เหลือ ${remain}</span>
                   </div>
                 `;
@@ -606,16 +674,18 @@
       const courses = customer.courses || [];
 
       wrap.innerHTML = courses.map((course, cIdx) => {
+        const style = getCategoryStyle(course.category);
         const used = Number(course.usedSessions) || 0;
         const total = Number(course.totalSessions) || 0;
         const remainText = course.limitType === 'unlimited' ? 'ไม่จำกัด' : `${Math.max(0, total - used)} ครั้ง`;
         const logs = Array.isArray(course.logs) ? course.logs : [];
 
         return `
-          <div class="rounded-2xl border border-wax-line p-4 bg-wax-bg/40 space-y-3">
+          <div class="rounded-2xl border ${style.rowBg} ${style.cardBorder} p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}">
+                  <span class="w-2 h-2 rounded-full ${style.dot}"></span>
                   ${escapeHtml(course.category)}
                 </span>
                 <h4 class="text-base font-bold text-wax-ink mt-1">${escapeHtml(course.courseName)}</h4>
@@ -663,12 +733,18 @@
 
     function renderDriveTree() {
       const wrap = document.getElementById('driveTree');
-      wrap.innerHTML = CATEGORIES.slice(1).map(cat => `
-        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-wax-bg/70 border border-wax-line">
-          <span class="font-medium text-wax-ink">📁 ${escapeHtml(cat)}</span>
-          <span class="text-xs text-wax-muted">Sheet: คอร์ส - ${escapeHtml(cat)}</span>
-        </div>
-      `).join('');
+      wrap.innerHTML = CATEGORIES.slice(1).map(cat => {
+        const style = getCategoryStyle(cat);
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${style.rowBg} ${style.cardBorder}">
+            <span class="font-medium text-wax-ink flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
+              📁 ${escapeHtml(cat)}
+            </span>
+            <span class="text-xs text-wax-muted">Sheet: คอร์ส - ${escapeHtml(cat)}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================================
