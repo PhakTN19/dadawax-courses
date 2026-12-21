@@ -2,629 +2,349 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DADA WAX — Course & Treatment Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DADA WAX — Course & Treatment Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          colors: {
-            ivory: {
-              50: '#FDFBF7',
-              100: '#F9F5EE',
-              200: '#F1E8D8',
-              300: '#E5D5BC',
-            },
-            champagne: {
-              400: '#D4B37F',
-              500: '#C59B5F',
-              600: '#A67C42',
-              700: '#85602E',
-            },
-            espresso: {
-              800: '#3D3128',
-              900: '#2A211B',
-            }
-          },
           fontFamily: {
-            sans: ['Anuphan', 'Plus Jakarta Sans', 'sans-serif'],
-            serif: ['Cormorant Garamond', 'serif'],
-            num: ['Plus Jakarta Sans', 'Anuphan', 'sans-serif'],
+            sans: ['Anuphan', 'Inter', 'sans-serif']
           },
-          boxShadow: {
-            'soft': '0 10px 30px -5px rgba(61, 49, 40, 0.06)',
-            'gold': '0 8px 20px -4px rgba(197, 155, 95, 0.35)',
+          colors: {
+            wax: {
+              bg: '#FAF7F2',
+              card: '#FFFFFF',
+              ink: '#2A221D',
+              muted: '#7A6D63',
+              gold: '#B68D4C',
+              goldDark: '#967035',
+              line: '#EAE2D7'
+            }
           }
         }
       }
-    }
+    };
   </script>
   <style>
     body {
-      background-color: #FDFBF7;
-      color: #2A211B;
+      background-color: #FAF7F2;
+      color: #2A221D;
       -webkit-tap-highlight-color: transparent;
     }
-    .gold-gradient {
-      background: linear-gradient(135deg, #D4B37F 0%, #B38749 100%);
-    }
-    .gold-card-bg {
-      background: linear-gradient(145deg, #FFFFFF 0%, #F9F5EE 100%);
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    canvas#signaturePad {
+    .signature-pad {
       touch-action: none;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-champagne-400/30">
-
-  <!-- Top Luxury Header -->
-  <header class="sticky top-0 z-30 bg-ivory-50/95 backdrop-blur-md border-b border-ivory-200 px-4 py-3.5">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center text-white font-serif font-bold text-xl shadow-gold shrink-0">
-          DW
-        </div>
-        <div class="min-w-0">
-          <h1 class="font-serif text-xl font-bold tracking-wider text-espresso-900 leading-none">DADA WAX</h1>
-          <p class="text-[11px] text-champagne-700 font-medium tracking-wide mt-0.5 truncate">COURSE & TREATMENT MANAGEMENT</p>
-        </div>
+<body class="min-h-screen pb-24">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-wax-line">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] tracking-widest uppercase text-wax-gold font-semibold">Course & Treatment Management</div>
+        <h1 class="text-lg sm:text-xl font-bold text-wax-ink">DADA WAX — บันทึกคอร์สลูกค้า</h1>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openSyncConfigModal()" id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ivory-100 border border-ivory-300 text-espresso-800 text-xs font-medium hover:bg-ivory-200 transition" title="ตั้งค่าลิงก์ Google Apps Script เพื่อซิงค์ชีตจริง">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="syncLabel">โหมดทดลอง (Local)</span>
+      <div class="flex items-center gap-2">
+        <button
+          id="syncBadgeBtn"
+          type="button"
+          onclick="openSettingsModal()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-1.5"
+        >
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="syncLabel">เชื่อมต่อ Sheet แล้ว</span>
         </button>
-        <button onclick="openNewPurchaseModal()" class="gold-gradient text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium shadow-gold hover:opacity-95 active:scale-95 transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>ซื้อคอร์สใหม่</span>
+        <button
+          type="button"
+          onclick="openNewBillModal()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wax-gold text-white hover:bg-wax-goldDark transition shadow-sm"
+        >
+          + ซื้อคอร์สใหม่
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-28 space-y-5">
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Toast / Message Box -->
+    <div id="toastBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm"></div>
 
-    <!-- Quick Search & Category Filter Bar -->
-    <section class="bg-white rounded-2xl p-4 shadow-soft border border-ivory-200 space-y-3">
-      <div class="relative">
-        <svg class="w-5 h-5 text-champagne-600 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
-        </svg>
-        <input
-          id="searchInput"
-          type="text"
-          oninput="debouncedRenderCustomerList()"
-          placeholder="ค้นหาด่วนด้วย ชื่อลูกค้า, ชื่อเล่น, หรือ เบอร์โทรศัพท์..."
-          class="w-full pl-11 pr-10 py-3 rounded-xl bg-ivory-50 border border-ivory-200 text-sm text-espresso-900 placeholder-espresso-800/40 focus:outline-none focus:border-champagne-500 focus:ring-2 focus:ring-champagne-500/20 transition"
-        />
-        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-espresso-800/40 hover:text-espresso-900 p-1">
-          ✕
-        </button>
-      </div>
-
-      <!-- Course Category Pills (Color Coded) -->
-      <div class="flex items-center justify-between gap-2 pb-0.5">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryFilterBar">
-          <!-- Populated by JS -->
+    <!-- Search & Category Filters -->
+    <section class="bg-white rounded-2xl p-4 border border-wax-line shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <input
+            id="searchInput"
+            type="text"
+            oninput="renderCustomerList()"
+            placeholder="ค้นหาชื่อลูกค้า, ชื่อเล่น หรือเบอร์โทรศัพท์..."
+            class="w-full rounded-xl border border-wax-line bg-wax-bg/60 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wax-gold"
+          />
         </div>
         <button
           type="button"
-          onclick="openExamplePreviewModal()"
-          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition"
+          onclick="refreshFromSheet(true)"
+          class="px-4 py-2.5 rounded-xl border border-wax-line bg-white hover:bg-wax-bg text-sm font-semibold text-wax-ink transition shrink-0"
         >
-          👁️ ดูตัวอย่าง
+          ⟳ ซิงค์ข้อมูลล่าสุด
         </button>
       </div>
+      <div id="categoryPills" class="flex flex-wrap gap-2"></div>
     </section>
 
-    <!-- View Switcher: Customer Directory vs Google Drive Folder Structure -->
-    <div id="directoryView" class="space-y-4">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-sm font-semibold text-espresso-800 flex items-center gap-2">
-          <span>รายชื่อลูกค้าและคอร์สคงเหลือ</span>
-          <span id="customerCountBadge" class="px-2 py-0.5 rounded-full bg-ivory-200 text-champagne-700 text-xs font-num font-semibold">0</span>
-        </h2>
-        <span class="text-xs text-espresso-800/50">แตะที่รายชื่อเพื่อดูคอร์ส / บันทึกใช้งาน</span>
+    <!-- Tab: Customers & Courses -->
+    <section id="tabCustomers" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-wax-muted">รายชื่อลูกค้าและคอร์สทั้งหมด</h2>
+        <span id="customerCountBadge" class="text-xs font-semibold text-wax-muted">0 ราย</span>
       </div>
+      <div id="customerList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
 
-      <div id="customerListContainer" class="space-y-3">
-        <!-- Customer Cards Rendered Here -->
-      </div>
-    </div>
-
-    <!-- Google Drive & Sheet Architecture Preview View -->
-    <div id="driveStructureView" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-soft border border-ivory-200 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600">Google Workspace Architecture</span>
-            <h2 class="text-lg font-bold text-espresso-900 mt-0.5">โครงสร้างโฟลเดอร์ Google Drive & Sheet</h2>
-            <p class="text-xs text-espresso-800/70 mt-1">ระบบจัดเก็บแยกโฟลเดอร์ตามประเภทคอร์ส 5 หมวด และแยกแท็บชีตเป็นรายบุคคล (ชื่อ + เบอร์โทร) อัตโนมัติ</p>
-          </div>
-          <button onclick="openSyncConfigModal()" class="px-3 py-2 rounded-xl bg-ivory-100 border border-champagne-400/50 text-champagne-700 text-xs font-semibold hover:bg-ivory-200 transition">
-            ⚙️ ตั้งค่าเชื่อมต่อ Sheet จริง
-          </button>
+    <!-- Tab: Drive Structure Preview -->
+    <section id="tabDrive" class="hidden bg-white rounded-2xl p-5 border border-wax-line shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-wax-ink">โครงสร้าง Google Drive & Sheet</h2>
+          <p class="text-xs text-wax-muted">แยกโฟลเดอร์ตามหมวดคอร์สทั้ง 5 หมวด พร้อมแท็บสรุปรายชื่อและรายบุคคล</p>
         </div>
-
-        <div id="driveTreeContainer" class="space-y-3 pt-2">
-          <!-- Rendered dynamically from live data -->
-        </div>
+        <button type="button" onclick="openSettingsModal()" class="text-xs font-semibold text-wax-goldDark underline">
+          ตั้งค่า Web App URL
+        </button>
       </div>
-    </div>
-
+      <div id="driveTree" class="space-y-2 text-sm"></div>
+    </section>
   </main>
 
-  <!-- Bottom Navigation Bar -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-ivory-200 px-4 py-2">
-    <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
-      <button onclick="switchMainTab('directory')" id="navDirectory" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-champagne-600 bg-ivory-100 font-semibold transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="text-[11px]">ลูกค้า & คอร์ส</span>
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-wax-line">
+    <div class="max-w-3xl mx-auto grid grid-cols-3">
+      <button id="navCustomers" type="button" onclick="switchTab('customers')" class="py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold">
+        ลูกค้า & คอร์ส
       </button>
-
-      <button onclick="openNewPurchaseModal()" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition">
-        <svg class="w-5 h-5 mb-0.5 text-champagne-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span class="text-[11px]">เปิดบิลซื้อคอร์ส</span>
+      <button type="button" onclick="openNewBillModal()" class="py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink">
+        + เปิดบิลซื้อคอร์ส
       </button>
-
-      <button onclick="switchMainTab('drive')" id="navDrive" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-        <span class="text-[11px]">Google Sheet</span>
+      <button id="navDrive" type="button" onclick="switchTab('drive')" class="py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink">
+        Google Sheet
       </button>
     </div>
   </nav>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: CUSTOMER PROFILE & ALL COURSES OVERVIEW                      -->
-  <!-- ===================================================================== -->
-  <div id="customerDetailModal" class="fixed inset-0 z-40 hidden bg-espresso-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-ivory-50 w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="bg-white px-5 py-4 border-b border-ivory-200 flex items-center justify-between gap-2">
-        <div id="modalCustomerHeader" class="min-w-0 flex-1"></div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btnEditCustomerProfile" class="px-3 py-1.5 rounded-xl bg-ivory-100 border border-champagne-400/50 text-champagne-700 text-xs font-semibold hover:bg-ivory-200 transition">
+  <!-- Modal: Customer Detail -->
+  <div id="customerModal" class="hidden fixed inset-0 z-40 bg-black/50 p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl border border-wax-line overflow-hidden">
+      <div class="px-5 py-4 border-b border-wax-line flex items-start justify-between gap-3">
+        <div>
+          <h3 id="detailName" class="text-lg font-bold text-wax-ink"></h3>
+          <p id="detailPhone" class="text-xs text-wax-muted mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openEditCustomerModal()"
+            class="px-3 py-1.5 rounded-xl border border-wax-line text-xs font-semibold hover:bg-wax-bg"
+          >
             ✏️ แก้ไขชื่อ / เบอร์โทร
           </button>
-          <button onclick="closeModal('customerDetailModal')" class="w-9 h-9 rounded-full bg-ivory-100 text-espresso-800 flex items-center justify-center hover:bg-ivory-200 transition">✕</button>
+          <button
+            type="button"
+            onclick="closeModal('customerModal')"
+            class="w-9 h-9 rounded-full bg-wax-bg hover:bg-wax-line/60 font-bold text-wax-ink"
+          >
+            ✕
+          </button>
         </div>
       </div>
-      <div id="modalCustomerBody" class="p-5 overflow-y-auto space-y-5 flex-1"></div>
+      <div id="detailCourses" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto"></div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 1B: EDIT CUSTOMER PROFILE (NAME, PHONE, LINE, ALLERGY)          -->
-  <!-- ===================================================================== -->
-  <div id="editCustomerModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+  <!-- Modal: Edit Customer -->
+  <div id="editCustomerModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
+      <h3 class="text-base font-bold text-wax-ink">แก้ไขชื่อ / เบอร์โทรลูกค้า</h3>
+      <div class="space-y-3">
         <div>
-          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">อัปเดตข้อมูลลูกค้า & กันข้อมูลซ้ำ</span>
-          <h3 class="text-base font-bold text-espresso-900">แก้ไขชื่อหรือเบอร์โทรศัพท์ลูกค้า</h3>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">ชื่อ-นามสกุล / ชื่อเล่น</label>
+          <input id="editNameInput" type="text" class="w-full rounded-xl border border-wax-line px-3.5 py-2.5 text-sm" />
         </div>
-        <button onclick="closeModal('editCustomerModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
-      </div>
-
-      <form onsubmit="submitEditCustomer(event)" class="p-5 space-y-4">
-        <input type="hidden" id="editCustomerId" />
-        <input type="hidden" id="editOldName" />
-        <input type="hidden" id="editOldPhone" />
-
-        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900">
-          หากแก้ไขชื่อหรือเบอร์โทร ระบบจะอัปเดตข้อมูลบนรายการลูกค้าและส่งข้อมูลซิงค์ไปที่ Google Sheet โดยไม่สร้างข้อมูลลูกค้าซ้ำครับ
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">ชื่อ-นามสกุล / ชื่อเล่น <span class="text-rose-500">*</span></label>
-            <input type="text" id="editCustName" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">เบอร์โทรศัพท์ใหม่ <span class="text-rose-500">*</span></label>
-            <input type="tel" id="editCustPhone" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">LINE ID / วันเกิด</label>
-            <input type="text" id="editCustLine" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุผิว / ประวัติแพ้</label>
-            <input type="text" id="editCustAllergy" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm" />
-          </div>
-        </div>
-
-        <div class="pt-2 flex gap-2.5">
-          <button type="button" onclick="closeModal('editCustomerModal')" class="flex-1 py-3 rounded-xl border border-ivory-200 text-sm font-medium text-espresso-800 hover:bg-ivory-100 transition">
-            ยกเลิก
-          </button>
-          <button type="submit" class="w-2/3 py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 transition">
-            บันทึกการแก้ไขข้อมูล
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: RECORD SERVICE USAGE + CLINICAL LOG + CUSTOMER SIGNATURE     -->
-  <!-- ===================================================================== -->
-  <div id="useCourseModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">บันทึกการใช้บริการ & ลายเซ็นลูกค้า</span>
-          <h3 id="useModalTitle" class="text-base font-bold text-espresso-900">ตัดคอร์สบริการ</h3>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">เบอร์โทรศัพท์</label>
+          <input id="editPhoneInput" type="tel" class="w-full rounded-xl border border-wax-line px-3.5 py-2.5 text-sm" />
         </div>
-        <button onclick="closeModal('useCourseModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
       </div>
-
-      <form id="useCourseForm" onsubmit="submitCourseUsage(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
-        <input type="hidden" id="useCustomerId" />
-        <input type="hidden" id="useCourseId" />
-
-        <!-- Auto Date, Auto Time & Performing Staff -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="flex items-center justify-between text-xs font-medium text-espresso-800 mb-1">
-              <span>วันที่ทำรายการ</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">ออโต้</span>
-            </label>
-            <input type="date" id="useDate" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num focus:outline-none focus:border-champagne-500" />
-          </div>
-          <div>
-            <label class="flex items-center justify-between text-xs font-medium text-espresso-800 mb-1">
-              <span>เวลาทำรายการ</span>
-              <button type="button" onclick="syncCurrentDateTimeToUseModal()" class="text-[10px] text-champagne-700 hover:underline font-semibold">⟳ เวลาปัจจุบัน</button>
-            </label>
-            <input type="time" id="useTime" step="1" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num focus:outline-none focus:border-champagne-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">พนักงานผู้ทำบริการ <span class="text-rose-500">*</span></label>
-            <select id="useStaff" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500">
-              <option value="ติ้ม">ติ้ม</option>
-              <option value="โบว์">โบว์</option>
-              <option value="ธิดา">ธิดา</option>
-              <option value="พิม">พิม</option>
-              <option value="อ้อย">อ้อย</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Dynamic Clinical Fields: LASER vs WAX -->
-        <div id="clinicalFieldsContainer" class="p-4 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-3"></div>
-
-        <!-- Multi-Service Deduction Helper (สำหรับใช้คอร์สเดียวกันตัดหลายบริการในครั้งเดียว) -->
-        <div id="multiServiceDeductionBox" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold text-espresso-900">ลงหลายรายการในครั้งเดียว (คอร์สเดียวกัน)</p>
-              <p class="text-[11px] text-espresso-800/75">กด "+ เพิ่มบริการย่อย" เพื่อกรอกหลายบริการ/หลายจุดและหักจำนวนครั้งรวมอัตโนมัติ</p>
-            </div>
-            <button type="button" id="btnAddMultiService" onclick="addMultiServiceItem()" class="px-3 py-1.5 rounded-xl bg-champagne-600 text-white text-xs font-semibold shadow-xs hover:bg-champagne-700 transition shrink-0">
-              + เพิ่มบริการย่อย
-            </button>
-          </div>
-          <div id="multiServiceItemsList" class="space-y-2"></div>
-          <div class="flex items-center justify-between pt-1.5 border-t border-amber-200/80 text-xs font-num">
-            <span class="text-espresso-800/80">จำนวนครั้งที่จะตัดรวมในบิลนี้:</span>
-            <span id="deductSessionsSummary" class="font-bold text-champagne-700">1 ครั้ง</span>
-          </div>
-        </div>
-
-        <!-- Customer Signature Pad -->
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="text-xs font-semibold text-espresso-900 flex items-center gap-1.5">
-              <span>ลายเซ็นลูกค้ายืนยันรับทราบการใช้คอร์ส</span>
-              <span id="sigRequiredAsterisk" class="text-rose-500">*</span>
-            </label>
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                id="btnStaffRecordMode"
-                onclick="toggleStaffRecordMode()"
-                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 border border-amber-400 text-amber-950 hover:bg-amber-200/80 transition"
-              >
-                🧑‍💼 บันทึกโดยพนักงาน (มาเซ็นทีหลัง)
-              </button>
-              <button type="button" onclick="clearSignature()" class="text-xs text-champagne-700 hover:text-espresso-900 underline font-medium">ล้างลายเซ็น</button>
-            </div>
-          </div>
-          <div id="staffRecordNotice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
-            <span>โหมดบันทึกโดยพนักงาน: บันทึกตัดคอร์สไว้ก่อนโดยยังไม่บังคับลายเซ็น และให้ลูกค้ากลับมาเซ็นย้อนหลังได้จากประวัติการใช้บริการครับ</span>
-            <button type="button" onclick="setStaffRecordMode(false)" class="font-bold underline shrink-0">ให้ลูกค้าเซ็นเลย</button>
-          </div>
-          <div class="relative rounded-2xl border-2 border-dashed border-champagne-400/60 bg-ivory-50/70 overflow-hidden">
-            <canvas id="signaturePad" class="w-full h-36 block cursor-crosshair"></canvas>
-            <span id="sigPlaceholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-espresso-800/35">
-              เซ็นชื่อลูกค้าที่นี่ (ใช้นิ้วหรือปากกา Apple Pencil)
-            </span>
-          </div>
-        </div>
-
-        <div class="pt-2 flex gap-2.5">
-          <button type="button" onclick="closeModal('useCourseModal')" class="flex-1 py-3 rounded-xl border border-ivory-200 text-sm font-medium text-espresso-800 hover:bg-ivory-100 transition">
-            ยกเลิก
-          </button>
-          <button type="submit" id="btnSubmitUsage" class="w-2/3 py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 active:scale-98 transition">
-            บันทึกตัดคอร์ส & ซิงค์ Google Sheet
-          </button>
-        </div>
-      </form>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('editCustomerModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm">ยกเลิก</button>
+        <button type="button" onclick="saveCustomerEdit()" class="px-4 py-2 rounded-xl bg-wax-gold text-white text-sm font-semibold">บันทึกการแก้ไข</button>
+      </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: PURCHASE NEW COURSE (EXISTING OR NEW CUSTOMER)               -->
-  <!-- ===================================================================== -->
-  <div id="newPurchaseModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+  <!-- Modal: New Course Bill -->
+  <div id="newBillModal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-xl mx-auto bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-wax-ink">เปิดบิลซื้อคอร์สใหม่</h3>
+        <button type="button" onclick="closeModal('newBillModal')" class="w-8 h-8 rounded-full bg-wax-bg font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">เปิดบิลขายคอร์สใหม่</span>
-          <h3 class="text-base font-bold text-espresso-900">บันทึกการซื้อคอร์สลูกค้า</h3>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">ชื่อลูกค้า *</label>
+          <input id="billName" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="เช่น มิ้น ศิรัญญา" />
         </div>
-        <button onclick="closeModal('newPurchaseModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
-      </div>
-
-      <form onsubmit="submitNewPurchase(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-ivory-100 border border-ivory-200">
-          <button type="button" id="btnModeExisting" onclick="setPurchaseCustomerMode('existing')" class="py-2 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-xs transition">
-            ลูกค้าเดิม (ค้นหาชื่อ/เบอร์)
-          </button>
-          <button type="button" id="btnModeNew" onclick="setPurchaseCustomerMode('new')" class="py-2 rounded-lg text-xs font-medium text-espresso-800/70 transition">
-            + ลูกค้าใหม่
-          </button>
-        </div>
-
-        <div id="existingCustomerSection" class="space-y-2">
-          <label class="block text-xs font-medium text-espresso-800">เลือกลูกค้าเดิม <span class="text-rose-500">*</span></label>
-          <select id="purchaseExistingCustomer" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500"></select>
-        </div>
-
-        <div id="newCustomerSection" class="hidden space-y-3 p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">ชื่อ-นามสกุล / ชื่อเล่น <span class="text-rose-500">*</span></label>
-              <input type="text" id="newCustName" placeholder="เช่น คุณแพรว (แพรว)" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">เบอร์โทรศัพท์ <span class="text-rose-500">*</span></label>
-              <input type="tel" id="newCustPhone" placeholder="08X-XXX-XXXX" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm font-num" />
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">LINE ID / วันเกิด (ไม่บังคับ)</label>
-              <input type="text" id="newCustLine" placeholder="@lineid หรือ 15/08" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุผิว / ประวัติแพ้</label>
-              <input type="text" id="newCustAllergy" placeholder="เช่น ผิวบอบบาง, แพ้น้ำหอม" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-3 pt-1">
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">ประเภทคอร์ส (แยกโฟลเดอร์ Google Drive) <span class="text-rose-500">*</span></label>
-            <select id="purchaseCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500">
-              <option value="คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)">1. คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)</option>
-              <option value="คอร์สเลเซอร์หนวด,เครา,รักแร้">2. คอร์สเลเซอร์หนวด,เครา,รักแร้</option>
-              <option value="คอร์สเลเซอร์แขน,ขา,บิกินี่">3. คอร์สเลเซอร์แขน,ขา,บิกินี่</option>
-              <option value="คอร์สแว็กซ์ร้อน">4. คอร์สแว็กซ์ร้อน</option>
-              <option value="คอร์สแว็กซ์ขนใบหน้า">5. คอร์สแว็กซ์ขนใบหน้า</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">ชื่อแพ็กเกจ / รายละเอียดคอร์ส <span class="text-rose-500">*</span></label>
-            <input type="text" id="purchaseCourseName" required placeholder="เช่น บุฟเฟ่ต์แว็กซ์ขาเต็ม 6 ครั้ง หรือ เลเซอร์รักแร้ 10 ครั้ง" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:border-champagne-500" />
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">รูปแบบจำนวนครั้ง</label>
-              <select id="purchaseLimitType" onchange="toggleSessionCountInput()" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm">
-                <option value="limited">ระบุจำนวนครั้ง</option>
-                <option value="unlimited">บุฟเฟ่ต์ / ไม่จำกัดครั้ง</option>
-              </select>
-            </div>
-            <div id="sessionCountWrapper">
-              <label class="block text-xs font-medium text-espresso-800 mb-1">จำนวนครั้งทั้งหมด</label>
-              <input type="number" id="purchaseTotalSessions" min="1" value="6" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
-            </div>
-            <div id="usedSessionCountWrapper">
-              <label class="block text-xs font-medium text-espresso-800 mb-1">ใช้ไปแล้ว (ยกยอดเดิม)</label>
-              <input type="number" id="purchaseInitialUsedSessions" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
-            </div>
-            <div class="col-span-2 sm:col-span-1">
-              <label class="block text-xs font-medium text-espresso-800 mb-1">ราคาคอร์ส (บาท) <span class="text-rose-500">*</span></label>
-              <input type="number" id="purchasePrice" min="0" required placeholder="3900" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="flex items-center justify-between text-xs font-medium text-espresso-800 mb-1">
-                <span>วันที่ขาย / ทำรายการ</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">ออโต้</span>
-              </label>
-              <input type="date" id="purchaseDate" required class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">วันหมดอายุคอร์ส</label>
-              <select id="purchaseExpiryType" onchange="toggleExpiryDateInput()" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm">
-                <option value="date">ระบุวันหมดอายุ</option>
-                <option value="unlimited">ไม่มีวันหมดอายุ</option>
-              </select>
-            </div>
-            <div id="expiryDateWrapper">
-              <label class="block text-xs font-medium text-espresso-800 mb-1">เลือกวันที่หมดอายุ</label>
-              <input type="date" id="purchaseExpiryDate" class="w-full px-3 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm font-num" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">พนักงานเจ้าของเคส (ผู้ปิดการขาย) <span class="text-rose-500">*</span></label>
-            <select id="purchaseOwnerStaff" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm">
-              <option value="ติ้ม">ติ้ม</option>
-              <option value="โบว์">โบว์</option>
-              <option value="ธิดา">ธิดา</option>
-              <option value="พิม">พิม</option>
-              <option value="อ้อย">อ้อย</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="pt-2 flex gap-2.5">
-          <button type="button" onclick="closeModal('newPurchaseModal')" class="flex-1 py-3 rounded-xl border border-ivory-200 text-sm font-medium text-espresso-800 hover:bg-ivory-100 transition">
-            ยกเลิก
-          </button>
-          <button type="submit" class="w-2/3 py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 transition">
-            บันทึกการซื้อ & สร้างแท็บชีตลูกค้า
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: GOOGLE SHEET TAB PREVIEW (SIMULATED LIVE SHEET)              -->
-  <!-- ===================================================================== -->
-  <div id="sheetPreviewModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-emerald-950 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 font-bold text-sm">
-            GS
-          </div>
-          <div>
-            <div id="sheetFolderBreadcrumb" class="text-[11px] text-emerald-300/80">Google Drive / คอร์ส...</div>
-            <h3 id="sheetTabTitle" class="text-sm sm:text-base font-semibold">แท็บชีตลูกค้า</h3>
-          </div>
-        </div>
-        <button onclick="closeModal('sheetPreviewModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">✕</button>
-      </div>
-      <div id="sheetPreviewBody" class="p-5 overflow-auto flex-1 bg-slate-50"></div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 5: GOOGLE APPS SCRIPT WEB APP SYNC SETTINGS                     -->
-  <!-- ===================================================================== -->
-  <div id="syncConfigModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">Live Google Sheet & Drive Sync</span>
-          <h3 class="text-base font-bold text-espresso-900">เชื่อมต่อ Google Apps Script Web App</h3>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">เบอร์โทรศัพท์ *</label>
+          <input id="billPhone" type="tel" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="08xxxxxxxx" />
         </div>
-        <button onclick="closeModal('syncConfigModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-wax-muted mb-1">หมวดหมู่คอร์ส</label>
+          <select id="billCategory" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm bg-white"></select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-wax-muted mb-1">ชื่อแพ็กเกจคอร์ส *</label>
+          <input id="billCourseName" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="เช่น คอร์สบุฟเฟ่ต์แว็กซ์ 10 ครั้ง" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">ราคา (บาท)</label>
+          <input id="billPrice" type="number" min="0" value="0" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">จำนวนครั้งทั้งหมด</label>
+          <input id="billTotalSessions" type="number" min="0" value="10" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">ใช้ไปแล้ว (ยกยอดเดิม)</label>
+          <input id="billUsedSessions" type="number" min="0" value="0" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">เจ้าของเคส</label>
+          <select id="billOwnerStaff" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm bg-white">
+            <option value="ติ้ม">ติ้ม</option>
+            <option value="โบว์">โบว์</option>
+            <option value="ธิดา">ธิดา</option>
+            <option value="พิม">พิม</option>
+            <option value="อ้อย" selected>อ้อย</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">วันหมดอายุ</label>
+          <input id="billExpiry" type="date" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">หมายเหตุอาการแพ้ / ผิว</label>
+          <input id="billAllergy" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="ไม่ระบุ" />
+        </div>
       </div>
-      <div class="p-5 overflow-y-auto space-y-4 text-xs text-espresso-800/85">
-        <div class="p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-2">
-          <label class="block font-semibold text-espresso-900">Web App URL (จาก Google Apps Script Deploy > Web app)</label>
-          <input id="gasWebAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-ivory-300 text-xs font-num focus:outline-none focus:border-champagne-500" />
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[11px] text-espresso-800/60">หากยังไม่ใส่ URL แอพจะบันทึกข้อมูลในเครื่อง (LocalStorage) อัตโนมัติ</span>
-            <button onclick="saveGasWebAppUrl()" class="px-4 py-2 rounded-xl gold-gradient text-white font-semibold shadow-gold">บันทึก URL</button>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-espresso-900">โค้ดฝั่ง Google Apps Script (สำหรับสร้างโฟลเดอร์แยกคอร์ส + แท็บชีตแยกตามลูกค้า + รูปลายเซ็น)</span>
-            <button onclick="copyGasCourseCode()" class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100">คัดลอกโค้ด</button>
-          </div>
-          <textarea id="gasCourseCodeBox" readonly rows="10" class="w-full p-3 rounded-2xl bg-slate-900 text-emerald-200 font-mono text-[11px] leading-relaxed"></textarea>
-        </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('newBillModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm">ยกเลิก</button>
+        <button type="button" onclick="submitNewBill()" class="px-5 py-2 rounded-xl bg-wax-gold text-white text-sm font-semibold">บันทึกบิลคอร์ส</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-espresso-900 text-ivory-50 px-5 py-3 rounded-2xl shadow-xl border border-champagne-500/40 text-sm font-medium flex items-center gap-2.5 transition-all">
-    <span class="w-2.5 h-2.5 rounded-full bg-champagne-400"></span>
-    <span id="toastMessage">บันทึกเรียบร้อย</span>
-  </div>
-
-  <!-- Example Preview Modal (ปุ่มดูตัวอย่าง) -->
-  <div id="examplePreviewModal" class="fixed inset-0 z-50 hidden bg-espresso-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-ivory-100 border-b border-ivory-200 flex items-center justify-between">
+  <!-- Modal: Deduct Course + Signature -->
+  <div id="usageModal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
+      <div class="flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-semibold text-champagne-700 uppercase tracking-wider">DADA WAX — ข้อมูลและโครงสร้างตัวอย่าง</span>
-          <h3 class="text-base font-bold text-espresso-900">ตัวอย่างการทำงานของระบบ</h3>
+          <h3 class="text-base font-bold text-wax-ink">บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)</h3>
+          <p id="usageSubtitle" class="text-xs text-wax-muted"></p>
         </div>
-        <button onclick="closeModal('examplePreviewModal')" class="w-8 h-8 rounded-full bg-white text-espresso-800 flex items-center justify-center shadow-xs">✕</button>
+        <button type="button" onclick="closeModal('usageModal')" class="w-8 h-8 rounded-full bg-wax-bg font-bold">✕</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-4 text-xs text-espresso-800 leading-relaxed">
-        <div class="p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-1.5">
-          <p class="font-bold text-espresso-900 text-sm">1. ตัวอย่างการลงคอร์สยกยอดเดิม (เช่น รวม 10 ใช้ไปแล้ว 8 เหลือ 2)</p>
-          <p>• กด <strong>+ ซื้อคอร์สใหม่</strong> ➔ เลือก <strong>ระบุจำนวนครั้ง</strong></p>
-          <p>• กรอก <strong>จำนวนครั้งทั้งหมด = 10</strong> และ <strong>ใช้ไปแล้ว (ยกยอดเดิม) = 8</strong></p>
-          <p>• ระบบแสดงยอดคงเหลือเป็น <strong>2 / 10 ครั้ง</strong> และครั้งถัดไปจะนับเป็น <strong>ครั้งที่ 9</strong></p>
-        </div>
 
-        <div class="p-3.5 rounded-2xl bg-ivory-50 border border-ivory-200 space-y-1.5">
-          <p class="font-bold text-espresso-900 text-sm">2. ตัวอย่างการแก้ไขชื่อ / เบอร์โทร และกันข้อมูลซ้ำ</p>
-          <p>• แตะการ์ดลูกค้า ➔ กดปุ่ม <strong>✏️ แก้ไขชื่อ / เบอร์โทร</strong> มุมขวาบน</p>
-          <p>• หากเบอร์โทรหรือชื่อไปตรงกับลูกค้าเดิม ระบบจะอัปเดตหรือรวมคอร์สให้โดยไม่สร้างการ์ดหรือแถวซ้ำ</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">พนักงานผู้ทำบริการ</label>
+          <select id="usageStaff" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm bg-white">
+            <option value="ติ้ม">ติ้ม</option>
+            <option value="โบว์">โบว์</option>
+            <option value="ธิดา">ธิดา</option>
+            <option value="พิม">พิม</option>
+            <option value="อ้อย">อ้อย</option>
+          </select>
         </div>
-
-        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <p class="font-bold text-emerald-950 text-sm">3. แดชบอร์ดอัตรา % การใช้งานคอร์สแต่ละประเภท</p>
-            <span class="text-[11px] font-semibold text-emerald-800 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">สดจากข้อมูลจริง</span>
-          </div>
-          <div id="courseUsagePercentageDashboard" class="space-y-2.5"></div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">บริเวณที่ทำ</label>
+          <input id="usageArea" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="เช่น แขน, ขา, บิกินี่" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">สภาพผิวก่อนทำ</label>
+          <input id="usageSkinBefore" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="ปกติ / แห้ง" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">สภาพผิวหลังทำ / การจ่ายยา</label>
+          <input id="usageMedication" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="โลชั่นบำรุงหลังแว็กซ์" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-wax-muted mb-1">หมายเหตุเพิ่มเติม</label>
+          <input id="usageNote" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
         </div>
       </div>
-      <div class="px-5 py-3.5 bg-ivory-50 border-t border-ivory-200 flex justify-end">
-        <button type="button" onclick="closeModal('examplePreviewModal')" class="px-5 py-2.5 rounded-xl gold-gradient text-white text-xs font-semibold shadow-gold">
-          ปิดหน้าต่างตัวอย่าง
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-wax-muted">ลายเซ็นลูกค้า</label>
+          <button type="button" onclick="clearPad('usagePad')" class="text-xs text-wax-goldDark underline">ล้างลายเซ็น</button>
+        </div>
+        <canvas id="usagePad" class="signature-pad w-full h-36 rounded-2xl border-2 border-dashed border-wax-line bg-wax-bg/50"></canvas>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" onclick="submitUsage(false)" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm font-semibold">
+          🧑‍💼 บันทึกโดยพนักงาน (เซ็นย้อนหลัง)
+        </button>
+        <button type="button" onclick="submitUsage(true)" class="px-5 py-2.5 rounded-xl bg-wax-gold text-white text-sm font-semibold">
+          ✓ บันทึก + เซ็นรับทราบ
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Save Alert Modal (ปุ่มแจ้งเตือนเมื่อบันทึก) -->
-  <div id="saveAlertModal" class="fixed inset-0 z-50 hidden bg-espresso-900/55 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-ivory-200 overflow-hidden">
-      <div class="px-5 py-4 gold-gradient text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-base font-bold">✓</span>
-          <div>
-            <p class="text-[11px] uppercase tracking-wider text-white/90 font-semibold">แจ้งเตือนการบันทึกข้อมูล</p>
-            <h3 id="saveAlertTitle" class="text-base font-bold">บันทึกข้อมูลเรียบร้อย</h3>
-          </div>
+  <!-- Modal: Sign Later -->
+  <div id="signLaterModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
+    <div class="w-full max-w-lg bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-wax-ink">เซ็นชื่อย้อนหลัง</h3>
+          <p id="signLaterInfo" class="text-xs text-wax-muted"></p>
         </div>
-        <button onclick="closeSaveAlert()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm">✕</button>
+        <button type="button" onclick="closeModal('signLaterModal')" class="w-8 h-8 rounded-full bg-wax-bg font-bold">✕</button>
       </div>
-      <div class="p-5 space-y-4">
-        <p id="saveAlertDetail" class="text-sm text-espresso-800 leading-relaxed bg-ivory-50 p-3.5 rounded-2xl border border-ivory-200"></p>
-        <div class="flex items-center justify-end gap-2">
-          <button id="saveAlertActionBtn" onclick="closeSaveAlert()" class="w-full py-3 rounded-xl gold-gradient text-white text-sm font-semibold shadow-gold hover:opacity-95 active:scale-98 transition">
-            ตกลง / รับทราบการบันทึก
-          </button>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-wax-muted">ให้ลูกค้าเซ็นชื่อในกรอบด้านล่าง</label>
+          <button type="button" onclick="clearPad('signLaterPad')" class="text-xs text-wax-goldDark underline">ล้างลายเซ็น</button>
+        </div>
+        <canvas id="signLaterPad" class="signature-pad w-full h-40 rounded-2xl border-2 border-dashed border-wax-line bg-wax-bg/50"></canvas>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('signLaterModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm">ยกเลิก</button>
+        <button type="button" onclick="submitSignLater()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">ยืนยันลายเซ็น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
+    <div class="w-full max-w-lg bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
+      <h3 class="text-base font-bold text-wax-ink">ตั้งค่าการเชื่อมต่อ Google Apps Script</h3>
+      <div>
+        <label class="block text-xs font-semibold text-wax-muted mb-1">Web App URL (/exec)</label>
+        <input id="gasUrlInput" type="url" class="w-full rounded-xl border border-wax-line px-3.5 py-2.5 text-sm" />
+      </div>
+      <div class="flex justify-between items-center pt-2">
+        <button type="button" onclick="resetDefaultGasUrl()" class="text-xs text-wax-muted underline">คืนค่าลิงก์เริ่มต้นของร้าน</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm">ปิด</button>
+          <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-wax-gold text-white text-sm font-semibold">บันทึก URL</button>
         </div>
       </div>
     </div>
@@ -632,9 +352,13 @@
 
   <script>
     // =========================================================================
-    // 1. MASTER CONFIGURATION, COLOR PALETTE & PERSISTENT STATE
+    // 1. CONFIGURATION & EMBEDDED GOOGLE APPS SCRIPT WEB APP URL
     // =========================================================================
-    const COURSE_CATEGORIES = [
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzuy1CDw1C9XzWV1Ym-c300U-wKq8DgyAEPz0ClMPa1iEWkWMpJVXgz_PR08yGj4wj5/exec';
+    const STORAGE_KEY_CUSTOMERS = 'dadawax_customers_v1';
+    const STORAGE_KEY_GAS_URL = 'dadawax_gas_url_v1';
+
+    const CATEGORIES = [
       'ทั้งหมด',
       'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)',
       'คอร์สเลเซอร์หนวด,เครา,รักแร้',
@@ -643,103 +367,76 @@
       'คอร์สแว็กซ์ขนใบหน้า'
     ];
 
-    const CATEGORY_STYLES = {
-      'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)': {
-        badge: 'bg-teal-50 text-teal-800 border-teal-200',
-        pillActive: 'bg-teal-600 text-white border-teal-600 shadow-xs',
-        pillInactive: 'bg-teal-50/70 text-teal-800 border-teal-200/80 hover:bg-teal-100/70',
-        dot: 'bg-teal-500',
-        cardBorder: 'border-l-4 border-l-teal-500',
-        folderBg: 'bg-teal-50/50 border-teal-200/80'
-      },
-      'คอร์สเลเซอร์หนวด,เครา,รักแร้': {
-        badge: 'bg-sky-50 text-sky-800 border-sky-200',
-        pillActive: 'bg-sky-600 text-white border-sky-600 shadow-xs',
-        pillInactive: 'bg-sky-50/70 text-sky-800 border-sky-200/80 hover:bg-sky-100/70',
-        dot: 'bg-sky-500',
-        cardBorder: 'border-l-4 border-l-sky-500',
-        folderBg: 'bg-sky-50/50 border-sky-200/80'
-      },
-      'คอร์สเลเซอร์แขน,ขา,บิกินี่': {
-        badge: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-        pillActive: 'bg-indigo-600 text-white border-indigo-600 shadow-xs',
-        pillInactive: 'bg-indigo-50/70 text-indigo-800 border-indigo-200/80 hover:bg-indigo-100/70',
-        dot: 'bg-indigo-500',
-        cardBorder: 'border-l-4 border-l-indigo-500',
-        folderBg: 'bg-indigo-50/50 border-indigo-200/80'
-      },
-      'คอร์สแว็กซ์ร้อน': {
-        badge: 'bg-amber-50 text-amber-800 border-amber-200',
-        pillActive: 'bg-amber-600 text-white border-amber-600 shadow-xs',
-        pillInactive: 'bg-amber-50/70 text-amber-800 border-amber-200/80 hover:bg-amber-100/70',
-        dot: 'bg-amber-500',
-        cardBorder: 'border-l-4 border-l-amber-500',
-        folderBg: 'bg-amber-50/50 border-amber-200/80'
-      },
-      'คอร์สแว็กซ์ขนใบหน้า': {
-        badge: 'bg-rose-50 text-rose-800 border-rose-200',
-        pillActive: 'bg-rose-600 text-white border-rose-600 shadow-xs',
-        pillInactive: 'bg-rose-50/70 text-rose-800 border-rose-200/80 hover:bg-rose-100/70',
-        dot: 'bg-rose-500',
-        cardBorder: 'border-l-4 border-l-rose-500',
-        folderBg: 'bg-rose-50/50 border-rose-200/80'
-      }
-    };
-
-    function getCategoryStyle(cat) {
-      return CATEGORY_STYLES[cat] || {
-        badge: 'bg-ivory-100 text-champagne-700 border-ivory-200',
-        pillActive: 'gold-gradient text-white border-transparent shadow-xs',
-        pillInactive: 'bg-ivory-50 text-espresso-800 border-ivory-200 hover:bg-ivory-100',
-        dot: 'bg-champagne-500',
-        cardBorder: 'border-l-4 border-l-champagne-500',
-        folderBg: 'bg-ivory-50/70 border-ivory-200'
-      };
-    }
-
-    const STORAGE_KEY = 'dadawax_courses_v1';
-    const GAS_URL_KEY = 'dadawax_gas_url_v1';
-    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzlwwfXgQ228vWg6rfi1p5qLy_pRwm-rU-ZZFlemdGECCSJEqdKT_s5feHDcyKdmhQV/exec';
-
+    let gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEB_APP_URL;
     let selectedCategory = 'ทั้งหมด';
-    let purchaseCustomerMode = 'existing';
-    let gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_WEB_APP_URL;
+    let customers = loadLocalCustomers();
+    let activeCustomerId = null;
+    let activeUsageContext = null;
+    let activeSignLaterContext = null;
 
-    const DEFAULT_CUSTOMERS = [];
-
-    function loadCustomersFromStorage() {
+    function loadLocalCustomers() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return DEFAULT_CUSTOMERS;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : DEFAULT_CUSTOMERS;
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch (err) {
-        return DEFAULT_CUSTOMERS;
+        return [];
       }
     }
 
-    let customers = loadCustomersFromStorage();
-
-    function persistCustomers() {
+    function saveLocalCustomers() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+        localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(customers));
       } catch (err) {
-        // Ignore storage quota error
+        showToast('ไม่สามารถบันทึกข้อมูลสำรองในเครื่องได้', 'error');
       }
     }
 
-    function updateSyncBadge() {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-      if (gasWebAppUrl && gasWebAppUrl.startsWith('http')) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        label.textContent = 'เชื่อมต่อ Sheet แล้ว';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        label.textContent = 'โหมดทดลอง (Local)';
-      }
+    function normalizePhone(phone) {
+      return String(phone || '').replace(/[^0-9]/g, '');
     }
 
+    function deduplicateCustomersInMemory() {
+      const map = new Map();
+      customers.forEach(cust => {
+        const key = normalizePhone(cust.phone) || String(cust.name || '').trim().toLowerCase();
+        if (!key) return;
+        if (!map.has(key)) {
+          map.set(key, {
+            ...cust,
+            id: cust.id || ('cust_' + key),
+            courses: Array.isArray(cust.courses) ? [...cust.courses] : []
+          });
+        } else {
+          const existing = map.get(key);
+          existing.name = cust.name || existing.name;
+          existing.phone = cust.phone || existing.phone;
+          existing.lineId = cust.lineId || existing.lineId;
+          existing.allergyNote = cust.allergyNote || existing.allergyNote;
+          const courseMap = new Map();
+          existing.courses.forEach(c => courseMap.set(`${c.category}::${c.courseName}`, c));
+          (cust.courses || []).forEach(c => {
+            const cKey = `${c.category}::${c.courseName}`;
+            const prev = courseMap.get(cKey);
+            if (!prev) {
+              courseMap.set(cKey, c);
+            } else {
+              prev.usedSessions = Math.max(Number(prev.usedSessions) || 0, Number(c.usedSessions) || 0);
+              const prevLogs = Array.isArray(prev.logs) ? prev.logs : [];
+              const nextLogs = Array.isArray(c.logs) ? c.logs : [];
+              prev.logs = nextLogs.length >= prevLogs.length ? nextLogs : prevLogs;
+            }
+          });
+          existing.courses = Array.from(courseMap.values());
+        }
+      });
+      customers = Array.from(map.values());
+      saveLocalCustomers();
+    }
+
+    // =========================================================================
+    // 2. GOOGLE SHEET SYNC (GET + POST)
+    // =========================================================================
     async function syncToGoogleSheet(payload) {
       if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
       try {
@@ -755,98 +452,82 @@
       }
     }
 
-    // =========================================================================
-    // 2. HELPER FUNCTIONS: REAL-TIME DATE & TIME
-    // =========================================================================
-    function getLocalDateStr(dateObj = new Date()) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    async function fetchCoursesFromGoogleSheet() {
+      if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
+      try {
+        const sep = gasWebAppUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${gasWebAppUrl}${sep}action=get_courses&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || !Array.isArray(data.customers)) return false;
+
+        customers = [...customers, ...data.customers];
+        deduplicateCustomersInMemory();
+        renderCategoryPills();
+        renderCustomerList();
+        renderDriveTree();
+        return true;
+      } catch (err) {
+        return false;
+      }
     }
 
-    function getLocalTimeStr(dateObj = new Date()) {
-      const hh = String(dateObj.getHours()).padStart(2, '0');
-      const mm = String(dateObj.getMinutes()).padStart(2, '0');
-      const ss = String(dateObj.getSeconds()).padStart(2, '0');
-      return `${hh}:${mm}:${ss}`;
+    async function refreshFromSheet(showFeedback = false) {
+      updateSyncBadge('syncing');
+      const ok = await fetchCoursesFromGoogleSheet();
+      updateSyncBadge(ok ? 'connected' : 'local');
+      if (showFeedback) {
+        showToast(ok ? 'ซิงค์ข้อมูลคอร์สจาก Google Sheet เรียบร้อยแล้ว' : 'ดึงข้อมูลจากเครื่อง (ตรวจสอบสิทธิ์ Web App หากยังไม่เห็นข้อมูลใหม่)', ok ? 'success' : 'warn');
+      }
     }
 
-    function formatThaiDate(dateStr) {
-      if (!dateStr) return '-';
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    let liveClockTimer = null;
-
-    function syncCurrentDateTimeToUseModal() {
-      const now = new Date();
-      document.getElementById('useDate').value = getLocalDateStr(now);
-      document.getElementById('useTime').value = getLocalTimeStr(now);
-    }
-
-    function startLiveClock() {
-      stopLiveClock();
-      syncCurrentDateTimeToUseModal();
-      liveClockTimer = setInterval(() => {
-        const timeInput = document.getElementById('useTime');
-        if (timeInput && document.activeElement !== timeInput) {
-          timeInput.value = getLocalTimeStr(new Date());
-        }
-      }, 1000);
-    }
-
-    function stopLiveClock() {
-      if (liveClockTimer) {
-        clearInterval(liveClockTimer);
-        liveClockTimer = null;
+    function updateSyncBadge(state = 'connected') {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (!gasWebAppUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'โหมดทดลอง (Local)';
+        return;
+      }
+      if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
+        label.textContent = 'กำลังซิงค์...';
+      } else if (state === 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        label.textContent = 'เชื่อม Sheet (รอตรวจสอบ)';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'เชื่อมต่อ Sheet แล้ว';
       }
     }
 
     // =========================================================================
-    // 3. FAST NON-BLOCKING SEARCH & CUSTOMER LIST RENDERING
+    // 3. UI RENDERING
     // =========================================================================
-    let searchDebounceTimer = null;
-
-    function debouncedRenderCustomerList() {
-      clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(renderCustomerList, 80);
-    }
-
     function renderCategoryPills() {
-      const bar = document.getElementById('categoryFilterBar');
-      bar.innerHTML = COURSE_CATEGORIES.map(cat => {
-        const active = selectedCategory === cat;
-        const label = cat === 'ทั้งหมด' ? 'ทุกประเภทคอร์ส' : cat.replace('คอร์ส', '');
-        if (cat === 'ทั้งหมด') {
-          return `
-            <button
-              onclick="selectCategory('${cat}')"
-              class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition border ${
-                active
-                  ? 'gold-gradient text-white border-transparent shadow-xs'
-                  : 'bg-ivory-50 text-espresso-800 border-ivory-200 hover:bg-ivory-100'
-              }"
-            >
-              ${label}
-            </button>
-          `;
-        }
-        const style = getCategoryStyle(cat);
+      const wrap = document.getElementById('categoryPills');
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === selectedCategory;
         return `
           <button
-            onclick="selectCategory('${cat}')"
-            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition border inline-flex items-center gap-1.5 ${
-              active ? style.pillActive : style.pillInactive
+            type="button"
+            onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+              active
+                ? 'bg-wax-ink text-white border-wax-ink'
+                : 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink'
             }"
           >
-            <span class="w-2 h-2 rounded-full ${active ? 'bg-white' : style.dot}"></span>
-            <span>${label}</span>
+            ${cat}
           </button>
         `;
       }).join('');
+
+      const select = document.getElementById('billCategory');
+      select.innerHTML = CATEGORIES.slice(1).map(cat => `<option value="${cat}">${cat}</option>`).join('');
     }
 
     function selectCategory(cat) {
@@ -855,1374 +536,448 @@
       renderCustomerList();
     }
 
-    function clearSearch() {
-      document.getElementById('searchInput').value = '';
-      renderCustomerList();
-    }
-
     function renderCustomerList() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const normalizedPhoneQuery = query.replace(/[^0-9]/g, '');
-      const clearBtn = document.getElementById('clearSearchBtn');
-      clearBtn.classList.toggle('hidden', query.length === 0);
-
-      const filtered = customers.filter(cust => {
-        const nameMatch = !query || cust.name.toLowerCase().includes(query);
-        const custDigits = cust.phone.replace(/[^0-9]/g, '');
-        const phoneMatch = !query || cust.phone.toLowerCase().includes(query) ||
-          (normalizedPhoneQuery.length >= 2 && custDigits.includes(normalizedPhoneQuery));
-
-        const matchQuery = !query || nameMatch || phoneMatch;
-        const matchCategory =
-          selectedCategory === 'ทั้งหมด' ||
-          cust.courses.some(crs => crs.category === selectedCategory);
-
-        return matchQuery && matchCategory;
+      const query = String(document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = customers.filter(c => {
+        const matchesQuery = !query
+          || String(c.name || '').toLowerCase().includes(query)
+          || String(c.phone || '').toLowerCase().includes(query);
+        const matchesCat = selectedCategory === 'ทั้งหมด'
+          || (c.courses || []).some(course => course.category === selectedCategory);
+        return matchesQuery && matchesCat;
       });
 
-      document.getElementById('customerCountBadge').textContent = filtered.length;
-      const container = document.getElementById('customerListContainer');
+      document.getElementById('customerCountBadge').textContent = `${filtered.length} ราย`;
+      const container = document.getElementById('customerList');
 
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-ivory-200 shadow-soft space-y-2">
-            <p class="text-sm font-semibold text-espresso-900">ไม่พบข้อมูลลูกค้าหรือคอร์สที่ค้นหา</p>
-            <p class="text-xs text-espresso-800/60">ลองค้นหาด้วยเบอร์โทรศัพท์ หรือกดปุ่ม "+ ซื้อคอร์สใหม่" ด้านบน</p>
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-wax-line text-sm text-wax-muted">
+            ไม่พบข้อมูลลูกค้าตามเงื่อนไขที่เลือก
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(cust => {
-        const activeCourses = selectedCategory === 'ทั้งหมด'
-          ? cust.courses
-          : cust.courses.filter(c => c.category === selectedCategory);
-
-        const cleanInitialSource = (cust.name || '').replace(/^คุณ\s*/i, '').replace(/^[^a-zA-Z0-9\u0E00-\u0E7F]+/, '').trim();
-        const initialChar = cleanInitialSource.charAt(0) || 'D';
-
+      container.innerHTML = filtered.map(c => {
+        const courses = c.courses || [];
         return `
-          <div
-            onclick="openCustomerDetail('${cust.id}')"
-            class="gold-card-bg rounded-2xl p-4 shadow-soft border border-ivory-200 hover:border-champagne-400 transition cursor-pointer active:scale-[0.99]"
+          <button
+            type="button"
+            onclick="openCustomerDetail('${c.id}')"
+            class="text-left bg-white rounded-2xl p-4 border border-wax-line hover:border-wax-gold transition shadow-sm space-y-2.5"
           >
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-ivory-200/80 border border-champagne-400/30 flex items-center justify-center text-champagne-700 font-bold text-base shrink-0">
-                  ${initialChar}
-                </div>
-                <div class="min-w-0">
-                  <h3 class="font-bold text-espresso-900 text-sm sm:text-base truncate">${cust.name}</h3>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-espresso-800/70 mt-0.5 font-num">
-                    <span>📞 ${cust.phone}</span>
-                    ${cust.lineId ? `<span>LINE: ${cust.lineId}</span>` : ''}
-                  </div>
-                </div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-wax-ink">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div>
+                <div class="text-xs text-wax-muted">${escapeHtml(c.phone || '-')}</div>
               </div>
-
-              <span class="shrink-0 px-2.5 py-1 rounded-full bg-ivory-100 border border-ivory-200 text-champagne-700 text-[11px] font-semibold">
-                ${cust.courses.length} คอร์ส
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wax-bg text-wax-goldDark">
+                ${courses.length} คอร์ส
               </span>
             </div>
-
-            <div class="mt-3.5 pt-3 border-t border-ivory-200/80 space-y-2">
-              ${activeCourses.map(crs => {
-                const remainText = crs.limitType === 'unlimited'
-                  ? `ใช้ไปแล้ว ${crs.usedSessions} ครั้ง (ไม่จำกัด)`
-                  : `คงเหลือ ${crs.totalSessions - crs.usedSessions} / ${crs.totalSessions} ครั้ง`;
-                const isLow = crs.limitType === 'limited' && (crs.totalSessions - crs.usedSessions) <= 1;
-                const catStyle = getCategoryStyle(crs.category);
-
+            <div class="space-y-1">
+              ${courses.slice(0, 2).map(course => {
+                const remain = course.limitType === 'unlimited'
+                  ? 'ไม่จำกัด'
+                  : Math.max(0, (Number(course.totalSessions) || 0) - (Number(course.usedSessions) || 0)) + ' ครั้ง';
                 return `
-                  <div class="flex items-center justify-between gap-2 bg-white/95 px-3 py-2 rounded-xl border border-ivory-200/70 ${catStyle.cardBorder}">
-                    <div class="min-w-0">
-                      <p class="text-xs font-semibold text-espresso-900 truncate">${crs.courseName}</p>
-                      <span class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-medium border ${catStyle.badge}">
-                        <span class="w-1.5 h-1.5 rounded-full ${catStyle.dot}"></span>
-                        <span class="truncate">${crs.category}</span>
-                      </span>
-                    </div>
-                    <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-num font-semibold ${
-                      isLow ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-ivory-100 text-espresso-900'
-                    }">
-                      ${remainText}
-                    </span>
+                  <div class="text-xs text-wax-muted flex items-center justify-between bg-wax-bg/70 px-2.5 py-1.5 rounded-xl">
+                    <span class="truncate pr-2">${escapeHtml(course.courseName || course.category)}</span>
+                    <span class="font-bold text-wax-ink shrink-0">เหลือ ${remain}</span>
                   </div>
                 `;
               }).join('')}
             </div>
-          </div>
+          </button>
         `;
       }).join('');
-    }
-
-    // =========================================================================
-    // 4. CUSTOMER DETAIL MODAL (ALL COURSES & HISTORY)
-    // =========================================================================
-    function normalizePhoneDigits(phone) {
-      return String(phone || '').replace(/[^0-9]/g, '');
-    }
-
-    function normalizeCustomerNameKey(name) {
-      return String(name || '')
-        .replace(/^คุณ\s*/i, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase();
-    }
-
-    function deduplicateCustomersInMemory() {
-      const mergedMap = new Map();
-      const orderedKeys = [];
-
-      customers.forEach(cust => {
-        const digits = normalizePhoneDigits(cust.phone);
-        const nameKey = normalizeCustomerNameKey(cust.name);
-        const key = digits.length >= 8 ? `phone:${digits}` : `name:${nameKey}|phone:${digits}`;
-
-        if (!mergedMap.has(key)) {
-          mergedMap.set(key, {
-            id: cust.id,
-            name: cust.name.trim(),
-            phone: cust.phone.trim(),
-            lineId: cust.lineId || '',
-            allergyNote: cust.allergyNote || '',
-            courses: Array.isArray(cust.courses) ? [...cust.courses] : []
-          });
-          orderedKeys.push(key);
-        } else {
-          const existing = mergedMap.get(key);
-          if (!existing.lineId && cust.lineId) existing.lineId = cust.lineId;
-          if (!existing.allergyNote && cust.allergyNote) existing.allergyNote = cust.allergyNote;
-          if ((cust.name || '').trim().length > (existing.name || '').trim().length) {
-            existing.name = cust.name.trim();
-          }
-
-          (cust.courses || []).forEach(crs => {
-            const alreadyHasCourse = existing.courses.some(
-              c => c.id === crs.id ||
-                (c.courseName === crs.courseName &&
-                 c.category === crs.category &&
-                 c.purchaseDate === crs.purchaseDate &&
-                 Number(c.price) === Number(crs.price))
-            );
-            if (!alreadyHasCourse) {
-              existing.courses.push(crs);
-            } else {
-              const targetCrs = existing.courses.find(
-                c => c.id === crs.id ||
-                  (c.courseName === crs.courseName &&
-                   c.category === crs.category &&
-                   c.purchaseDate === crs.purchaseDate &&
-                   Number(c.price) === Number(crs.price))
-              );
-              if (targetCrs && Array.isArray(crs.logs) && crs.logs.length > (targetCrs.logs || []).length) {
-                targetCrs.logs = crs.logs;
-                targetCrs.usedSessions = Math.max(Number(targetCrs.usedSessions) || 0, Number(crs.usedSessions) || 0);
-              }
-            }
-          });
-        }
-      });
-
-      const beforeCount = customers.length;
-      customers = orderedKeys.map(k => mergedMap.get(k));
-      persistCustomers();
-      return Math.max(0, beforeCount - customers.length);
     }
 
     function openCustomerDetail(customerId) {
-      const cust = customers.find(c => c.id === customerId);
-      if (!cust) return;
+      activeCustomerId = customerId;
+      const customer = customers.find(c => c.id === customerId);
+      if (!customer) return;
 
-      document.getElementById('modalCustomerHeader').innerHTML = `
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-espresso-900">${cust.name}</h3>
-          <p class="text-xs text-espresso-800/70 font-num mt-0.5">
-            📞 ${cust.phone} ${cust.lineId ? `• LINE: ${cust.lineId}` : ''}
-          </p>
-        </div>
-      `;
+      document.getElementById('detailName').textContent = customer.name || 'ไม่ระบุชื่อ';
+      document.getElementById('detailPhone').textContent = `📞 ${customer.phone || '-'}`;
 
-      const editBtn = document.getElementById('btnEditCustomerProfile');
-      if (editBtn) {
-        editBtn.onclick = () => openEditCustomerModal(cust.id);
-      }
+      const wrap = document.getElementById('detailCourses');
+      const courses = customer.courses || [];
 
-      const body = document.getElementById('modalCustomerBody');
-      body.innerHTML = `
-        ${cust.allergyNote ? `
-          <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2">
-            <span>⚠️</span>
-            <div><strong>หมายเหตุผิว / ข้อควรระวัง:</strong> ${cust.allergyNote}</div>
-          </div>
-        ` : ''}
+      wrap.innerHTML = courses.map((course, cIdx) => {
+        const used = Number(course.usedSessions) || 0;
+        const total = Number(course.totalSessions) || 0;
+        const remainText = course.limitType === 'unlimited' ? 'ไม่จำกัด' : `${Math.max(0, total - used)} ครั้ง`;
+        const logs = Array.isArray(course.logs) ? course.logs : [];
 
-        <div class="flex items-center justify-between">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-champagne-700">คอร์สทั้งหมดของลูกค้า (${cust.courses.length} รายการ)</h4>
-          <button onclick="closeModal('customerDetailModal'); openNewPurchaseModal('${cust.id}')" class="text-xs font-semibold text-champagne-700 hover:underline">
-            + ซื้อคอร์สเพิ่มให้ลูกค้านี้
-          </button>
-        </div>
-
-        <div class="space-y-4">
-          ${cust.courses.map(crs => {
-            const remain = crs.limitType === 'unlimited' ? 'ไม่จำกัดครั้ง' : `${crs.totalSessions - crs.usedSessions} ครั้ง`;
-            const canUse = crs.limitType === 'unlimited' || (crs.totalSessions - crs.usedSessions) > 0;
-            const catStyle = getCategoryStyle(crs.category);
-
-            return `
-              <div class="bg-white rounded-2xl p-4 shadow-soft border border-ivory-200 ${catStyle.cardBorder} space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${catStyle.badge}">
-                      <span class="w-2 h-2 rounded-full ${catStyle.dot}"></span>
-                      <span>${crs.category}</span>
-                    </span>
-                    <h5 class="text-base font-bold text-espresso-900 mt-1.5">${crs.courseName}</h5>
-                    <p class="text-[11px] text-espresso-800/60 font-num mt-0.5">
-                      วันที่ซื้อ: ${formatThaiDate(crs.purchaseDate)} • ราคา ${crs.price.toLocaleString()} บ. • เจ้าของเคส: <strong>${crs.ownerStaff}</strong>
-                    </p>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-ivory-50 border border-ivory-200/70 text-center font-num">
-                  <div>
-                    <div class="text-[10px] text-espresso-800/60">ใช้ไปแล้ว</div>
-                    <div class="text-sm font-bold text-espresso-900">${crs.usedSessions} ครั้ง</div>
-                  </div>
-                  <div class="border-x border-ivory-200">
-                    <div class="text-[10px] text-espresso-800/60">คงเหลือ</div>
-                    <div class="text-sm font-bold text-champagne-700">${remain}</div>
-                  </div>
-                  <div>
-                    <div class="text-[10px] text-espresso-800/60">วันหมดอายุ</div>
-                    <div class="text-xs font-semibold text-espresso-900 mt-0.5">${crs.expiryType === 'unlimited' ? 'ไม่จำกัด' : formatThaiDate(crs.expiryDate)}</div>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-2 pt-1">
-                  <button
-                    onclick="openUseCourseModal('${cust.id}', '${crs.id}')"
-                    ${!canUse ? 'disabled' : ''}
-                    class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
-                      canUse
-                        ? 'gold-gradient text-white shadow-gold hover:opacity-95 active:scale-98'
-                        : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                    }"
-                  >
-                    <span>✍️ บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)</span>
-                  </button>
-                  <button
-                    onclick="openSheetPreview('${cust.id}', '${crs.id}')"
-                    class="py-2.5 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition"
-                    title="ดูแท็บ Google Sheet ของลูกค้า"
-                  >
-                    ดูชีตลูกค้า
-                  </button>
-                </div>
-
-                <div class="pt-2 border-t border-ivory-200/70">
-                  <p class="text-[11px] font-semibold text-espresso-800/70 mb-2">ประวัติการเข้ารับบริการ (${crs.logs.length} ครั้ง)</p>
-                  ${crs.logs.length === 0 ? `
-                    <p class="text-xs text-espresso-800/40 italic">ยังไม่มีประวัติการเข้ามาใช้บริการ</p>
-                  ` : `
-                    <div class="space-y-2">
-                      ${crs.logs.slice().reverse().map(log => `
-                        <div class="p-2.5 rounded-xl bg-ivory-50/90 border border-ivory-200 text-xs space-y-1">
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="font-semibold text-espresso-900 font-num">ครั้งที่ ${log.sessionNoRange || log.sessionNo} • ${formatThaiDate(log.date)} เวลา ${log.time}</span>
-                            <span class="text-[11px] px-2 py-0.5 rounded-full ${
-                              log.signed
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border border-amber-200'
-                            } font-medium shrink-0">
-                              ${log.signed ? '✓ เซ็นรับทราบแล้ว' : '⏳ พนักงานบันทึก (รอลูกค้าเซ็นย้อนหลัง)'}
-                            </span>
-                          </div>
-                          <p class="text-espresso-800/80">ผู้ทำ: <strong>${log.staff}</strong> • บริเวณ: <strong>${log.area}</strong> ${log.sessionsDeducted > 1 ? `• <span class="text-champagne-700 font-semibold">ตัด ${log.sessionsDeducted} ครั้ง</span>` : ''}</p>
-                          ${log.type === 'laser' ? `
-                            <p class="text-espresso-800/75 font-num">
-                              สีผิว: ${log.skinTone} | ผิวก่อนทำ: ${log.skinBefore} | พลังงาน: ${log.energy} | ความถี่: ${log.frequency} | คลื่น: ${log.wavelength} | ช็อต: ${log.shots}
-                            </p>
-                          ` : `
-                            <p class="text-espresso-800/75">
-                              ผิวก่อนทำ: ${log.skinBefore} | ผิวหลังทำ: ${log.skinAfter} | การจ่ายยา: ${log.medication}
-                            </p>
-                          `}
-                          ${log.note ? `<p class="text-[11px] text-espresso-800/60">หมายเหตุ: ${log.note}</p>` : ''}
-                          ${log.signatureDataUrl ? `
-                            <div class="pt-1">
-                              <img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-10 bg-white border border-ivory-200 rounded-lg px-2 py-0.5 object-contain" />
-                            </div>
-                          ` : `
-                            <div class="pt-1 flex items-center justify-between gap-2">
-                              <span class="text-[11px] text-amber-800 italic">บันทึกโดยพนักงาน (ยังไม่มีลายเซ็นลูกค้า)</span>
-                              <button
-                                type="button"
-                                onclick="openRetroSignatureModal('${cust.id}', '${crs.id}', '${log.id || log.sessionNo}')"
-                                class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-semibold hover:bg-amber-200 transition"
-                              >
-                                ✍️ ให้ลูกค้าเซ็นย้อนหลัง
-                              </button>
-                            </div>
-                          `}
-                        </div>
-                      `).join('')}
-                    </div>
-                  `}
-                </div>
+        return `
+          <div class="rounded-2xl border border-wax-line p-4 bg-wax-bg/40 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                  ${escapeHtml(course.category)}
+                </span>
+                <h4 class="text-base font-bold text-wax-ink mt-1">${escapeHtml(course.courseName)}</h4>
               </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+              <div class="text-right text-xs">
+                <div>ใช้แล้ว <strong class="text-wax-ink">${used}</strong></div>
+                <div>คงเหลือ <strong class="text-wax-goldDark">${remainText}</strong></div>
+              </div>
+            </div>
 
-      document.getElementById('customerDetailModal').classList.remove('hidden');
+            <button
+              type="button"
+              onclick="openUsageModal('${customer.id}', ${cIdx})"
+              class="w-full py-2.5 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-sm font-semibold transition"
+            >
+              🎉 บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)
+            </button>
+
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-wax-muted">ประวัติการรับบริการ (${logs.length} ครั้ง)</div>
+              ${logs.length ? logs.map((log, lIdx) => {
+                const isSigned = Boolean(log.signed || log.signatureDataUrl);
+                return `
+                  <div class="rounded-xl bg-white border border-wax-line p-3 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-wax-ink">ครั้งที่ ${log.sessionNo || (lIdx + 1)} • ${escapeHtml(log.date || '')} ${escapeHtml(log.time || '')}</span>
+                      ${
+                        isSigned
+                          ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นรับทราบแล้ว</span>'
+                          : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นชื่อย้อนหลัง</button>`
+                      }
+                    </div>
+                    <div class="text-wax-muted">ผู้ทำ: <strong class="text-wax-ink">${escapeHtml(log.staff || '-')}</strong> • บริเวณ: <strong class="text-wax-ink">${escapeHtml(log.area || '-')}</strong></div>
+                    ${log.signatureDataUrl ? `<img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-12 rounded-lg border border-wax-line bg-wax-bg/40 p-1" />` : ''}
+                  </div>
+                `;
+              }).join('') : '<div class="text-xs text-wax-muted">ยังไม่มีประวัติการรับบริการ</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('customerModal').classList.remove('hidden');
+    }
+
+    function renderDriveTree() {
+      const wrap = document.getElementById('driveTree');
+      wrap.innerHTML = CATEGORIES.slice(1).map(cat => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-wax-bg/70 border border-wax-line">
+          <span class="font-medium text-wax-ink">📁 ${escapeHtml(cat)}</span>
+          <span class="text-xs text-wax-muted">Sheet: คอร์ส - ${escapeHtml(cat)}</span>
+        </div>
+      `).join('');
     }
 
     // =========================================================================
-    // 4B. EDIT CUSTOMER PROFILE & DEDUPLICATION
+    // 4. ACTIONS: NEW BILL, EDIT CUSTOMER, USAGE, SIGN LATER
     // =========================================================================
-    function openEditCustomerModal(customerId) {
-      const cust = customers.find(c => c.id === customerId);
-      if (!cust) return;
+    function openNewBillModal() {
+      document.getElementById('newBillModal').classList.remove('hidden');
+    }
 
-      document.getElementById('editCustomerId').value = cust.id;
-      document.getElementById('editOldName').value = cust.name;
-      document.getElementById('editOldPhone').value = cust.phone;
-      document.getElementById('editCustName').value = cust.name;
-      document.getElementById('editCustPhone').value = cust.phone;
-      document.getElementById('editCustLine').value = cust.lineId || '';
-      document.getElementById('editCustAllergy').value = cust.allergyNote || '';
+    async function submitNewBill() {
+      const name = document.getElementById('billName').value.trim();
+      const phone = document.getElementById('billPhone').value.trim();
+      const category = document.getElementById('billCategory').value;
+      const courseName = document.getElementById('billCourseName').value.trim();
+      const price = Number(document.getElementById('billPrice').value) || 0;
+      const totalSessions = Number(document.getElementById('billTotalSessions').value) || 0;
+      const usedSessions = Number(document.getElementById('billUsedSessions').value) || 0;
+      const ownerStaff = document.getElementById('billOwnerStaff').value;
+      const expiryDate = document.getElementById('billExpiry').value;
+      const allergyNote = document.getElementById('billAllergy').value.trim();
 
+      if (!name || !phone || !courseName) {
+        showToast('กรุณากรอกชื่อลูกค้า เบอร์โทร และชื่อแพ็กเกจคอร์ส', 'error');
+        return;
+      }
+
+      const key = normalizePhone(phone) || name.toLowerCase();
+      let customer = customers.find(c => (normalizePhone(c.phone) || c.name.toLowerCase()) === key);
+      if (!customer) {
+        customer = { id: 'cust_' + Date.now(), name, phone, lineId: '', allergyNote, courses: [] };
+        customers.push(customer);
+      } else {
+        customer.name = name;
+        customer.phone = phone;
+        if (allergyNote) customer.allergyNote = allergyNote;
+      }
+
+      const course = {
+        id: 'course_' + Date.now(),
+        category,
+        courseName,
+        price,
+        limitType: totalSessions > 0 ? 'limited' : 'unlimited',
+        totalSessions,
+        usedSessions,
+        expiryType: expiryDate ? 'date' : 'unlimited',
+        expiryDate,
+        ownerStaff,
+        logs: []
+      };
+      customer.courses.push(course);
+
+      deduplicateCustomersInMemory();
+      renderCategoryPills();
+      renderCustomerList();
+      closeModal('newBillModal');
+      showToast('บันทึกบิลคอร์สเรียบร้อยแล้ว', 'success');
+
+      await syncToGoogleSheet({
+        action: 'create_course',
+        customer,
+        course
+      });
+    }
+
+    function openEditCustomerModal() {
+      const customer = customers.find(c => c.id === activeCustomerId);
+      if (!customer) return;
+      document.getElementById('editNameInput').value = customer.name || '';
+      document.getElementById('editPhoneInput').value = customer.phone || '';
       document.getElementById('editCustomerModal').classList.remove('hidden');
     }
 
-    async function submitEditCustomer(e) {
-      e.preventDefault();
-      const custId = document.getElementById('editCustomerId').value;
-      const oldName = document.getElementById('editOldName').value;
-      const oldPhone = document.getElementById('editOldPhone').value;
-      const newName = document.getElementById('editCustName').value.trim();
-      const newPhone = document.getElementById('editCustPhone').value.trim();
-      const newLine = document.getElementById('editCustLine').value.trim();
-      const newAllergy = document.getElementById('editCustAllergy').value.trim();
-
-      if (!newName || !newPhone) return;
-
-      const cust = customers.find(c => c.id === custId);
-      if (!cust) return;
-
-      const newDigits = normalizePhoneDigits(newPhone);
-      const duplicateOther = customers.find(other => {
-        if (other.id === cust.id) return false;
-        const otherDigits = normalizePhoneDigits(other.phone);
-        const samePhone = newDigits.length >= 8 && otherDigits === newDigits;
-        const sameNameAndPhone = other.name.trim().toLowerCase() === newName.toLowerCase() && otherDigits === newDigits;
-        return samePhone || sameNameAndPhone;
-      });
-
-      if (duplicateOther) {
-        const confirmedMerge = window.confirm
-          ? true
-          : true;
-        if (confirmedMerge) {
-          duplicateOther.courses = [...duplicateOther.courses, ...cust.courses];
-          if (!duplicateOther.lineId && newLine) duplicateOther.lineId = newLine;
-          if (!duplicateOther.allergyNote && newAllergy) duplicateOther.allergyNote = newAllergy;
-          duplicateOther.name = newName;
-          duplicateOther.phone = newPhone;
-          customers = customers.filter(c => c.id !== cust.id);
-          persistCustomers();
-
-          await syncToGoogleSheet({
-            action: 'update_customer',
-            oldCustomer: { id: cust.id, name: oldName, phone: oldPhone },
-            customer: { id: duplicateOther.id, name: duplicateOther.name, phone: duplicateOther.phone, lineId: duplicateOther.lineId, allergyNote: duplicateOther.allergyNote },
-            courses: duplicateOther.courses
-          });
-
-          closeModal('editCustomerModal');
-          renderCustomerList();
-          renderDriveTree();
-          openCustomerDetail(duplicateOther.id);
-          showSaveAlert('รวมข้อมูลที่ซ้ำเรียบร้อย', `รวมข้อมูลเข้ากับ "${duplicateOther.name}" (${duplicateOther.phone}) และซิงค์ข้อมูลแล้วโดยไม่สร้างรายการซ้ำครับ`);
-          return;
-        }
+    async function saveCustomerEdit() {
+      const customer = customers.find(c => c.id === activeCustomerId);
+      if (!customer) return;
+      const oldCustomer = { name: customer.name, phone: customer.phone };
+      const newName = document.getElementById('editNameInput').value.trim();
+      const newPhone = document.getElementById('editPhoneInput').value.trim();
+      if (!newName || !newPhone) {
+        showToast('กรุณากรอกชื่อและเบอร์โทรให้ครบ', 'error');
+        return;
       }
+      customer.name = newName;
+      customer.phone = newPhone;
+      deduplicateCustomersInMemory();
+      renderCustomerList();
+      openCustomerDetail(customer.id);
+      closeModal('editCustomerModal');
+      showToast('อัปเดตข้อมูลลูกค้าเรียบร้อยแล้ว', 'success');
 
-      cust.name = newName;
-      cust.phone = newPhone;
-      cust.lineId = newLine;
-      cust.allergyNote = newAllergy;
-      persistCustomers();
-
+      const firstCourse = (customer.courses && customer.courses[0]) || { category: CATEGORIES[1], courseName: '-' };
       await syncToGoogleSheet({
         action: 'update_customer',
-        oldCustomer: { id: cust.id, name: oldName, phone: oldPhone },
-        customer: { id: cust.id, name: cust.name, phone: cust.phone, lineId: cust.lineId, allergyNote: cust.allergyNote },
-        courses: cust.courses
+        customer,
+        oldCustomer,
+        course: firstCourse
       });
-
-      closeModal('editCustomerModal');
-      renderCustomerList();
-      renderDriveTree();
-      openCustomerDetail(cust.id);
-      showSaveAlert('อัปเดตข้อมูลลูกค้าเรียบร้อย', `บันทึกชื่อและเบอร์โทรใหม่ของ "${cust.name}" (${cust.phone}) แล้วโดยไม่สร้างข้อมูลซ้ำครับ`);
     }
 
-    // =========================================================================
-    // 5. RECORD COURSE USAGE MODAL + SIGNATURE PAD
-    // =========================================================================
-    let sigCanvas, sigCtx, isDrawing = false, hasSigned = false;
-    let isStaffRecordMode = false;
-
-    function setStaffRecordMode(enabled) {
-      isStaffRecordMode = Boolean(enabled);
-      const btn = document.getElementById('btnStaffRecordMode');
-      const notice = document.getElementById('staffRecordNotice');
-      const asterisk = document.getElementById('sigRequiredAsterisk');
-      const placeholder = document.getElementById('sigPlaceholder');
-
-      if (btn) {
-        btn.className = isStaffRecordMode
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 text-white border border-amber-600 transition'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/70 transition';
-      }
-      if (notice) notice.classList.toggle('hidden', !isStaffRecordMode);
-      if (asterisk) asterisk.classList.toggle('hidden', isStaffRecordMode);
-      if (placeholder && !hasSigned) {
-        placeholder.textContent = isStaffRecordMode
-          ? 'ลูกค้าลืมเซ็น — พนักงานกดบันทึกได้เลย หรือเซ็นชั่วคราวที่นี่'
-          : 'เซ็นชื่อลูกค้าที่นี่ (ใช้นิ้วหรือปากกา Apple Pencil)';
-      }
+    function openUsageModal(customerId, courseIdx) {
+      const customer = customers.find(c => c.id === customerId);
+      const course = customer && customer.courses[courseIdx];
+      if (!customer || !course) return;
+      activeUsageContext = { customerId, courseIdx };
+      document.getElementById('usageSubtitle').textContent = `${customer.name} • ${course.courseName}`;
+      document.getElementById('usageModal').classList.remove('hidden');
+      initSignaturePad('usagePad');
     }
 
-    function toggleStaffRecordMode() {
-      setStaffRecordMode(!isStaffRecordMode);
-    }
-
-    function resetMultiServiceItems() {
-      const list = document.getElementById('multiServiceItemsList');
-      if (!list) return;
-      list.innerHTML = '';
-      updateDeductSessionsSummary();
-    }
-
-    function addMultiServiceItem(defaultArea = '', defaultCount = 1) {
-      const list = document.getElementById('multiServiceItemsList');
-      if (!list) return;
-      const rowId = 'ms-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      const row = document.createElement('div');
-      row.id = rowId;
-      row.className = 'flex items-center gap-2 bg-white p-2 rounded-xl border border-amber-200/80';
-      row.innerHTML = `
-        <input
-          type="text"
-          value="${defaultArea}"
-          oninput="syncMultiServiceToArea()"
-          placeholder="ชื่อบริการ / บริเวณ เช่น แว็กซ์หนวด, แว็กซ์คิ้ว"
-          class="ms-area flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-ivory-50 border border-ivory-200 text-xs"
-        />
-        <div class="flex items-center gap-1 shrink-0">
-          <span class="text-[11px] text-espresso-800/70">ตัด</span>
-          <input
-            type="number"
-            min="1"
-            value="${defaultCount}"
-            oninput="updateDeductSessionsSummary()"
-            class="ms-count w-14 px-2 py-1.5 rounded-lg bg-ivory-50 border border-ivory-200 text-xs font-num text-center font-semibold"
-          />
-          <span class="text-[11px] text-espresso-800/70">ครั้ง</span>
-        </div>
-        <button
-          type="button"
-          onclick="removeMultiServiceItem('${rowId}')"
-          class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold shrink-0"
-          title="ลบรายการนี้"
-        >
-          ✕
-        </button>
-      `;
-      list.appendChild(row);
-      updateDeductSessionsSummary();
-    }
-
-    function removeMultiServiceItem(rowId) {
-      const el = document.getElementById(rowId);
-      if (el) el.remove();
-      syncMultiServiceToArea();
-      updateDeductSessionsSummary();
-    }
-
-    function getMultiServiceEntries() {
-      const list = document.getElementById('multiServiceItemsList');
-      if (!list) return [];
-      const rows = Array.from(list.querySelectorAll('[id^="ms-"]'));
-      return rows
-        .map(r => {
-          const area = (r.querySelector('.ms-area')?.value || '').trim();
-          const count = Math.max(1, Number(r.querySelector('.ms-count')?.value || 1));
-          return { area, count };
-        })
-        .filter(item => item.area.length > 0);
-    }
-
-    function syncMultiServiceToArea() {
-      const entries = getMultiServiceEntries();
-      if (entries.length === 0) return;
-      const areaInput = document.getElementById('clinArea');
-      if (areaInput) {
-        areaInput.value = entries.map(e => e.count > 1 ? `${e.area} (${e.count} ครั้ง)` : e.area).join(' + ');
-      }
-    }
-
-    function updateDeductSessionsSummary() {
-      const summaryEl = document.getElementById('deductSessionsSummary');
-      if (!summaryEl) return;
-      const entries = getMultiServiceEntries();
-      const total = entries.length > 0
-        ? entries.reduce((sum, item) => sum + item.count, 0)
-        : 1;
-      summaryEl.textContent = `${total} ครั้ง`;
-    }
-
-    function initSignaturePad() {
-      sigCanvas = document.getElementById('signaturePad');
-      sigCtx = sigCanvas.getContext('2d');
-
-      const ratio = Math.max(window.devicePixelRatio || 1, 1);
-      const rect = sigCanvas.getBoundingClientRect();
-      sigCanvas.width = rect.width * ratio;
-      sigCanvas.height = rect.height * ratio;
-      sigCtx.scale(ratio, ratio);
-      sigCtx.lineWidth = 2.4;
-      sigCtx.lineCap = 'round';
-      sigCtx.lineJoin = 'round';
-      sigCtx.strokeStyle = '#2A211B';
-      hasSigned = false;
-      document.getElementById('sigPlaceholder').classList.remove('hidden');
-      setStaffRecordMode(isStaffRecordMode);
-
-      const getPos = (evt) => {
-        const r = sigCanvas.getBoundingClientRect();
-        const touch = evt.touches && evt.touches[0];
-        const clientX = touch ? touch.clientX : evt.clientX;
-        const clientY = touch ? touch.clientY : evt.clientY;
-        return {
-          x: clientX - r.left,
-          y: clientY - r.top
-        };
-      };
-
-      const startDraw = (evt) => {
-        evt.preventDefault();
-        isDrawing = true;
-        const pos = getPos(evt);
-        sigCtx.beginPath();
-        sigCtx.moveTo(pos.x, pos.y);
-      };
-
-      const moveDraw = (evt) => {
-        if (!isDrawing) return;
-        evt.preventDefault();
-        const pos = getPos(evt);
-        sigCtx.lineTo(pos.x, pos.y);
-        sigCtx.stroke();
-        if (!hasSigned) {
-          hasSigned = true;
-          document.getElementById('sigPlaceholder').classList.add('hidden');
-        }
-      };
-
-      const endDraw = (evt) => {
-        if (!isDrawing) return;
-        if (evt) evt.preventDefault();
-        isDrawing = false;
-        sigCtx.closePath();
-      };
-
-      sigCanvas.onmousedown = startDraw;
-      sigCanvas.onmousemove = moveDraw;
-      window.onmouseup = endDraw;
-
-      sigCanvas.ontouchstart = startDraw;
-      sigCanvas.ontouchmove = moveDraw;
-      window.ontouchend = endDraw;
-    }
-
-    function clearSignature() {
-      if (!sigCanvas || !sigCtx) return;
-      const ratio = Math.max(window.devicePixelRatio || 1, 1);
-      const rect = sigCanvas.getBoundingClientRect();
-      sigCtx.clearRect(0, 0, rect.width * ratio, rect.height * ratio);
-      hasSigned = false;
-      document.getElementById('sigPlaceholder').classList.remove('hidden');
-      setStaffRecordMode(isStaffRecordMode);
-    }
-
-    function openUseCourseModal(customerId, courseId) {
-      const cust = customers.find(c => c.id === customerId);
-      const crs = cust?.courses.find(c => c.id === courseId);
-      if (!cust || !crs) return;
-
-      document.getElementById('useCustomerId').value = cust.id;
-      document.getElementById('useCourseId').value = crs.id;
-      document.getElementById('useModalTitle').textContent = `${cust.name} — ${crs.courseName}`;
-
-      const isLaser = crs.category.includes('เลเซอร์');
-      const clinicalBox = document.getElementById('clinicalFieldsContainer');
-
-      if (isLaser) {
-        clinicalBox.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-espresso-900">บันทึกข้อมูลทางคลินิก (คอร์สเลเซอร์)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne-400/20 text-champagne-700 font-semibold">Laser Log</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">บริเวณที่ทำ <span class="text-rose-500">*</span></label>
-              <input type="text" id="clinArea" required placeholder="เช่น หนวด, เครา, รักแร้, ขา, บิกินี่" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">ระดับสีผิว (Skin Tone)</label>
-              <select id="clinSkinTone" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm">
-                <option value="Type II - ผิวขาว/ขาวเหลือง">Type II - ผิวขาว/ขาวเหลือง</option>
-                <option value="Type III - ผิวเหลือง/ปานกลาง">Type III - ผิวเหลือง/ปานกลาง</option>
-                <option value="Type IV - ผิวสองสี/แทน">Type IV - ผิวสองสี/แทน</option>
-                <option value="Type V - ผิวคล้ำ">Type V - ผิวคล้ำ</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">สภาพผิวก่อนทำ</label>
-            <input type="text" id="clinSkinBefore" placeholder="เช่น ผิวเรียบปกติ, มีตุ่มขนคุดเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-medium text-espresso-800 mb-1">พลังงาน (J/cm²)</label>
-              <input type="text" id="clinEnergy" placeholder="เช่น 14 J" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-espresso-800 mb-1">ความถี่ (Hz)</label>
-              <input type="text" id="clinFreq" placeholder="เช่น 5 Hz" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-espresso-800 mb-1">คลื่น (nm)</label>
-              <input type="text" id="clinWave" placeholder="เช่น 755/808/1064" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-espresso-800 mb-1">จำนวนช็อต</label>
-              <input type="text" id="clinShots" placeholder="เช่น 450" class="w-full px-2.5 py-2 rounded-xl bg-white border border-ivory-200 text-xs font-num" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุเพิ่มเติม</label>
-            <input type="text" id="clinNote" placeholder="อาการหลังยิงเลเซอร์หรือคำแนะนำเพิ่มเติม" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-          </div>
-        `;
-      } else {
-        clinicalBox.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-espresso-900">บันทึกสภาพผิวและการดูแลหลังแว็กซ์ (คอร์สแว็กซ์)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne-400/20 text-champagne-700 font-semibold">Waxing Log</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">บริเวณที่ทำ <span class="text-rose-500">*</span></label>
-              <input type="text" id="clinArea" required placeholder="เช่น ขาเต็ม, แขนเต็ม, บิกินี่, คิ้ว" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">การจ่ายยา / ผลิตภัณฑ์หลังทำ</label>
-              <select id="clinMedication" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm">
-                <option value="ไม่จ่ายยา (ทาโลชั่นบำรุงหลังแว็กซ์)">ไม่จ่ายยา (ทาโลชั่นบำรุงหลังแว็กซ์)</option>
-                <option value="ทายาแก้แพ้/ลดรอยแดงที่ร้าน (ไม่จ่ายยากลับ)">ทายาแก้แพ้/ลดรอยแดงที่ร้าน</option>
-                <option value="จ่ายยาทาลดอาการระคายเคืองกลับบ้าน">จ่ายยาทาลดอาการระคายเคืองกลับบ้าน</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">สภาพผิวก่อนทำ</label>
-              <input type="text" id="clinSkinBefore" placeholder="เช่น ผิวปกติ, ผิวแห้ง, ขนคุดเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-espresso-800 mb-1">สภาพผิวหลังทำ</label>
-              <input type="text" id="clinSkinAfter" placeholder="เช่น เรียบเนียนปกติ, แดงตามรูขุมขนเล็กน้อย" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-espresso-800 mb-1">หมายเหตุเพิ่มเติม</label>
-            <input type="text" id="clinNote" placeholder="รายละเอียดเพิ่มเติมหรือคำแนะนำลูกค้า" class="w-full px-3 py-2 rounded-xl bg-white border border-ivory-200 text-sm" />
-          </div>
-        `;
-      }
-
-      document.getElementById('useCourseModal').classList.remove('hidden');
-      setStaffRecordMode(false);
-      resetMultiServiceItems();
-      startLiveClock();
-      setTimeout(initSignaturePad, 50);
-    }
-
-    async function submitCourseUsage(e) {
-      e.preventDefault();
-      if (!hasSigned && !isStaffRecordMode) {
-        showToast('⚠️ กรุณาให้ลูกค้าเซ็นรับทราบ หรือกดปุ่ม "บันทึกโดยพนักงาน"');
-        return;
-      }
-
-      const customerId = document.getElementById('useCustomerId').value;
-      const courseId = document.getElementById('useCourseId').value;
-      const cust = customers.find(c => c.id === customerId);
-      const crs = cust?.courses.find(c => c.id === courseId);
-      if (!cust || !crs) return;
-
-      const multiEntries = getMultiServiceEntries();
-      const sessionsToDeduct = multiEntries.length > 0
-        ? multiEntries.reduce((sum, item) => sum + item.count, 0)
-        : 1;
-
-      if (crs.limitType !== 'unlimited') {
-        const remainingBefore = Math.max(0, crs.totalSessions - crs.usedSessions);
-        if (sessionsToDeduct > remainingBefore) {
-          showToast(`⚠️ คอร์สนี้เหลือเพียง ${remainingBefore} ครั้ง ไม่สามารถตัด ${sessionsToDeduct} ครั้งได้`);
-          return;
-        }
-      }
-
-      const isLaser = crs.category.includes('เลเซอร์');
-      const startSessionNo = crs.usedSessions + 1;
-      crs.usedSessions += sessionsToDeduct;
-      const endSessionNo = crs.usedSessions;
-      const sessionNoRange = sessionsToDeduct > 1 ? `${startSessionNo}-${endSessionNo}` : `${endSessionNo}`;
-
-      const sigDataUrl = hasSigned && sigCanvas ? sigCanvas.toDataURL('image/png') : '';
-      const areaText = multiEntries.length > 0
-        ? multiEntries.map(item => item.count > 1 ? `${item.area} (${item.count} ครั้ง)` : item.area).join(' + ')
-        : document.getElementById('clinArea').value;
-
-      const newLog = {
-        id: 'LOG-' + Date.now(),
-        sessionNo: endSessionNo,
-        sessionNoRange,
-        sessionsDeducted: sessionsToDeduct,
-        date: document.getElementById('useDate').value,
-        time: document.getElementById('useTime').value,
-        staff: document.getElementById('useStaff').value,
-        type: isLaser ? 'laser' : 'wax',
-        area: areaText,
-        skinBefore: document.getElementById('clinSkinBefore')?.value || '-',
-        note: document.getElementById('clinNote')?.value || '',
-        signed: Boolean(hasSigned),
-        recordedByStaff: Boolean(isStaffRecordMode && !hasSigned),
-        signatureDataUrl: sigDataUrl
-      };
-
-      if (isLaser) {
-        newLog.skinTone = document.getElementById('clinSkinTone').value;
-        newLog.energy = document.getElementById('clinEnergy').value || '-';
-        newLog.frequency = document.getElementById('clinFreq').value || '-';
-        newLog.wavelength = document.getElementById('clinWave').value || '-';
-        newLog.shots = document.getElementById('clinShots').value || '-';
-      } else {
-        newLog.skinAfter = document.getElementById('clinSkinAfter').value || '-';
-        newLog.medication = document.getElementById('clinMedication').value;
-      }
-
-      crs.logs.push(newLog);
-      persistCustomers();
-
-      const synced = await syncToGoogleSheet({
-        action: 'record_usage',
-        customer: { id: cust.id, name: cust.name, phone: cust.phone },
-        course: {
-          id: crs.id,
-          category: crs.category,
-          courseName: crs.courseName,
-          usedSessions: crs.usedSessions,
-          totalSessions: crs.totalSessions,
-          limitType: crs.limitType
-        },
-        log: newLog
-      });
-
-      stopLiveClock();
-      setStaffRecordMode(false);
-      closeModal('useCourseModal');
-      renderCustomerList();
-      renderDriveTree();
-      openCustomerDetail(customerId);
-      const remainAfterUse = crs.limitType === 'unlimited'
-        ? `ใช้ไปแล้ว ${crs.usedSessions} ครั้ง (บุฟเฟ่ต์ไม่จำกัด)`
-        : `คงเหลือ ${Math.max(0, crs.totalSessions - crs.usedSessions)} / ${crs.totalSessions} ครั้ง`;
-      showSaveAlert(
-        isStaffRecordMode && !hasSigned ? 'บันทึกโดยพนักงานเรียบร้อย (รอลูกค้าเซ็นย้อนหลัง)' : 'บันทึกตัดคอร์สและลายเซ็นสำเร็จ',
-        `ลูกค้า: ${cust.name}\nคอร์ส: ${crs.courseName}\nหักใช้งาน: ${sessionsToDeduct} ครั้ง (ครั้งที่ ${sessionNoRange})\nสถานะล่าสุด: ${remainAfterUse}\n${synced ? 'ซิงค์ข้อมูลเข้า Google Sheet แล้ว' : 'บันทึกข้อมูลในเครื่องเรียบร้อย'}`
-      );
-    }
-
-    function openRetroSignatureModal(customerId, courseId, logIdOrNo) {
-      const cust = customers.find(c => c.id === customerId);
-      const crs = cust?.courses.find(c => c.id === courseId);
-      const targetLog = crs?.logs.find(l => String(l.id || l.sessionNo) === String(logIdOrNo));
-      if (!cust || !crs || !targetLog) return;
-
-      openUseCourseModal(customerId, courseId);
-      setTimeout(() => {
-        setStaffRecordMode(false);
-        document.getElementById('useDate').value = targetLog.date || getLocalDateStr();
-        document.getElementById('useTime').value = targetLog.time || getLocalTimeStr();
-        document.getElementById('useStaff').value = targetLog.staff || 'ติ้ม';
-        if (document.getElementById('clinArea')) document.getElementById('clinArea').value = targetLog.area || '';
-        if (document.getElementById('clinSkinBefore')) document.getElementById('clinSkinBefore').value = targetLog.skinBefore || '';
-        if (document.getElementById('clinNote')) document.getElementById('clinNote').value = targetLog.note || '';
-        crs.usedSessions = Math.max(0, crs.usedSessions - (targetLog.sessionsDeducted || 1));
-        crs.logs = crs.logs.filter(l => l !== targetLog);
-        persistCustomers();
-        showToast('✍️ กรุณาให้ลูกค้าเซ็นยืนยันย้อนหลังแล้วกดบันทึกครับ');
-      }, 120);
-    }
-
-    // =========================================================================
-    // 6. NEW PURCHASE MODAL (EXISTING / NEW CUSTOMER)
-    // =========================================================================
-    function openNewPurchaseModal(preselectCustomerId = '') {
-      const selectEl = document.getElementById('purchaseExistingCustomer');
-      selectEl.innerHTML = customers.map(c =>
-        `<option value="${c.id}" ${c.id === preselectCustomerId ? 'selected' : ''}>${c.name} (${c.phone})</option>`
-      ).join('');
+    async function submitUsage(signedNow) {
+      if (!activeUsageContext) return;
+      const { customerId, courseIdx } = activeUsageContext;
+      const customer = customers.find(c => c.id === customerId);
+      const course = customer && customer.courses[courseIdx];
+      if (!customer || !course) return;
 
       const now = new Date();
-      document.getElementById('purchaseDate').value = getLocalDateStr(now);
-      document.getElementById('purchaseTotalSessions').value = '6';
-      document.getElementById('purchaseInitialUsedSessions').value = '0';
+      const dateStr = now.toISOString().slice(0, 10);
+      const timeStr = now.toTimeString().slice(0, 8);
+      const canvas = document.getElementById('usagePad');
+      const sigData = signedNow && !isPadEmpty(canvas) ? canvas.toDataURL('image/png') : '';
 
-      const nextYear = new Date(now);
-      nextYear.setFullYear(nextYear.getFullYear() + 1);
-      document.getElementById('purchaseExpiryDate').value = getLocalDateStr(nextYear);
+      course.usedSessions = (Number(course.usedSessions) || 0) + 1;
+      course.logs = Array.isArray(course.logs) ? course.logs : [];
+      const log = {
+        sessionNo: course.usedSessions,
+        date: dateStr,
+        time: timeStr,
+        staff: document.getElementById('usageStaff').value,
+        area: document.getElementById('usageArea').value.trim() || '-',
+        skinBefore: document.getElementById('usageSkinBefore').value.trim() || '-',
+        medication: document.getElementById('usageMedication').value.trim() || '-',
+        note: document.getElementById('usageNote').value.trim() || '-',
+        signed: Boolean(signedNow && sigData),
+        signatureDataUrl: sigData
+      };
+      course.logs.unshift(log);
 
-      setPurchaseCustomerMode('existing');
-      document.getElementById('newPurchaseModal').classList.remove('hidden');
+      saveLocalCustomers();
+      renderCustomerList();
+      openCustomerDetail(customer.id);
+      closeModal('usageModal');
+      showToast(signedNow ? 'บันทึกตัดคอร์สและลายเซ็นเรียบร้อยแล้ว' : 'บันทึกโดยพนักงานแล้ว สามารถกดเซ็นชื่อย้อนหลังได้', 'success');
+
+      await syncToGoogleSheet({
+        action: 'record_usage',
+        customer,
+        course,
+        log
+      });
     }
 
-    function setPurchaseCustomerMode(mode) {
-      purchaseCustomerMode = mode;
-      const btnEx = document.getElementById('btnModeExisting');
-      const btnNew = document.getElementById('btnModeNew');
-      const secEx = document.getElementById('existingCustomerSection');
-      const secNew = document.getElementById('newCustomerSection');
-
-      if (mode === 'existing') {
-        btnEx.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-xs transition';
-        btnNew.className = 'py-2 rounded-lg text-xs font-medium text-espresso-800/70 transition';
-        secEx.classList.remove('hidden');
-        secNew.classList.add('hidden');
-        document.getElementById('newCustName').required = false;
-        document.getElementById('newCustPhone').required = false;
-      } else {
-        btnNew.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-espresso-900 shadow-xs transition';
-        btnEx.className = 'py-2 rounded-lg text-xs font-medium text-espresso-800/70 transition';
-        secNew.classList.remove('hidden');
-        secEx.classList.add('hidden');
-        document.getElementById('newCustName').required = true;
-        document.getElementById('newCustPhone').required = true;
-      }
+    function openSignLaterModal(customerId, courseIdx, logIdx) {
+      const customer = customers.find(c => c.id === customerId);
+      const course = customer && customer.courses[courseIdx];
+      const log = course && course.logs[logIdx];
+      if (!customer || !course || !log) return;
+      activeSignLaterContext = { customerId, courseIdx, logIdx };
+      document.getElementById('signLaterInfo').textContent = `${customer.name} • ครั้งที่ ${log.sessionNo || (logIdx + 1)} (${log.date || ''})`;
+      document.getElementById('signLaterModal').classList.remove('hidden');
+      initSignaturePad('signLaterPad');
     }
 
-    function toggleSessionCountInput() {
-      const type = document.getElementById('purchaseLimitType').value;
-      const isUnlimited = type === 'unlimited';
-      document.getElementById('sessionCountWrapper').classList.toggle('opacity-40', isUnlimited);
-      document.getElementById('purchaseTotalSessions').disabled = isUnlimited;
-      document.getElementById('usedSessionCountWrapper').classList.toggle('opacity-40', isUnlimited);
-      document.getElementById('purchaseInitialUsedSessions').disabled = isUnlimited;
-    }
+    async function submitSignLater() {
+      if (!activeSignLaterContext) return;
+      const { customerId, courseIdx, logIdx } = activeSignLaterContext;
+      const customer = customers.find(c => c.id === customerId);
+      const course = customer && customer.courses[courseIdx];
+      const log = course && course.logs[logIdx];
+      if (!customer || !course || !log) return;
 
-    function toggleExpiryDateInput() {
-      const type = document.getElementById('purchaseExpiryType').value;
-      document.getElementById('expiryDateWrapper').classList.toggle('opacity-40', type === 'unlimited');
-      document.getElementById('purchaseExpiryDate').disabled = (type === 'unlimited');
-    }
-
-    async function submitNewPurchase(e) {
-      e.preventDefault();
-      let targetCustomer;
-
-      if (purchaseCustomerMode === 'new') {
-        const name = document.getElementById('newCustName').value.trim();
-        const phone = document.getElementById('newCustPhone').value.trim();
-        const phoneDigits = normalizePhoneDigits(phone);
-        const nameKey = normalizeCustomerNameKey(name);
-
-        // ป้องกันการสร้างลูกค้าซ้ำทั้งจากเบอร์โทรเดียวกัน หรือชื่อเดียวกัน (แม้เว้นวรรคต่างกัน)
-        const existingMatch = customers.find(c => {
-          const cDigits = normalizePhoneDigits(c.phone);
-          const cNameKey = normalizeCustomerNameKey(c.name);
-          const samePhone = phoneDigits.length >= 8 && cDigits === phoneDigits;
-          const sameName = nameKey.length >= 2 && cNameKey === nameKey;
-          return samePhone || sameName;
-        });
-
-        if (existingMatch) {
-          existingMatch.name = name;
-          existingMatch.phone = phone;
-          if (document.getElementById('newCustLine').value.trim()) {
-            existingMatch.lineId = document.getElementById('newCustLine').value.trim();
-          }
-          if (document.getElementById('newCustAllergy').value.trim()) {
-            existingMatch.allergyNote = document.getElementById('newCustAllergy').value.trim();
-          }
-          targetCustomer = existingMatch;
-        } else {
-          targetCustomer = {
-            id: 'CUST-' + String(customers.length + 1).padStart(3, '0'),
-            name,
-            phone,
-            lineId: document.getElementById('newCustLine').value.trim(),
-            allergyNote: document.getElementById('newCustAllergy').value.trim(),
-            courses: []
-          };
-          customers.unshift(targetCustomer);
-        }
-      } else {
-        const custId = document.getElementById('purchaseExistingCustomer').value;
-        targetCustomer = customers.find(c => c.id === custId);
-      }
-
-      if (!targetCustomer) return;
-
-      const limitType = document.getElementById('purchaseLimitType').value;
-      const expiryType = document.getElementById('purchaseExpiryType').value;
-      const totalSessions = limitType === 'unlimited' ? 0 : Math.max(1, Number(document.getElementById('purchaseTotalSessions').value || 1));
-      const initialUsed = limitType === 'unlimited'
-        ? Math.max(0, Number(document.getElementById('purchaseInitialUsedSessions').value || 0))
-        : Math.min(totalSessions, Math.max(0, Number(document.getElementById('purchaseInitialUsedSessions').value || 0)));
-
-      const selectedCategoryVal = document.getElementById('purchaseCategory').value;
-      const selectedCourseNameVal = document.getElementById('purchaseCourseName').value.trim();
-      const selectedPriceVal = Number(document.getElementById('purchasePrice').value || 0);
-      const selectedPurchaseDateVal = document.getElementById('purchaseDate').value;
-
-      // ป้องกันการกดบันทึกซ้ำซ้อนในคอร์สเดียวกัน วันเดียวกัน ราคาเดียวกัน
-      const duplicateCourse = targetCustomer.courses.find(
-        c => c.category === selectedCategoryVal &&
-          c.courseName.trim().toLowerCase() === selectedCourseNameVal.toLowerCase() &&
-          c.purchaseDate === selectedPurchaseDateVal &&
-          Number(c.price) === selectedPriceVal
-      );
-
-      if (duplicateCourse) {
-        deduplicateCustomersInMemory();
-        closeModal('newPurchaseModal');
-        renderCustomerList();
-        renderDriveTree();
-        showToast(`ℹ️ พบคอร์สเดิมของ ${targetCustomer.name} อยู่แล้ว ระบบรวมให้โดยไม่สร้างซ้ำ`);
+      const canvas = document.getElementById('signLaterPad');
+      if (isPadEmpty(canvas)) {
+        showToast('กรุณาให้ลูกค้าเซ็นชื่อก่อนยืนยัน', 'error');
         return;
       }
 
-      const newCourse = {
-        id: 'CRS-' + Date.now(),
-        category: selectedCategoryVal,
-        courseName: selectedCourseNameVal,
-        limitType,
-        totalSessions,
-        usedSessions: initialUsed,
-        price: selectedPriceVal,
-        purchaseDate: selectedPurchaseDateVal,
-        expiryType,
-        expiryDate: expiryType === 'unlimited' ? '' : document.getElementById('purchaseExpiryDate').value,
-        ownerStaff: document.getElementById('purchaseOwnerStaff').value,
-        logs: []
+      log.signatureDataUrl = canvas.toDataURL('image/png');
+      log.signed = true;
+
+      saveLocalCustomers();
+      openCustomerDetail(customer.id);
+      closeModal('signLaterModal');
+      showToast('บันทึกลายเซ็นย้อนหลังเรียบร้อยแล้ว', 'success');
+
+      await syncToGoogleSheet({
+        action: 'record_usage',
+        customer,
+        course,
+        log
+      });
+    }
+
+    // =========================================================================
+    // 5. SIGNATURE PAD & MODALS
+    // =========================================================================
+    function initSignaturePad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, rect.width);
+      canvas.height = Math.max(130, rect.height);
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#2A221D';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let drawing = false;
+      const getPos = e => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
       };
 
-      targetCustomer.courses.unshift(newCourse);
-      deduplicateCustomersInMemory();
-
-      const synced = await syncToGoogleSheet({
-        action: 'create_course',
-        customer: targetCustomer,
-        course: newCourse
-      });
-
-      closeModal('newPurchaseModal');
-      renderCustomerList();
-      renderDriveTree();
-      const initRemainText = newCourse.limitType === 'unlimited'
-        ? `ใช้ไปแล้ว ${newCourse.usedSessions} ครั้ง (บุฟเฟ่ต์ไม่จำกัด)`
-        : `คงเหลือ ${Math.max(0, newCourse.totalSessions - newCourse.usedSessions)} / ${newCourse.totalSessions} ครั้ง`;
-      showSaveAlert(
-        'เปิดบิลคอร์สใหม่สำเร็จ',
-        `ลูกค้า: ${targetCustomer.name} (${targetCustomer.phone})\nแพ็กเกจ: ${newCourse.courseName}\nยอดคงเหลือ: ${initRemainText}\n${synced ? 'ซิงค์ข้อมูลเข้า Google Sheet แล้ว' : 'บันทึกข้อมูลในเครื่องเรียบร้อย'}`
-      );
+      canvas.onmousedown = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      canvas.onmousemove = e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      canvas.onmouseup = () => { drawing = false; };
+      canvas.ontouchstart = e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      canvas.ontouchmove = e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      canvas.ontouchend = () => { drawing = false; };
     }
 
-    // =========================================================================
-    // 7. GOOGLE DRIVE & GOOGLE SHEET STRUCTURE SIMULATOR
-    // =========================================================================
-    function renderDriveTree() {
-      const container = document.getElementById('driveTreeContainer');
-      const categories = COURSE_CATEGORIES.slice(1);
-
-      container.innerHTML = categories.map(cat => {
-        const matchingEntries = [];
-        customers.forEach(c => {
-          c.courses.filter(crs => crs.category === cat).forEach(crs => {
-            matchingEntries.push({ customer: c, course: crs });
-          });
-        });
-        const catStyle = getCategoryStyle(cat);
-
-        return `
-          <div class="rounded-2xl border p-3.5 space-y-2.5 ${catStyle.folderBg}">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2 font-semibold text-sm text-espresso-900">
-                <span class="w-3 h-3 rounded-full ${catStyle.dot}"></span>
-                <span>📁 ${cat}</span>
-              </div>
-              <span class="text-xs font-num px-2 py-0.5 rounded-full bg-white/90 border font-semibold ${catStyle.badge}">${matchingEntries.length} แท็บลูกค้า</span>
-            </div>
-
-            <div class="pl-4 border-l-2 border-espresso-800/15 space-y-1.5">
-              ${matchingEntries.length === 0 ? `
-                <p class="text-xs text-espresso-800/40 italic">ยังไม่มีลูกค้าในโฟลเดอร์นี้</p>
-              ` : matchingEntries.map(item => `
-                <button
-                  onclick="openSheetPreview('${item.customer.id}', '${item.course.id}')"
-                  class="w-full flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-ivory-200 hover:border-emerald-400 text-left transition"
-                >
-                  <div class="min-w-0">
-                    <p class="text-xs font-semibold text-emerald-900 truncate">📄 แท็บ: ${item.customer.name} (${item.customer.phone})</p>
-                    <p class="text-[11px] text-espresso-800/60 truncate">${item.course.courseName}</p>
-                  </div>
-                  <span class="text-[11px] text-emerald-700 font-semibold shrink-0 ml-2">เปิดดูชีต →</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
+    function clearPad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    function openSheetPreview(customerId, courseId) {
-      const cust = customers.find(c => c.id === customerId);
-      const crs = cust?.courses.find(c => c.id === courseId);
-      if (!cust || !crs) return;
-
-      const isLaser = crs.category.includes('เลเซอร์');
-      document.getElementById('sheetFolderBreadcrumb').textContent = `Google Drive / DADA WAX - คอร์สลูกค้า / ${crs.category}`;
-      document.getElementById('sheetTabTitle').textContent = `แท็บชีต: ${cust.name} (${cust.phone})`;
-
-      const body = document.getElementById('sheetPreviewBody');
-      body.innerHTML = `
-        <div class="space-y-4 text-xs">
-          <div class="bg-white rounded-xl border border-slate-200 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 font-num">
-            <div>
-              <span class="text-slate-400 block">ชื่อลูกค้า / เบอร์โทร</span>
-              <strong class="text-slate-800">${cust.name} (${cust.phone})</strong>
-            </div>
-            <div>
-              <span class="text-slate-400 block">คอร์สที่ซื้อ / ราคา</span>
-              <strong class="text-slate-800">${crs.courseName} (${crs.price.toLocaleString()} บ.)</strong>
-            </div>
-            <div>
-              <span class="text-slate-400 block">จำนวนใช้ / คงเหลือ</span>
-              <strong class="text-emerald-700">${
-                crs.limitType === 'unlimited'
-                  ? `ใช้ไปแล้ว ${crs.usedSessions} ครั้ง (ไม่จำกัด)`
-                  : `ใช้ ${crs.usedSessions} / คงเหลือ ${crs.totalSessions - crs.usedSessions} (จาก ${crs.totalSessions})`
-              }</strong>
-            </div>
-            <div>
-              <span class="text-slate-400 block">ผู้ปิดการขาย / หมดอายุ</span>
-              <strong class="text-slate-800">${crs.ownerStaff} • ${crs.expiryType === 'unlimited' ? 'ไม่จำกัด' : formatThaiDate(crs.expiryDate)}</strong>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-emerald-900 text-white text-[11px]">
-                  <th class="p-2.5 border-r border-emerald-800">ครั้งที่</th>
-                  <th class="p-2.5 border-r border-emerald-800">วันที่</th>
-                  <th class="p-2.5 border-r border-emerald-800">เวลา</th>
-                  <th class="p-2.5 border-r border-emerald-800">ผู้ทำบริการ</th>
-                  <th class="p-2.5 border-r border-emerald-800">บริเวณที่ทำ</th>
-                  ${isLaser ? `
-                    <th class="p-2.5 border-r border-emerald-800">ระดับสีผิว</th>
-                    <th class="p-2.5 border-r border-emerald-800">ผิวก่อนทำ</th>
-                    <th class="p-2.5 border-r border-emerald-800">พลังงาน/ความถี่/คลื่น/ช็อต</th>
-                  ` : `
-                    <th class="p-2.5 border-r border-emerald-800">ผิวก่อนทำ</th>
-                    <th class="p-2.5 border-r border-emerald-800">ผิวหลังทำ</th>
-                    <th class="p-2.5 border-r border-emerald-800">การจ่ายยา</th>
-                  `}
-                  <th class="p-2.5 border-r border-emerald-800">หมายเหตุ</th>
-                  <th class="p-2.5">ลายเซ็นลูกค้า</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200 font-num">
-                ${crs.logs.length === 0 ? `
-                  <tr><td colspan="10" class="p-4 text-center text-slate-400">ยังไม่มีรายการบันทึกการใช้บริการในแท็บนี้</td></tr>
-                ` : crs.logs.map(l => `
-                  <tr class="hover:bg-slate-50">
-                    <td class="p-2.5 border-r border-slate-200 font-semibold">${l.sessionNo}</td>
-                    <td class="p-2.5 border-r border-slate-200">${formatThaiDate(l.date)}</td>
-                    <td class="p-2.5 border-r border-slate-200">${l.time}</td>
-                    <td class="p-2.5 border-r border-slate-200">${l.staff}</td>
-                    <td class="p-2.5 border-r border-slate-200">${l.area}</td>
-                    ${isLaser ? `
-                      <td class="p-2.5 border-r border-slate-200">${l.skinTone}</td>
-                      <td class="p-2.5 border-r border-slate-200">${l.skinBefore}</td>
-                      <td class="p-2.5 border-r border-slate-200">${l.energy} / ${l.frequency} / ${l.wavelength} / ${l.shots}</td>
-                    ` : `
-                      <td class="p-2.5 border-r border-slate-200">${l.skinBefore}</td>
-                      <td class="p-2.5 border-r border-slate-200">${l.skinAfter}</td>
-                      <td class="p-2.5 border-r border-slate-200">${l.medication}</td>
-                    `}
-                    <td class="p-2.5 border-r border-slate-200">${l.note || '-'}</td>
-                    <td class="p-2.5 text-emerald-700 font-semibold">✓ เซ็นรับทราบ</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('sheetPreviewModal').classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // 8. GAS WEB APP CONFIG & CODE GENERATOR
-    // =========================================================================
-    const GAS_COURSE_SCRIPT = `function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-  try {
-    const data = JSON.parse(e.postData.contents);
-    const rootFolder = getOrCreateFolder_('DADA WAX - คอร์สลูกค้า');
-    const categoryFolder = getOrCreateFolderIn_(rootFolder, data.course.category);
-
-    const sheetTitle = 'คอร์ส - ' + data.course.category;
-    const ss = getOrCreateSpreadsheetIn_(categoryFolder, sheetTitle);
-    const tabName = (data.customer.name + ' (' + data.customer.phone + ')').slice(0, 95);
-    const tab = getOrCreateCustomerTab_(ss, tabName, data.course.category);
-
-    if (data.action === 'create_course') {
-      tab.getRange('B2').setValue(data.course.courseName);
-      tab.getRange('D2').setValue(data.course.price);
-      tab.getRange('F2').setValue(data.course.limitType === 'unlimited' ? 'ไม่จำกัด' : data.course.totalSessions);
-      tab.getRange('H2').setValue(data.course.ownerStaff);
-      tab.getRange('J2').setValue(data.course.expiryType === 'unlimited' ? 'ไม่จำกัด' : data.course.expiryDate);
-    } else if (data.action === 'record_usage') {
-      const l = data.log;
-      const nextRow = Math.max(6, tab.getLastRow() + 1);
-      tab.getRange(nextRow, 1, 1, 10).setValues([[
-        l.sessionNo,
-        l.date,
-        l.time,
-        l.staff,
-        l.area,
-        l.type === 'laser' ? (l.skinTone + ' | ' + l.skinBefore) : l.skinBefore,
-        l.type === 'laser' ? (l.energy + ' / ' + l.frequency + ' / ' + l.wavelength + ' / ' + l.shots) : l.skinAfter,
-        l.type === 'laser' ? '-' : l.medication,
-        l.note || '-',
-        l.signed ? 'เซ็นรับทราบแล้ว' : '-'
-      ]]);
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function getOrCreateFolder_(name) {
-  const it = DriveApp.getFoldersByName(name);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
-}
-
-function getOrCreateFolderIn_(parent, name) {
-  const it = parent.getFoldersByName(name);
-  return it.hasNext() ? it.next() : parent.createFolder(name);
-}
-
-function getOrCreateSpreadsheetIn_(folder, title) {
-  const files = folder.getFilesByName(title);
-  if (files.hasNext()) return SpreadsheetApp.openById(files.next().getId());
-  const ss = SpreadsheetApp.create(title);
-  DriveApp.getFileById(ss.getId()).moveTo(folder);
-  return ss;
-}
-
-function getOrCreateCustomerTab_(ss, tabName, category) {
-  let tab = ss.getSheetByName(tabName);
-  if (!tab) {
-    tab = ss.insertSheet(tabName);
-    tab.getRange('A1:J2').setValues([
-      ['แพ็กเกจ', '', 'ราคา', '', 'จำนวนครั้ง', '', 'เจ้าของเคส', '', 'วันหมดอายุ', ''],
-      ['-', '', 0, '', 0, '', '-', '', '-', '']
-    ]);
-    tab.getRange('A5:J5').setValues([[
-      'ครั้งที่', 'วันที่', 'เวลา', 'ผู้ทำบริการ', 'บริเวณที่ทำ',
-      'สีผิว/ผิวก่อนทำ', 'พลังงาน/ผิวหลังทำ', 'การจ่ายยา', 'หมายเหตุ', 'ลายเซ็นลูกค้า'
-    ]]);
-  }
-  return tab;
-}`;
-
-    function openSyncConfigModal() {
-      document.getElementById('gasWebAppUrlInput').value = gasWebAppUrl;
-      document.getElementById('gasCourseCodeBox').value = GAS_COURSE_SCRIPT;
-      document.getElementById('syncConfigModal').classList.remove('hidden');
-    }
-
-    function saveGasWebAppUrl() {
-      gasWebAppUrl = document.getElementById('gasWebAppUrlInput').value.trim();
-      localStorage.setItem(GAS_URL_KEY, gasWebAppUrl);
-      updateSyncBadge();
-      closeModal('syncConfigModal');
-      showToast(gasWebAppUrl ? '✅ บันทึกลิงก์ Google Apps Script เรียบร้อย' : 'ℹ️ เปลี่ยนกลับเป็นโหมดทดลองในเครื่อง');
-    }
-
-    function copyGasCourseCode() {
-      const box = document.getElementById('gasCourseCodeBox');
-      box.select();
-      document.execCommand('copy');
-      showToast('✅ คัดลอกโค้ด Google Apps Script แล้ว');
-    }
-
-    // =========================================================================
-    // 9. NAVIGATION & UI UTILITIES
-    // =========================================================================
-    function switchMainTab(tab) {
-      const dirView = document.getElementById('directoryView');
-      const driveView = document.getElementById('driveStructureView');
-      const navDir = document.getElementById('navDirectory');
-      const navDrive = document.getElementById('navDrive');
-
-      if (tab === 'directory') {
-        dirView.classList.remove('hidden');
-        driveView.classList.add('hidden');
-        navDir.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-champagne-600 bg-ivory-100 font-semibold transition';
-        navDrive.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition';
-      } else {
-        dirView.classList.add('hidden');
-        driveView.classList.remove('hidden');
-        renderDriveTree();
-        navDrive.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-champagne-600 bg-ivory-100 font-semibold transition';
-        navDir.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-espresso-800/70 hover:bg-ivory-50 font-medium transition';
+    function isPadEmpty(canvas) {
+      const ctx = canvas.getContext('2d');
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > 0) return false;
       }
+      return true;
     }
 
-    function closeModal(modalId) {
-      if (modalId === 'useCourseModal') {
-        stopLiveClock();
-      }
-      document.getElementById(modalId).classList.add('hidden');
+    function openSettingsModal() {
+      document.getElementById('gasUrlInput').value = gasWebAppUrl;
+      document.getElementById('settingsModal').classList.remove('hidden');
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMessage').textContent = msg;
-      toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3200);
+    function saveGasUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      gasWebAppUrl = url;
+      localStorage.setItem(STORAGE_KEY_GAS_URL, url);
+      closeModal('settingsModal');
+      refreshFromSheet(true);
     }
 
-    function showSaveAlert(title, detail) {
-      document.getElementById('saveAlertTitle').textContent = title || 'บันทึกข้อมูลเรียบร้อย';
-      document.getElementById('saveAlertDetail').textContent = detail || 'ระบบบันทึกข้อมูลเรียบร้อยแล้วครับ';
-      document.getElementById('saveAlertModal').classList.remove('hidden');
+    function resetDefaultGasUrl() {
+      gasWebAppUrl = DEFAULT_GAS_WEB_APP_URL;
+      localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl);
+      document.getElementById('gasUrlInput').value = gasWebAppUrl;
+      showToast('คืนค่าลิงก์ Web App เริ่มต้นของร้านแล้ว', 'success');
     }
 
-    function closeSaveAlert() {
-      document.getElementById('saveAlertModal').classList.add('hidden');
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
     }
 
-    function openExamplePreviewModal() {
-      renderCourseUsagePercentageDashboard();
-      document.getElementById('examplePreviewModal').classList.remove('hidden');
+    function switchTab(tab) {
+      const isCust = tab === 'customers';
+      document.getElementById('tabCustomers').classList.toggle('hidden', !isCust);
+      document.getElementById('tabDrive').classList.toggle('hidden', isCust);
+      document.getElementById('navCustomers').className = isCust
+        ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold'
+        : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
+      document.getElementById('navDrive').className = !isCust
+        ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold'
+        : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
     }
 
-    function renderCourseUsagePercentageDashboard() {
-      const container = document.getElementById('courseUsagePercentageDashboard');
-      if (!container) return;
-
-      const categories = COURSE_CATEGORIES.slice(1);
-      const statsMap = new Map();
-      categories.forEach(cat => {
-        statsMap.set(cat, {
-          category: cat,
-          courseCount: 0,
-          limitedCoursesCount: 0,
-          usedSessions: 0,
-          totalSessions: 0,
-          unlimitedUsedSessions: 0
-        });
-      });
-
-      customers.forEach(cust => {
-        (cust.courses || []).forEach(crs => {
-          const stat = statsMap.get(crs.category);
-          if (!stat) return;
-          stat.courseCount += 1;
-          const used = Math.max(0, Number(crs.usedSessions) || 0);
-          if (crs.limitType === 'unlimited') {
-            stat.unlimitedUsedSessions += used;
-          } else {
-            const total = Math.max(0, Number(crs.totalSessions) || 0);
-            stat.limitedCoursesCount += 1;
-            stat.usedSessions += Math.min(used, total > 0 ? total : used);
-            stat.totalSessions += total;
-          }
-        });
-      });
-
-      container.innerHTML = Array.from(statsMap.values()).map(st => {
-        const catStyle = getCategoryStyle(st.category);
-        const hasLimited = st.totalSessions > 0;
-        const pct = hasLimited ? Math.min(100, Math.round((st.usedSessions / st.totalSessions) * 100)) : 0;
-
-        let statusText = 'ยังไม่มีคอร์สแบบระบุครั้ง';
-        if (hasLimited) {
-          statusText = `ใช้ไป ${st.usedSessions.toLocaleString()} / ${st.totalSessions.toLocaleString()} ครั้ง (${pct}%)`;
-        } else if (st.unlimitedUsedSessions > 0) {
-          statusText = `บุฟเฟ่ต์ใช้ไป ${st.unlimitedUsedSessions.toLocaleString()} ครั้ง`;
-        }
-
-        return `
-          <div class="bg-white p-3 rounded-xl border border-ivory-200 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${catStyle.dot}"></span>
-                <span class="font-semibold text-espresso-900 truncate">${st.category}</span>
-              </div>
-              <span class="font-num font-bold text-xs px-2 py-0.5 rounded-md border ${catStyle.badge} shrink-0">
-                ${hasLimited ? `${pct}%` : `${st.courseCount} คอร์ส`}
-              </span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-ivory-100 overflow-hidden">
-              <div class="h-full ${catStyle.dot} transition-all duration-300" style="width: ${hasLimited ? pct : 0}%"></div>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-espresso-800/70 font-num">
-              <span>${statusText}</span>
-              <span>${st.courseCount} คอร์สในหมวด</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toastBanner');
+      el.className = `rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm ${
+        type === 'error'
+          ? 'bg-red-50 text-red-800 border-red-200'
+          : type === 'warn'
+            ? 'bg-amber-50 text-amber-900 border-amber-200'
+            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      }`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
       deduplicateCustomersInMemory();
-      updateSyncBadge();
       renderCategoryPills();
       renderCustomerList();
       renderDriveTree();
+      updateSyncBadge('syncing');
+      const ok = await fetchCoursesFromGoogleSheet();
+      updateSyncBadge(ok ? 'connected' : 'local');
     });
   </script>
 </body>
