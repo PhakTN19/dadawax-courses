@@ -426,28 +426,56 @@
     let activeSignLaterContext = null;
     let usageAreaDrafts = [];
 
+    function isLaserCourse(course) {
+      const cat = String((course && course.category) || '');
+      const name = String((course && course.courseName) || '');
+      return cat.includes('เลเซอร์') || /laser/i.test(cat) || name.includes('เลเซอร์') || /laser/i.test(name);
+    }
+
     function renderUsageAreaRows() {
       const container = document.getElementById('usageAreasContainer');
       const summaryEl = document.getElementById('usageDeductSummary');
       if (!container) return;
       const count = usageAreaDrafts.length;
+      const isLaser = activeUsageContext && activeUsageContext.isLaser;
       if (summaryEl) summaryEl.textContent = `ทำ ${count} บริเวณ = ตัดคอร์ส ${count} ครั้ง (เซ็นชื่อครั้งเดียว)`;
       container.innerHTML = usageAreaDrafts.map((row, idx) => `
         <div class="rounded-xl border border-wax-line bg-wax-bg/50 p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-wax-goldDark">บริเวณที่ ${idx + 1} (ตัด 1 ครั้ง)</span>
+            <span class="text-xs font-bold text-wax-goldDark">บริเวณที่ ${idx + 1} (ตัด 1 ครั้ง)${isLaser ? ' • คอร์สเลเซอร์' : ''}</span>
             ${usageAreaDrafts.length > 1 ? `<button type="button" onclick="removeUsageAreaRow(${idx})" class="text-xs text-red-600 font-semibold hover:underline">✕ ลบ</button>` : ''}
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input type="text" value="${escapeHtml(row.area)}" oninput="updateUsageAreaField(${idx}, 'area', this.value)" placeholder="บริเวณที่ทำ เช่น แขน, ขา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-            <input type="text" value="${escapeHtml(row.skinBefore)}" oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)" placeholder="สภาพผิวก่อนทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-            <input type="text" value="${escapeHtml(row.medication)}" oninput="updateUsageAreaField(${idx}, 'medication', this.value)" placeholder="ผิวหลังทำ / การจ่ายยา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-          </div>
+          ${isLaser ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <input type="text" value="${escapeHtml(row.area)}" oninput="updateUsageAreaField(${idx}, 'area', this.value)" placeholder="บริเวณที่ทำ เช่น รักแร้, ขา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.skinBefore)}" oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)" placeholder="สภาพผิวก่อนทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.skinTone || '')}" oninput="updateUsageAreaField(${idx}, 'skinTone', this.value)" placeholder="ระดับสีผิว" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.pulseEnergy || '')}" oninput="updateUsageAreaField(${idx}, 'pulseEnergy', this.value)" placeholder="พลังงาน (J/cm²)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.pulseFrequency || '')}" oninput="updateUsageAreaField(${idx}, 'pulseFrequency', this.value)" placeholder="ความถี่ (Hz)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.pulseDuration || '')}" oninput="updateUsageAreaField(${idx}, 'pulseDuration', this.value)" placeholder="ความกว้าง (Pulse Duration)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.shotCount || '')}" oninput="updateUsageAreaField(${idx}, 'shotCount', this.value)" placeholder="จำนวนช็อต (Shot)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.skinAfter || '')}" oninput="updateUsageAreaField(${idx}, 'skinAfter', this.value)" placeholder="สภาพผิวหลังทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.nextNote || '')}" oninput="updateUsageAreaField(${idx}, 'nextNote', this.value)" placeholder="หมายเหตุสำหรับรอบหน้า" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" value="${escapeHtml(row.area)}" oninput="updateUsageAreaField(${idx}, 'area', this.value)" placeholder="บริเวณที่ทำ เช่น แขน, ขา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.skinBefore)}" oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)" placeholder="สภาพผิวก่อนทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+              <input type="text" value="${escapeHtml(row.medication)}" oninput="updateUsageAreaField(${idx}, 'medication', this.value)" placeholder="ผิวหลังทำ / การจ่ายยา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+          `}
         </div>
       `).join('');
     }
 
-    function addUsageAreaRow() { usageAreaDrafts.push({ area: '', skinBefore: '', medication: '' }); renderUsageAreaRows(); }
+    function addUsageAreaRow() {
+      usageAreaDrafts.push({
+        area: '', skinBefore: '', medication: '',
+        skinTone: '', pulseEnergy: '', pulseFrequency: '',
+        pulseDuration: '', shotCount: '', skinAfter: '', nextNote: ''
+      });
+      renderUsageAreaRows();
+    }
     function removeUsageAreaRow(idx) { if (usageAreaDrafts.length <= 1) return; usageAreaDrafts.splice(idx, 1); renderUsageAreaRows(); }
     function updateUsageAreaField(idx, field, value) { if (usageAreaDrafts[idx]) usageAreaDrafts[idx][field] = value; }
     function saveLocalCustomers() {
@@ -641,33 +669,163 @@
         const style = getCategoryStyle(course.category);
         const used = Number(course.usedSessions) || 0;
         const total = Number(course.totalSessions) || 0;
-        const remainText = course.limitType === 'unlimited' ? 'ไม่จำกัด' : `${Math.max(0, total - used)} ครั้ง`;
+        const isUnlimited = course.limitType === 'unlimited';
+        const remainNum = isUnlimited ? null : Math.max(0, total - used);
+        const remainText = isUnlimited ? 'ไม่จำกัด' : `${remainNum} / ${total} ครั้ง`;
+        const totalText = isUnlimited ? 'ไม่จำกัด' : `${total} ครั้ง`;
+        const expiryText = course.expiryType === 'unlimited' ? 'ไม่มีวันหมดอายุ' : (course.expiryDate || '-');
+        const priceText = (Number(course.price) || 0).toLocaleString('en-US');
         const logs = Array.isArray(course.logs) ? course.logs : [];
+        const safeFileUrl = customer.fileUrl && /^https?:\/\//i.test(customer.fileUrl) ? customer.fileUrl : '';
         return `
-          <div class="rounded-2xl border ${style.rowBg} ${style.cardBorder} p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}"><span class="w-2 h-2 rounded-full ${style.dot}"></span>${escapeHtml(course.category)}</span>
-                <h4 class="text-base font-bold text-wax-ink mt-1">${escapeHtml(course.courseName)}</h4>
+          <div class="rounded-2xl border border-wax-line bg-white shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-wax-line ${style.rowBg} ${style.cardBorder} flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-1">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}">
+                  <span class="w-2 h-2 rounded-full ${style.dot}"></span>${escapeHtml(course.category)}
+                </span>
+                <h4 class="text-base font-bold text-wax-ink">${escapeHtml(course.courseName)}</h4>
               </div>
-              <div class="text-right text-xs"><div>ใช้แล้ว <strong class="text-wax-ink">${used}</strong></div><div>คงเหลือ <strong class="text-wax-goldDark">${remainText}</strong></div></div>
+              <div class="flex items-center gap-2">
+                ${safeFileUrl ? `<a href="${escapeHtml(safeFileUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold hover:bg-emerald-100">เปิดไฟล์ Sheet ↗</a>` : ''}
+                <button type="button" onclick="openUsageModal('${customer.id}', ${cIdx})" class="px-3.5 py-2 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                  🎉 บันทึกเข้ารับบริการ
+                </button>
+              </div>
             </div>
-            <button type="button" onclick="openUsageModal('${customer.id}', ${cIdx})" class="w-full py-2.5 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-sm font-semibold transition">🎉 บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)</button>
-            <div class="space-y-2">
-              <div class="text-xs font-bold text-wax-muted">ประวัติการรับบริการ (${logs.length} ครั้ง)</div>
-              ${logs.length ? logs.map((log, lIdx) => {
-                const isSigned = Boolean(log.signed || log.signatureDataUrl);
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-px bg-wax-line text-xs">
+              <div class="bg-white p-2.5">
+                <div class="text-[10px] font-semibold text-wax-muted">ชื่อลูกค้า / เบอร์โทร</div>
+                <div class="font-bold text-wax-ink truncate">${escapeHtml(customer.name || '-')}</div>
+                <div class="text-[11px] text-wax-muted">${escapeHtml(customer.phone || '-')}</div>
+              </div>
+              <div class="bg-white p-2.5">
+                <div class="text-[10px] font-semibold text-wax-muted">แพ็กเกจ / ราคา (บาท)</div>
+                <div class="font-bold text-wax-ink truncate">${escapeHtml(course.courseName || '-')}</div>
+                <div class="text-[11px] text-wax-muted">${priceText} บาท</div>
+              </div>
+              <div class="bg-white p-2.5">
+                <div class="text-[10px] font-semibold text-wax-muted">คงเหลือ / ใช้แล้ว</div>
+                <div class="font-bold text-wax-goldDark">${remainText}</div>
+                <div class="text-[11px] text-wax-muted">ใช้แล้ว ${used} จาก ${totalText}</div>
+              </div>
+              <div class="bg-white p-2.5">
+                <div class="text-[10px] font-semibold text-wax-muted">เจ้าของเคส / วันหมดอายุ</div>
+                <div class="font-bold text-wax-ink">${escapeHtml(course.ownerStaff || '-')}</div>
+                <div class="text-[11px] text-wax-muted">${escapeHtml(expiryText)}</div>
+              </div>
+            </div>
+
+            <div class="px-4 py-2 bg-wax-bg/60 border-y border-wax-line flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-wax-muted"><strong>หมายเหตุผิว / อาการแพ้:</strong> ${escapeHtml(customer.allergyNote || '-')}</span>
+              <span class="font-semibold text-wax-ink">ประวัติการใช้บริการ (${logs.length} ครั้ง)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              ${logs.length ? (() => {
+                const laserCourse = isLaserCourse(course);
+                if (laserCourse) {
+                  return `
+                    <table class="w-full text-[11px] text-left border-collapse min-w-[1040px]">
+                      <thead class="bg-wax-bg text-wax-muted border-b border-wax-line">
+                        <tr>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ครั้งที่</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">วันที่ / เวลา</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ผู้ทำ</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">บริเวณที่ทำ</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">สภาพผิวก่อนทำ</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ระดับสีผิว</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">พลังงาน (J/cm²)</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ความถี่ (Hz)</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">Pulse Duration</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">จำนวนช็อต</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">สภาพผิวหลังทำ</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">หมายเหตุรอบหน้า</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">คงเหลือหลังตัด</th>
+                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap text-center">ลายเซ็นลูกค้า</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-wax-line">
+                        ${logs.map((log, lIdx) => {
+                          const sNo = Number(log.sessionNo) || (lIdx + 1);
+                          const remainAfter = isUnlimited ? 'ไม่จำกัด' : `${Math.max(0, total - sNo)} / ${total} ครั้ง`;
+                          const isSigned = Boolean(log.signed || log.signatureDataUrl);
+                          return `
+                            <tr class="hover:bg-wax-bg/40">
+                              <td class="px-2.5 py-2 font-bold text-wax-ink whitespace-nowrap">${sNo}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap"><div>${escapeHtml(log.date || '-')}</div><div class="text-[10px] text-wax-muted">${escapeHtml(log.time || '-')}</div></td>
+                              <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-ink">${escapeHtml(log.staff || '-')}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.area || '-')}</td>
+                              <td class="px-2.5 py-2">${escapeHtml(log.skinBefore || '-')}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.skinTone || '-')}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.pulseEnergy || '-')}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.pulseFrequency || '-')}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.pulseDuration || '-')}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap font-semibold">${escapeHtml(log.shotCount || '-')}</td>
+                              <td class="px-2.5 py-2">${escapeHtml(log.skinAfter || log.medication || '-')}</td>
+                              <td class="px-2.5 py-2 text-wax-muted">${escapeHtml(log.nextNote || log.note || '-')}</td>
+                              <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-goldDark">${remainAfter}</td>
+                              <td class="px-2.5 py-2 text-center whitespace-nowrap">
+                                ${log.signatureDataUrl
+                                  ? `<img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-8 mx-auto rounded border border-wax-line bg-white p-0.5" />`
+                                  : isSigned
+                                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นแล้ว</span>'
+                                    : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นย้อนหลัง</button>`}
+                              </td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  `;
+                }
                 return `
-                  <div class="rounded-xl bg-white border border-wax-line p-3 space-y-1.5 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-wax-ink">ครั้งที่ ${log.sessionNo || (lIdx + 1)} • ${escapeHtml(log.date || '')} ${escapeHtml(log.time || '')}</span>
-                      ${isSigned ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นรับทราบแล้ว</span>' : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นชื่อย้อนหลัง</button>`}
-                    </div>
-                    <div class="text-wax-muted">ผู้ทำ: <strong class="text-wax-ink">${escapeHtml(log.staff || '-')}</strong> • บริเวณ: <strong class="text-wax-ink">${escapeHtml(log.area || '-')}</strong></div>
-                    ${log.signatureDataUrl ? `<img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-12 rounded-lg border border-wax-line bg-wax-bg/40 p-1" />` : ''}
-                  </div>
+                  <table class="w-full text-[11px] text-left border-collapse min-w-[680px]">
+                    <thead class="bg-wax-bg text-wax-muted border-b border-wax-line">
+                      <tr>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ครั้งที่</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">วันที่</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">เวลา</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ผู้ทำ</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">บริเวณที่ทำ</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">สภาพผิวก่อนทำ</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">การจ่ายยา / หลังทำ</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">หมายเหตุ</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">คงเหลือหลังตัด</th>
+                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap text-center">ลายเซ็นลูกค้า</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-wax-line">
+                      ${logs.map((log, lIdx) => {
+                        const sNo = Number(log.sessionNo) || (lIdx + 1);
+                        const remainAfter = isUnlimited ? 'ไม่จำกัด' : `${Math.max(0, total - sNo)} / ${total} ครั้ง`;
+                        const isSigned = Boolean(log.signed || log.signatureDataUrl);
+                        return `
+                          <tr class="hover:bg-wax-bg/40">
+                            <td class="px-2.5 py-2 font-bold text-wax-ink whitespace-nowrap">${sNo}</td>
+                            <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.date || '-')}</td>
+                            <td class="px-2.5 py-2 whitespace-nowrap text-wax-muted">${escapeHtml(log.time || '-')}</td>
+                            <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-ink">${escapeHtml(log.staff || '-')}</td>
+                            <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.area || '-')}</td>
+                            <td class="px-2.5 py-2">${escapeHtml(log.skinBefore || '-')}</td>
+                            <td class="px-2.5 py-2">${escapeHtml(log.medication || '-')}</td>
+                            <td class="px-2.5 py-2 text-wax-muted">${escapeHtml(log.note || '-')}</td>
+                            <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-goldDark">${remainAfter}</td>
+                            <td class="px-2.5 py-2 text-center whitespace-nowrap">
+                              ${log.signatureDataUrl
+                                ? `<img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-8 mx-auto rounded border border-wax-line bg-white p-0.5" />`
+                                : isSigned
+                                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นแล้ว</span>'
+                                  : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นย้อนหลัง</button>`}
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
                 `;
-              }).join('') : '<div class="text-xs text-wax-muted">ยังไม่มีประวัติการรับบริการ</div>'}
+              })() : '<div class="p-4 text-center text-xs text-wax-muted">ยังไม่มีประวัติการรับบริการ</div>'}
             </div>
           </div>
         `;
@@ -916,22 +1074,38 @@
       const customer = customers.find(c => c.id === customerId);
       const course = customer && customer.courses[courseIdx];
       if (!customer || !course) return;
-      activeUsageContext = { customerId, courseIdx };
-      usageAreaDrafts = [{ area: '', skinBefore: '', medication: '' }];
+      const isLaser = isLaserCourse(course);
+      activeUsageContext = { customerId, courseIdx, isLaser };
+      usageAreaDrafts = [{
+        area: '', skinBefore: '', medication: '',
+        skinTone: '', pulseEnergy: '', pulseFrequency: '',
+        pulseDuration: '', shotCount: '', skinAfter: '', nextNote: ''
+      }];
       document.getElementById('usageNote').value = '';
       renderUsageAreaRows();
-      document.getElementById('usageSubtitle').textContent = `${customer.name} • ${course.courseName}`;
+      document.getElementById('usageSubtitle').textContent = `${customer.name} • ${course.courseName}${isLaser ? ' (บันทึกค่าเลเซอร์)' : ''}`;
       document.getElementById('usageModal').classList.remove('hidden');
       initSignaturePad('usagePad');
     }
 
     async function submitUsage(signedNow) {
       if (!activeUsageContext) return;
-      const { customerId, courseIdx } = activeUsageContext;
+      const { customerId, courseIdx, isLaser } = activeUsageContext;
       const customer = customers.find(c => c.id === customerId);
       const course = customer && customer.courses[courseIdx];
       if (!customer || !course) return;
-      const validAreas = usageAreaDrafts.map(r => ({ area: String(r.area || '').trim(), skinBefore: String(r.skinBefore || '').trim() || '-', medication: String(r.medication || '').trim() || '-' })).filter(r => r.area);
+      const validAreas = usageAreaDrafts.map(r => ({
+        area: String(r.area || '').trim(),
+        skinBefore: String(r.skinBefore || '').trim() || '-',
+        medication: String(r.medication || '').trim() || '-',
+        skinTone: String(r.skinTone || '').trim() || '-',
+        pulseEnergy: String(r.pulseEnergy || '').trim() || '-',
+        pulseFrequency: String(r.pulseFrequency || '').trim() || '-',
+        pulseDuration: String(r.pulseDuration || '').trim() || '-',
+        shotCount: String(r.shotCount || '').trim() || '-',
+        skinAfter: String(r.skinAfter || '').trim() || '-',
+        nextNote: String(r.nextNote || '').trim() || '-'
+      })).filter(r => r.area);
       if (!validAreas.length) { showToast('กรุณากรอกบริเวณที่ทำอย่างน้อย 1 บริเวณ', 'error'); return; }
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
@@ -945,7 +1119,25 @@
       const createdLogs = [];
       validAreas.forEach(item => {
         course.usedSessions = (Number(course.usedSessions) || 0) + 1;
-        const log = { sessionNo: course.usedSessions, date: dateStr, time: timeStr, staff, area: item.area, skinBefore: item.skinBefore, medication: item.medication, note, signed: Boolean(signedNow && sigData), signatureDataUrl: sigData };
+        const log = {
+          sessionNo: course.usedSessions,
+          date: dateStr,
+          time: timeStr,
+          staff,
+          area: item.area,
+          skinBefore: item.skinBefore,
+          medication: isLaser ? item.skinAfter : item.medication,
+          skinTone: isLaser ? item.skinTone : '',
+          pulseEnergy: isLaser ? item.pulseEnergy : '',
+          pulseFrequency: isLaser ? item.pulseFrequency : '',
+          pulseDuration: isLaser ? item.pulseDuration : '',
+          shotCount: isLaser ? item.shotCount : '',
+          skinAfter: isLaser ? item.skinAfter : '',
+          nextNote: isLaser ? item.nextNote : '',
+          note: isLaser && item.nextNote !== '-' ? item.nextNote : note,
+          signed: Boolean(signedNow && sigData),
+          signatureDataUrl: sigData
+        };
         course.logs.unshift(log);
         createdLogs.push(log);
       });
