@@ -42,7 +42,6 @@
   </style>
 </head>
 <body class="min-h-screen pb-24">
-  <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-wax-line">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -70,12 +69,9 @@
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
-    <!-- Toast / Message Box -->
     <div id="toastBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm"></div>
 
-    <!-- Search & Category Filters -->
     <section class="bg-white rounded-2xl p-4 border border-wax-line shadow-sm space-y-3">
       <div class="flex flex-col sm:flex-row gap-3">
         <div class="relative flex-1">
@@ -90,7 +86,7 @@
         <button
           type="button"
           onclick="refreshFromSheet(true)"
-          class="px-4 py-2.5 rounded-xl border border-wax-line bg-white hover:bg-wax-bg text-sm font-semibold text-wax-ink transition shrink-0"
+          class="px-4 py-2.5 rounded-xl border border-wax-line bg-white hover:bg-wax-bg text-xs sm:text-sm font-semibold text-wax-ink transition shrink-0"
         >
           ⟳ ซิงค์ข้อมูลล่าสุด
         </button>
@@ -98,31 +94,48 @@
       <div id="categoryPills" class="flex flex-wrap gap-2"></div>
     </section>
 
-    <!-- Tab: Customers & Courses -->
     <section id="tabCustomers" class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-wax-muted">รายชื่อลูกค้าและคอร์สทั้งหมด</h2>
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-bold text-wax-ink">รายชื่อลูกค้าและคอร์สทั้งหมด</h2>
         <span id="customerCountBadge" class="text-xs font-semibold text-wax-muted">0 ราย</span>
       </div>
-      <div id="customerList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <div id="customerList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- Tab: Drive Structure Preview -->
-    <section id="tabDrive" class="hidden bg-white rounded-2xl p-5 border border-wax-line shadow-sm space-y-4">
-      <div class="flex items-center justify-between">
+    <section id="tabDrive" class="hidden bg-white rounded-2xl p-5 border border-wax-line shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-wax-ink">โครงสร้าง Google Drive & Sheet</h2>
-          <p class="text-xs text-wax-muted">แยกโฟลเดอร์ตามหมวดคอร์สทั้ง 4 หมวด พร้อมไฟล์ Master Sheet และไฟล์แยกรายบุคคล</p>
+          <p class="text-xs text-wax-muted">รวมในไฟล์ Master แยก Sheet ตามหมวดคอร์ส • ค้นหาลิงก์ไฟล์รายบุคคล • อัตราส่วนใช้ไป vs คงเหลือ</p>
         </div>
         <button type="button" onclick="openSettingsModal()" class="text-xs font-semibold text-wax-goldDark underline">
           ตั้งค่า Web App URL
         </button>
       </div>
-      <div id="driveTree" class="space-y-2 text-sm"></div>
+
+      <div id="courseRatioSummary" class="rounded-2xl border border-wax-line bg-wax-bg/50 p-4 space-y-3"></div>
+
+      <div id="driveTree" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm"></div>
+
+      <div class="rounded-2xl border border-wax-line bg-white p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-wax-ink">ค้นหาไฟล์แยกลูกค้าในโฟลเดอร์</h3>
+            <p class="text-xs text-wax-muted">คลิกเปิดลิงก์ไปยังไฟล์ Google Sheet ของลูกค้าแต่ละคนได้ทันที</p>
+          </div>
+          <input
+            id="driveCustomerSearch"
+            type="text"
+            oninput="renderDriveCustomerLinks()"
+            placeholder="พิมพ์ชื่อหรือเบอร์โทรลูกค้า..."
+            class="w-full sm:w-64 rounded-xl border border-wax-line bg-wax-bg/60 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-wax-gold"
+          />
+        </div>
+        <div id="driveCustomerLinks" class="divide-y divide-wax-line max-h-72 overflow-y-auto text-xs"></div>
+      </div>
     </section>
   </main>
 
-  <!-- Bottom Navigation -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-wax-line">
     <div class="max-w-3xl mx-auto grid grid-cols-3">
       <button id="navCustomers" type="button" onclick="switchTab('customers')" class="py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold">
@@ -137,7 +150,6 @@
     </div>
   </nav>
 
-  <!-- Modal: Customer Detail -->
   <div id="customerModal" class="hidden fixed inset-0 z-40 bg-black/50 p-3 sm:p-6 overflow-y-auto">
     <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl border border-wax-line overflow-hidden">
       <div class="px-5 py-4 border-b border-wax-line flex items-start justify-between gap-3">
@@ -166,7 +178,6 @@
     </div>
   </div>
 
-  <!-- Modal: Edit Customer -->
   <div id="editCustomerModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
     <div class="w-full max-w-md bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
       <h3 class="text-base font-bold text-wax-ink">แก้ไขชื่อ / เบอร์โทรลูกค้า</h3>
@@ -187,7 +198,6 @@
     </div>
   </div>
 
-  <!-- Modal: New Course Bill -->
   <div id="newBillModal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 overflow-y-auto">
     <div class="max-w-xl mx-auto bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
       <div class="flex items-center justify-between">
@@ -268,7 +278,6 @@
     </div>
   </div>
 
-  <!-- Modal: Deduct Course + Signature -->
   <div id="usageModal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 overflow-y-auto">
     <div class="max-w-2xl mx-auto bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
       <div class="flex items-center justify-between">
@@ -333,7 +342,6 @@
     </div>
   </div>
 
-  <!-- Modal: Sign Later -->
   <div id="signLaterModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
     <div class="w-full max-w-lg bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
       <div class="flex items-center justify-between">
@@ -357,7 +365,6 @@
     </div>
   </div>
 
-  <!-- Modal: Settings -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
     <div class="w-full max-w-lg bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line">
       <h3 class="text-base font-bold text-wax-ink">ตั้งค่าการเชื่อมต่อ Google Apps Script</h3>
@@ -381,54 +388,12 @@
     const STORAGE_KEY_GAS_URL = 'dadawax_gas_url_v1';
 
     const COURSE_CATALOG = [
-      {
-        id: 'buffet_10',
-        label: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด — 1,299 บ. (10 ครั้ง)',
-        category: 'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)',
-        courseName: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด',
-        price: 1299,
-        totalSessions: 10
-      },
-      {
-        id: 'facial_5',
-        label: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก) — 1,699 บ. (5 ครั้ง)',
-        category: 'คอร์สแว็กซ์ขนหน้า (Facial Wax)',
-        courseName: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก)',
-        price: 1699,
-        totalSessions: 5
-      },
-      {
-        id: 'laser_face_5',
-        label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (5) — 3,599 บ. (5 ครั้ง)',
-        category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
-        courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
-        price: 3599,
-        totalSessions: 5
-      },
-      {
-        id: 'laser_face_10',
-        label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (10) — 5,999 บ. (10 ครั้ง)',
-        category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
-        courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
-        price: 5999,
-        totalSessions: 10
-      },
-      {
-        id: 'laser_body_5',
-        label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (5) — 8,999 บ. (5 ครั้ง)',
-        category: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
-        courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
-        price: 8999,
-        totalSessions: 5
-      },
-      {
-        id: 'laser_body_10',
-        label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (10) — 1,399 บ. (10 ครั้ง)',
-        category: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
-        courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
-        price: 1399,
-        totalSessions: 10
-      }
+      { id: 'buffet_10', label: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด — 1,299 บ. (10 ครั้ง)', category: 'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)', courseName: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด', price: 1299, totalSessions: 10 },
+      { id: 'facial_5', label: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก) — 1,699 บ. (5 ครั้ง)', category: 'คอร์สแว็กซ์ขนหน้า (Facial Wax)', courseName: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก)', price: 1699, totalSessions: 5 },
+      { id: 'laser_face_5', label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (5) — 3,599 บ. (5 ครั้ง)', category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', price: 3599, totalSessions: 5 },
+      { id: 'laser_face_10', label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (10) — 5,999 บ. (10 ครั้ง)', category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', price: 5999, totalSessions: 10 },
+      { id: 'laser_body_5', label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (5) — 8,999 บ. (5 ครั้ง)', category: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่', courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่', price: 8999, totalSessions: 5 },
+      { id: 'laser_body_10', label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (10) — 1,399 บ. (10 ครั้ง)', category: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่', courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่', price: 1399, totalSessions: 10 }
     ];
 
     const CATEGORIES = [
@@ -440,61 +405,17 @@
     ];
 
     const CATEGORY_STYLES = {
-      'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)': {
-        dot: 'bg-sky-500',
-        pillActive: 'bg-sky-600 text-white border-sky-600',
-        pillIdle: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100',
-        badge: 'bg-sky-100 text-sky-900 border-sky-200',
-        rowBg: 'bg-sky-50/80 border-sky-200/80',
-        cardBorder: 'border-l-4 border-l-sky-500'
-      },
-      'คอร์สแว็กซ์ขนหน้า (Facial Wax)': {
-        dot: 'bg-amber-500',
-        pillActive: 'bg-amber-600 text-white border-amber-600',
-        pillIdle: 'bg-amber-50 text-amber-950 border-amber-200 hover:bg-amber-100',
-        badge: 'bg-amber-100 text-amber-950 border-amber-200',
-        rowBg: 'bg-amber-50/80 border-amber-200/80',
-        cardBorder: 'border-l-4 border-l-amber-500'
-      },
-      'คอร์สเลเซอร์ รักแร้-หนวด-เครา': {
-        dot: 'bg-indigo-500',
-        pillActive: 'bg-indigo-600 text-white border-indigo-600',
-        pillIdle: 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100',
-        badge: 'bg-indigo-100 text-indigo-900 border-indigo-200',
-        rowBg: 'bg-indigo-50/80 border-indigo-200/80',
-        cardBorder: 'border-l-4 border-l-indigo-500'
-      },
-      'คอร์สเลเซอร์ แขน-ขา-บิกินี่': {
-        dot: 'bg-violet-500',
-        pillActive: 'bg-violet-600 text-white border-violet-600',
-        pillIdle: 'bg-violet-50 text-violet-900 border-violet-200 hover:bg-violet-100',
-        badge: 'bg-violet-100 text-violet-900 border-violet-200',
-        rowBg: 'bg-violet-50/80 border-violet-200/80',
-        cardBorder: 'border-l-4 border-l-violet-500'
-      }
+      'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)': { dot: 'bg-sky-500', pillActive: 'bg-sky-600 text-white border-sky-600', pillIdle: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100', badge: 'bg-sky-100 text-sky-900 border-sky-200', rowBg: 'bg-sky-50/80 border-sky-200/80', cardBorder: 'border-l-4 border-l-sky-500' },
+      'คอร์สแว็กซ์ขนหน้า (Facial Wax)': { dot: 'bg-amber-500', pillActive: 'bg-amber-600 text-white border-amber-600', pillIdle: 'bg-amber-50 text-amber-950 border-amber-200 hover:bg-amber-100', badge: 'bg-amber-100 text-amber-950 border-amber-200', rowBg: 'bg-amber-50/80 border-amber-200/80', cardBorder: 'border-l-4 border-l-amber-500' },
+      'คอร์สเลเซอร์ รักแร้-หนวด-เครา': { dot: 'bg-indigo-500', pillActive: 'bg-indigo-600 text-white border-indigo-600', pillIdle: 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100', badge: 'bg-indigo-100 text-indigo-900 border-indigo-200', rowBg: 'bg-indigo-50/80 border-indigo-200/80', cardBorder: 'border-l-4 border-l-indigo-500' },
+      'คอร์สเลเซอร์ แขน-ขา-บิกินี่': { dot: 'bg-violet-500', pillActive: 'bg-violet-600 text-white border-violet-600', pillIdle: 'bg-violet-50 text-violet-900 border-violet-200 hover:bg-violet-100', badge: 'bg-violet-100 text-violet-900 border-violet-200', rowBg: 'bg-violet-50/80 border-violet-200/80', cardBorder: 'border-l-4 border-l-violet-500' }
     };
 
-    const DEFAULT_CATEGORY_STYLE = {
-      dot: 'bg-emerald-500',
-      pillActive: 'bg-wax-ink text-white border-wax-ink',
-      pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink',
-      badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
-      rowBg: 'bg-wax-bg/70 border-wax-line',
-      cardBorder: 'border-l-4 border-l-wax-gold'
-    };
+    const DEFAULT_CATEGORY_STYLE = { dot: 'bg-emerald-500', pillActive: 'bg-wax-ink text-white border-wax-ink', pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink', badge: 'bg-emerald-100 text-emerald-900 border-emerald-200', rowBg: 'bg-wax-bg/70 border-wax-line', cardBorder: 'border-l-4 border-l-wax-gold' };
 
-    function getCategoryStyle(cat) {
-      return CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLE;
-    }
-
+    function getCategoryStyle(cat) { return CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLE; }
     function loadLocalCustomers() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (err) {
-        return [];
-      }
+      try { const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed : []; } catch (err) { return []; }
     }
 
     let gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEB_APP_URL;
@@ -509,91 +430,53 @@
       const container = document.getElementById('usageAreasContainer');
       const summaryEl = document.getElementById('usageDeductSummary');
       if (!container) return;
-
       const count = usageAreaDrafts.length;
-      if (summaryEl) {
-        summaryEl.textContent = `ทำ ${count} บริเวณ = ตัดคอร์ส ${count} ครั้ง (เซ็นชื่อครั้งเดียว)`;
-      }
-
+      if (summaryEl) summaryEl.textContent = `ทำ ${count} บริเวณ = ตัดคอร์ส ${count} ครั้ง (เซ็นชื่อครั้งเดียว)`;
       container.innerHTML = usageAreaDrafts.map((row, idx) => `
         <div class="rounded-xl border border-wax-line bg-wax-bg/50 p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-wax-goldDark">บริเวณที่ ${idx + 1} (ตัด 1 ครั้ง)</span>
-            ${usageAreaDrafts.length > 1
-              ? `<button type="button" onclick="removeUsageAreaRow(${idx})" class="text-xs text-red-600 font-semibold hover:underline">✕ ลบ</button>`
-              : ''}
+            ${usageAreaDrafts.length > 1 ? `<button type="button" onclick="removeUsageAreaRow(${idx})" class="text-xs text-red-600 font-semibold hover:underline">✕ ลบ</button>` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input
-              type="text"
-              value="${escapeHtml(row.area)}"
-              oninput="updateUsageAreaField(${idx}, 'area', this.value)"
-              placeholder="บริเวณที่ทำ เช่น แขน, ขา"
-              class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs"
-            />
-            <input
-              type="text"
-              value="${escapeHtml(row.skinBefore)}"
-              oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)"
-              placeholder="สภาพผิวก่อนทำ"
-              class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs"
-            />
-            <input
-              type="text"
-              value="${escapeHtml(row.medication)}"
-              oninput="updateUsageAreaField(${idx}, 'medication', this.value)"
-              placeholder="ผิวหลังทำ / การจ่ายยา"
-              class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs"
-            />
+            <input type="text" value="${escapeHtml(row.area)}" oninput="updateUsageAreaField(${idx}, 'area', this.value)" placeholder="บริเวณที่ทำ เช่น แขน, ขา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+            <input type="text" value="${escapeHtml(row.skinBefore)}" oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)" placeholder="สภาพผิวก่อนทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
+            <input type="text" value="${escapeHtml(row.medication)}" oninput="updateUsageAreaField(${idx}, 'medication', this.value)" placeholder="ผิวหลังทำ / การจ่ายยา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
           </div>
         </div>
       `).join('');
     }
 
-    function addUsageAreaRow() {
-      usageAreaDrafts.push({ area: '', skinBefore: '', medication: '' });
-      renderUsageAreaRows();
-    }
-
-    function removeUsageAreaRow(idx) {
-      if (usageAreaDrafts.length <= 1) return;
-      usageAreaDrafts.splice(idx, 1);
-      renderUsageAreaRows();
-    }
-
-    function updateUsageAreaField(idx, field, value) {
-      if (usageAreaDrafts[idx]) {
-        usageAreaDrafts[idx][field] = value;
-      }
-    }
-
+    function addUsageAreaRow() { usageAreaDrafts.push({ area: '', skinBefore: '', medication: '' }); renderUsageAreaRows(); }
+    function removeUsageAreaRow(idx) { if (usageAreaDrafts.length <= 1) return; usageAreaDrafts.splice(idx, 1); renderUsageAreaRows(); }
+    function updateUsageAreaField(idx, field, value) { if (usageAreaDrafts[idx]) usageAreaDrafts[idx][field] = value; }
     function saveLocalCustomers() {
-      try {
-        localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(customers));
-      } catch (err) {
-        showToast('ไม่สามารถบันทึกข้อมูลสำรองในเครื่องได้', 'error');
-      }
+      try { localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(customers)); } catch (err) { showToast('ไม่สามารถบันทึกข้อมูลสำรองในเครื่องได้', 'error'); }
     }
-
     function normalizePhone(phone) {
-      return String(phone || '').replace(/[^0-9]/g, '');
+      let digits = String(phone || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('66') && digits.length >= 11) {
+        digits = '0' + digits.slice(2);
+      } else if (digits.length === 9 && /^[896]/.test(digits)) {
+        digits = '0' + digits;
+      }
+      return digits;
     }
 
     function deduplicateCustomersInMemory() {
       const map = new Map();
       customers.forEach(cust => {
-        const key = normalizePhone(cust.phone) || String(cust.name || '').trim().toLowerCase();
+        const normPhone = normalizePhone(cust.phone);
+        const key = normPhone || String(cust.name || '').trim().toLowerCase();
         if (!key) return;
+        const formattedPhone = normPhone || String(cust.phone || '').trim();
         if (!map.has(key)) {
-          map.set(key, {
-            ...cust,
-            id: cust.id || ('cust_' + key),
-            courses: Array.isArray(cust.courses) ? [...cust.courses] : []
-          });
+          map.set(key, { ...cust, phone: formattedPhone, id: cust.id || ('cust_' + key), courses: Array.isArray(cust.courses) ? [...cust.courses] : [] });
         } else {
           const existing = map.get(key);
           existing.name = cust.name || existing.name;
-          existing.phone = cust.phone || existing.phone;
+          existing.phone = formattedPhone || existing.phone;
           existing.lineId = cust.lineId || existing.lineId;
           existing.allergyNote = cust.allergyNote || existing.allergyNote;
           const courseMap = new Map();
@@ -601,9 +484,8 @@
           (cust.courses || []).forEach(c => {
             const cKey = `${c.category}::${c.courseName}`;
             const prev = courseMap.get(cKey);
-            if (!prev) {
-              courseMap.set(cKey, c);
-            } else {
+            if (!prev) courseMap.set(cKey, c);
+            else {
               prev.usedSessions = Math.max(Number(prev.usedSessions) || 0, Number(c.usedSessions) || 0);
               const prevLogs = Array.isArray(prev.logs) ? prev.logs : [];
               const nextLogs = Array.isArray(c.logs) ? c.logs : [];
@@ -620,98 +502,76 @@
     async function syncToGoogleSheet(payload) {
       if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
       try {
-        await fetch(gasWebAppUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+        await fetch(gasWebAppUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
         return true;
-      } catch (err) {
-        return false;
-      }
+      } catch (err) { return false; }
     }
 
     async function fetchCoursesFromGoogleSheet() {
       if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
       try {
         const sep = gasWebAppUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${gasWebAppUrl}${sep}action=get_courses&t=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
+        const res = await fetch(`${gasWebAppUrl}${sep}action=get_courses&t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
         if (!res.ok) return false;
         const data = await res.json();
         if (!data || !Array.isArray(data.customers)) return false;
-
+        const incomingMap = new Map();
+        data.customers.forEach(cust => {
+          const normPhone = normalizePhone(cust.phone);
+          const key = normPhone || String(cust.name || '').trim().toLowerCase();
+          if (key) incomingMap.set(key, cust);
+        });
+        customers = customers.map(cust => {
+          const normPhone = normalizePhone(cust.phone);
+          const key = normPhone || String(cust.name || '').trim().toLowerCase();
+          const remote = incomingMap.get(key);
+          if (remote && remote.fileUrl && !cust.fileUrl) {
+            return { ...cust, fileUrl: remote.fileUrl };
+          }
+          return cust;
+        });
         customers = [...customers, ...data.customers];
         deduplicateCustomersInMemory();
         renderCategoryPills();
         renderCustomerList();
         renderDriveTree();
+        renderCourseRatioSummary();
+        renderDriveCustomerLinks();
         return true;
-      } catch (err) {
-        return false;
-      }
+      } catch (err) { return false; }
     }
 
     async function refreshFromSheet(showFeedback = false) {
       updateSyncBadge('syncing');
       const ok = await fetchCoursesFromGoogleSheet();
       updateSyncBadge(ok ? 'connected' : 'local');
-      if (showFeedback) {
-        showToast(ok ? 'ซิงค์ข้อมูลคอร์สจาก Google Sheet เรียบร้อยแล้ว' : 'ดึงข้อมูลจากเครื่อง (ตรวจสอบสิทธิ์ Web App หากยังไม่เห็นข้อมูลใหม่)', ok ? 'success' : 'warn');
-      }
+      if (showFeedback) showToast(ok ? 'ซิงค์ข้อมูลคอร์สจาก Google Sheet เรียบร้อยแล้ว' : 'ดึงข้อมูลจากเครื่อง (ตรวจสอบสิทธิ์ Web App หากยังไม่เห็นข้อมูลใหม่)', ok ? 'success' : 'warn');
     }
 
     function updateSyncBadge(state = 'connected') {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncLabel');
-      if (!gasWebAppUrl) {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        label.textContent = 'โหมดทดลอง (Local)';
-        return;
-      }
-      if (state === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
-        label.textContent = 'กำลังซิงค์...';
-      } else if (state === 'local') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        label.textContent = 'เชื่อม Sheet (รอตรวจสอบ)';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        label.textContent = 'เชื่อมต่อ Sheet แล้ว';
-      }
+      if (!gasWebAppUrl) { dot.className = 'w-2 h-2 rounded-full bg-amber-500'; label.textContent = 'โหมดทดลอง (Local)'; return; }
+      if (state === 'syncing') { dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse'; label.textContent = 'กำลังซิงค์...'; }
+      else if (state === 'local') { dot.className = 'w-2 h-2 rounded-full bg-amber-500'; label.textContent = 'เชื่อม Sheet (รอตรวจสอบ)'; }
+      else { dot.className = 'w-2 h-2 rounded-full bg-emerald-500'; label.textContent = 'เชื่อมต่อ Sheet แล้ว'; }
     }
 
     function renderCategoryPills() {
       const wrap = document.getElementById('categoryPills');
-      wrap.innerHTML = CATEGORIES.map(cat => {
-        const active = cat === selectedCategory;
-        const style = cat === 'ทั้งหมด'
-          ? {
-              dot: 'bg-wax-gold',
-              pillActive: 'bg-wax-ink text-white border-wax-ink',
-              pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink'
-            }
-          : getCategoryStyle(cat);
-        return `
-          <button
-            type="button"
-            onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
-            class="px-3 py-1.5 rounded-full text-xs font-semibold transition border flex items-center gap-1.5 ${
-              active ? style.pillActive : style.pillIdle
-            }"
-          >
-            <span class="w-2 h-2 rounded-full ${active ? 'bg-white' : style.dot}"></span>
-            ${cat}
-          </button>
-        `;
-      }).join('');
-
+      if (wrap) {
+        wrap.innerHTML = CATEGORIES.map(cat => {
+          const active = cat === selectedCategory;
+          const style = cat === 'ทั้งหมด'
+            ? { dot: 'bg-wax-gold', pillActive: 'bg-wax-ink text-white border-wax-ink', pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink' }
+            : getCategoryStyle(cat);
+          return `<button type="button" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border flex items-center gap-1.5 ${active ? style.pillActive : style.pillIdle}"><span class="w-2 h-2 rounded-full ${active ? 'bg-white' : style.dot}"></span>${cat}</button>`;
+        }).join('');
+      }
       const select = document.getElementById('billCategory');
-      select.innerHTML = CATEGORIES.slice(1).map(cat => `<option value="${cat}">${cat}</option>`).join('');
-
+      if (select) {
+        select.innerHTML = CATEGORIES.slice(1).map(cat => `<option value="${cat}">${cat}</option>`).join('');
+      }
       const presetSelect = document.getElementById('billPackagePreset');
       if (presetSelect) {
         presetSelect.innerHTML = '<option value="">-- เลือกจากรายการคอร์สมาตรฐาน (หรือกรอกเองด้านล่าง) --</option>'
@@ -723,75 +583,41 @@
       const presetId = document.getElementById('billPackagePreset').value;
       const item = COURSE_CATALOG.find(c => c.id === presetId);
       if (!item) return;
-
       document.getElementById('billCategory').value = item.category;
       document.getElementById('billCourseName').value = item.courseName;
       document.getElementById('billPrice').value = item.price;
       document.getElementById('billTotalSessions').value = item.totalSessions;
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategoryPills();
-      renderCustomerList();
-    }
+    function selectCategory(cat) { selectedCategory = cat; renderCategoryPills(); renderCustomerList(); }
 
     function renderCustomerList() {
       const query = String(document.getElementById('searchInput').value || '').trim().toLowerCase();
       const filtered = customers.filter(c => {
-        const matchesQuery = !query
-          || String(c.name || '').toLowerCase().includes(query)
-          || String(c.phone || '').toLowerCase().includes(query);
-        const matchesCat = selectedCategory === 'ทั้งหมด'
-          || (c.courses || []).some(course => course.category === selectedCategory);
+        const matchesQuery = !query || String(c.name || '').toLowerCase().includes(query) || String(c.phone || '').toLowerCase().includes(query);
+        const matchesCat = selectedCategory === 'ทั้งหมด' || (c.courses || []).some(course => course.category === selectedCategory);
         return matchesQuery && matchesCat;
       });
-
       document.getElementById('customerCountBadge').textContent = `${filtered.length} ราย`;
       const container = document.getElementById('customerList');
-
       if (!filtered.length) {
-        container.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-wax-line text-sm text-wax-muted">
-            ไม่พบข้อมูลลูกค้าตามเงื่อนไขที่เลือก
-          </div>
-        `;
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-wax-line text-sm text-wax-muted">ไม่พบข้อมูลลูกค้าตามเงื่อนไขที่เลือก</div>`;
         return;
       }
-
       container.innerHTML = filtered.map(c => {
         const courses = c.courses || [];
         const primaryStyle = courses[0] ? getCategoryStyle(courses[0].category) : DEFAULT_CATEGORY_STYLE;
         return `
-          <button
-            type="button"
-            onclick="openCustomerDetail('${c.id}')"
-            class="text-left bg-white rounded-2xl p-4 border border-wax-line ${primaryStyle.cardBorder} hover:border-wax-gold transition shadow-sm space-y-2.5"
-          >
+          <button type="button" onclick="openCustomerDetail('${c.id}')" class="text-left bg-white rounded-2xl p-4 border border-wax-line ${primaryStyle.cardBorder} hover:border-wax-gold transition shadow-sm space-y-2.5">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-bold text-wax-ink">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div>
-                <div class="text-xs text-wax-muted">${escapeHtml(c.phone || '-')}</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${primaryStyle.badge}">
-                ${courses.length} คอร์ส
-              </span>
+              <div><div class="font-bold text-wax-ink">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div><div class="text-xs text-wax-muted">${escapeHtml(c.phone || '-')}</div></div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${primaryStyle.badge}">${courses.length} คอร์ส</span>
             </div>
             <div class="space-y-1.5">
               ${courses.slice(0, 2).map(course => {
                 const style = getCategoryStyle(course.category);
-                const remain = course.limitType === 'unlimited'
-                  ? 'ไม่จำกัด'
-                  : Math.max(0, (Number(course.totalSessions) || 0) - (Number(course.usedSessions) || 0)) + ' ครั้ง';
-                return `
-                  <div class="text-xs text-wax-ink flex items-center justify-between border ${style.rowBg} px-2.5 py-1.5 rounded-xl">
-                    <span class="truncate pr-2 flex items-center gap-1.5">
-                      <span class="w-2 h-2 rounded-full shrink-0 ${style.dot}"></span>
-                      <span class="truncate">${escapeHtml(course.courseName || course.category)}</span>
-                    </span>
-                    <span class="font-bold text-wax-ink shrink-0">เหลือ ${remain}</span>
-                  </div>
-                `;
+                const remain = course.limitType === 'unlimited' ? 'ไม่จำกัด' : Math.max(0, (Number(course.totalSessions) || 0) - (Number(course.usedSessions) || 0)) + ' ครั้ง';
+                return `<div class="text-xs text-wax-ink flex items-center justify-between border ${style.rowBg} px-2.5 py-1.5 rounded-xl"><span class="truncate pr-2 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0 ${style.dot}"></span><span class="truncate">${escapeHtml(course.courseName || course.category)}</span></span><span class="font-bold text-wax-ink shrink-0">เหลือ ${remain}</span></div>`;
               }).join('')}
             </div>
           </button>
@@ -803,44 +629,26 @@
       activeCustomerId = customerId;
       const customer = customers.find(c => c.id === customerId);
       if (!customer) return;
-
       document.getElementById('detailName').textContent = customer.name || 'ไม่ระบุชื่อ';
       document.getElementById('detailPhone').textContent = `📞 ${customer.phone || '-'}`;
-
       const wrap = document.getElementById('detailCourses');
       const courses = customer.courses || [];
-
       wrap.innerHTML = courses.map((course, cIdx) => {
         const style = getCategoryStyle(course.category);
         const used = Number(course.usedSessions) || 0;
         const total = Number(course.totalSessions) || 0;
         const remainText = course.limitType === 'unlimited' ? 'ไม่จำกัด' : `${Math.max(0, total - used)} ครั้ง`;
         const logs = Array.isArray(course.logs) ? course.logs : [];
-
         return `
           <div class="rounded-2xl border ${style.rowBg} ${style.cardBorder} p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}">
-                  <span class="w-2 h-2 rounded-full ${style.dot}"></span>
-                  ${escapeHtml(course.category)}
-                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}"><span class="w-2 h-2 rounded-full ${style.dot}"></span>${escapeHtml(course.category)}</span>
                 <h4 class="text-base font-bold text-wax-ink mt-1">${escapeHtml(course.courseName)}</h4>
               </div>
-              <div class="text-right text-xs">
-                <div>ใช้แล้ว <strong class="text-wax-ink">${used}</strong></div>
-                <div>คงเหลือ <strong class="text-wax-goldDark">${remainText}</strong></div>
-              </div>
+              <div class="text-right text-xs"><div>ใช้แล้ว <strong class="text-wax-ink">${used}</strong></div><div>คงเหลือ <strong class="text-wax-goldDark">${remainText}</strong></div></div>
             </div>
-
-            <button
-              type="button"
-              onclick="openUsageModal('${customer.id}', ${cIdx})"
-              class="w-full py-2.5 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-sm font-semibold transition"
-            >
-              🎉 บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)
-            </button>
-
+            <button type="button" onclick="openUsageModal('${customer.id}', ${cIdx})" class="w-full py-2.5 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-sm font-semibold transition">🎉 บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)</button>
             <div class="space-y-2">
               <div class="text-xs font-bold text-wax-muted">ประวัติการรับบริการ (${logs.length} ครั้ง)</div>
               ${logs.length ? logs.map((log, lIdx) => {
@@ -849,11 +657,7 @@
                   <div class="rounded-xl bg-white border border-wax-line p-3 space-y-1.5 text-xs">
                     <div class="flex items-center justify-between gap-2">
                       <span class="font-bold text-wax-ink">ครั้งที่ ${log.sessionNo || (lIdx + 1)} • ${escapeHtml(log.date || '')} ${escapeHtml(log.time || '')}</span>
-                      ${
-                        isSigned
-                          ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นรับทราบแล้ว</span>'
-                          : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นชื่อย้อนหลัง</button>`
-                      }
+                      ${isSigned ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นรับทราบแล้ว</span>' : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นชื่อย้อนหลัง</button>`}
                     </div>
                     <div class="text-wax-muted">ผู้ทำ: <strong class="text-wax-ink">${escapeHtml(log.staff || '-')}</strong> • บริเวณ: <strong class="text-wax-ink">${escapeHtml(log.area || '-')}</strong></div>
                     ${log.signatureDataUrl ? `<img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-12 rounded-lg border border-wax-line bg-wax-bg/40 p-1" />` : ''}
@@ -864,21 +668,134 @@
           </div>
         `;
       }).join('');
-
       document.getElementById('customerModal').classList.remove('hidden');
     }
 
     function renderDriveTree() {
       const wrap = document.getElementById('driveTree');
+      const categorySheets = {
+        'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)': 'Sheet: Buffet_Cold_Wax',
+        'คอร์สแว็กซ์ขนหน้า (Facial Wax)': 'Sheet: Facial_Wax',
+        'คอร์สเลเซอร์ รักแร้-หนวด-เครา': 'Sheet: Laser_Face_Armpit',
+        'คอร์สเลเซอร์ แขน-ขา-บิกินี่': 'Sheet: Laser_Body_Bikini'
+      };
       wrap.innerHTML = CATEGORIES.slice(1).map(cat => {
         const style = getCategoryStyle(cat);
+        const sheetLabel = categorySheets[cat] || 'Master Sheet';
+        return `<div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${style.rowBg} ${style.cardBorder}"><span class="font-medium text-wax-ink flex items-center gap-2 truncate pr-2"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${style.dot}"></span><span class="truncate">📁 ${escapeHtml(cat)}</span></span><span class="text-[11px] text-wax-muted shrink-0">${escapeHtml(sheetLabel)}</span></div>`;
+      }).join('');
+    }
+
+    function renderCourseRatioSummary() {
+      const box = document.getElementById('courseRatioSummary');
+      if (!box) return;
+      let totalSessions = 0;
+      let usedSessions = 0;
+      let unlimitedCount = 0;
+
+      const byCategory = CATEGORIES.slice(1).map(cat => ({
+        category: cat,
+        total: 0,
+        used: 0,
+        unlimited: 0
+      }));
+      const catMap = new Map(byCategory.map(item => [item.category, item]));
+
+      customers.forEach(cust => {
+        (cust.courses || []).forEach(course => {
+          const bucket = catMap.get(course.category) || byCategory[0];
+          if (course.limitType === 'unlimited') {
+            unlimitedCount += 1;
+            if (bucket) bucket.unlimited += 1;
+            return;
+          }
+          const t = Math.max(0, Number(course.totalSessions) || 0);
+          const u = Math.min(t, Math.max(0, Number(course.usedSessions) || 0));
+          totalSessions += t;
+          usedSessions += u;
+          if (bucket) {
+            bucket.total += t;
+            bucket.used += u;
+          }
+        });
+      });
+
+      const remainingSessions = Math.max(0, totalSessions - usedSessions);
+      const usedPct = totalSessions > 0 ? Math.round((usedSessions / totalSessions) * 100) : 0;
+      const remainPct = totalSessions > 0 ? Math.max(0, 100 - usedPct) : 0;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-wax-muted">อัตราส่วนคอร์สทั้งหมด (ใช้ไป vs คงเหลือ)</div>
+            <div class="text-lg font-bold text-wax-ink mt-0.5">
+              ใช้ไป ${usedSessions.toLocaleString()} ครั้ง (${usedPct}%) • คงเหลือ ${remainingSessions.toLocaleString()} ครั้ง (${remainPct}%)
+            </div>
+          </div>
+          <div class="text-xs text-wax-muted">
+            รวมสิทธิ์จำกัด ${totalSessions.toLocaleString()} ครั้ง${unlimitedCount ? ` • ไม่จำกัด ${unlimitedCount} คอร์ส` : ''}
+          </div>
+        </div>
+        <div class="w-full h-3.5 rounded-full overflow-hidden bg-wax-line flex">
+          <div class="bg-wax-gold h-full transition-all" style="width:${usedPct}%" title="ใช้ไป ${usedPct}%"></div>
+          <div class="bg-emerald-500 h-full transition-all" style="width:${remainPct}%" title="คงเหลือ ${remainPct}%"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          ${byCategory.map(item => {
+            const style = getCategoryStyle(item.category);
+            const rem = Math.max(0, item.total - item.used);
+            const pct = item.total > 0 ? Math.round((item.used / item.total) * 100) : 0;
+            return `
+              <div class="rounded-xl bg-white border border-wax-line p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold text-wax-ink truncate flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                    <span class="truncate">${escapeHtml(item.category)}</span>
+                  </span>
+                  <span class="text-wax-muted shrink-0">${pct}% ใช้ไป</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-wax-bg overflow-hidden">
+                  <div class="${style.dot} h-full" style="width:${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-wax-muted">
+                  <span>ใช้ไป ${item.used} ครั้ง</span>
+                  <span>คงเหลือ ${rem} ครั้ง${item.unlimited ? ` (+${item.unlimited} ไม่จำกัด)` : ''}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderDriveCustomerLinks() {
+      const listEl = document.getElementById('driveCustomerLinks');
+      const inputEl = document.getElementById('driveCustomerSearch');
+      if (!listEl) return;
+      const q = String(inputEl ? inputEl.value : '').trim().toLowerCase();
+      const matched = customers.filter(c => {
+        if (!q) return true;
+        return String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').toLowerCase().includes(q);
+      });
+      if (!matched.length) {
+        listEl.innerHTML = '<div class="py-4 text-center text-wax-muted">ไม่พบไฟล์ลูกค้าที่ค้นหา</div>';
+        return;
+      }
+      listEl.innerHTML = matched.map(c => {
+        const courseCount = (c.courses || []).length;
+        const safeUrl = c.fileUrl && /^https?:\/\//i.test(c.fileUrl) ? c.fileUrl : '';
         return `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${style.rowBg} ${style.cardBorder}">
-            <span class="font-medium text-wax-ink flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
-              📁 ${escapeHtml(cat)}
-            </span>
-            <span class="text-xs text-wax-muted">Master: All_Courses</span>
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-semibold text-wax-ink truncate">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div>
+              <div class="text-[11px] text-wax-muted">📞 ${escapeHtml(c.phone || '-')} • ${courseCount} คอร์ส</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openCustomerDetail('${c.id}')" class="px-2.5 py-1 rounded-lg border border-wax-line text-wax-ink hover:bg-wax-bg">ดูในแอพ</button>
+              ${safeUrl
+                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100">เปิดไฟล์ Sheet ↗</a>`
+                : `<span class="px-2.5 py-1 rounded-lg bg-wax-bg text-wax-muted">รอซิงค์ลิงก์</span>`}
+            </div>
           </div>
         `;
       }).join('');
@@ -895,14 +812,8 @@
       const base = startStr ? new Date(`${startStr}T00:00:00`) : new Date();
       if (Number.isNaN(base.getTime())) return '';
       const result = new Date(base.getTime());
-      if (preset === '6m') {
-        result.setMonth(result.getMonth() + 6);
-        return formatDateInput(result);
-      }
-      if (preset === '1y') {
-        result.setFullYear(result.getFullYear() + 1);
-        return formatDateInput(result);
-      }
+      if (preset === '6m') { result.setMonth(result.getMonth() + 6); return formatDateInput(result); }
+      if (preset === '1y') { result.setFullYear(result.getFullYear() + 1); return formatDateInput(result); }
       return '';
     }
 
@@ -911,29 +822,17 @@
       const presetSelect = document.getElementById('billExpiryPreset');
       const expiryInput = document.getElementById('billExpiry');
       if (!startInput || !presetSelect || !expiryInput) return;
-
       const preset = presetSelect.value;
-      if (preset === 'unlimited') {
-        expiryInput.value = '';
-        expiryInput.disabled = true;
-        expiryInput.classList.add('bg-wax-bg', 'text-wax-muted');
-        return;
-      }
-
+      if (preset === 'unlimited') { expiryInput.value = ''; expiryInput.disabled = true; expiryInput.classList.add('bg-wax-bg', 'text-wax-muted'); return; }
       expiryInput.disabled = false;
       expiryInput.classList.remove('bg-wax-bg', 'text-wax-muted');
-
-      if (preset === '6m' || preset === '1y') {
-        expiryInput.value = computeExpiryFromStart(startInput.value, preset);
-      }
+      if (preset === '6m' || preset === '1y') expiryInput.value = computeExpiryFromStart(startInput.value, preset);
     }
 
     function setExpiryCustomOnManualEdit() {
       const presetSelect = document.getElementById('billExpiryPreset');
       const expiryInput = document.getElementById('billExpiry');
-      if (presetSelect && expiryInput && expiryInput.value) {
-        presetSelect.value = 'custom';
-      }
+      if (presetSelect && expiryInput && expiryInput.value) presetSelect.value = 'custom';
     }
 
     function openNewBillModal() {
@@ -959,51 +858,19 @@
       const expiryPreset = document.getElementById('billExpiryPreset').value;
       const expiryDate = expiryPreset === 'unlimited' ? '' : document.getElementById('billExpiry').value;
       const allergyNote = document.getElementById('billAllergy').value.trim();
-
-      if (!name || !phone || !courseName) {
-        showToast('กรุณากรอกชื่อลูกค้า เบอร์โทร และชื่อแพ็กเกจคอร์ส', 'error');
-        return;
-      }
-
+      if (!name || !phone || !courseName) { showToast('กรุณากรอกชื่อลูกค้า เบอร์โทร และชื่อแพ็กเกจคอร์ส', 'error'); return; }
       const key = normalizePhone(phone) || name.toLowerCase();
       let customer = customers.find(c => (normalizePhone(c.phone) || c.name.toLowerCase()) === key);
-      if (!customer) {
-        customer = { id: 'cust_' + Date.now(), name, phone, lineId: '', allergyNote, courses: [] };
-        customers.push(customer);
-      } else {
-        customer.name = name;
-        customer.phone = phone;
-        if (allergyNote) customer.allergyNote = allergyNote;
-      }
-
-      const course = {
-        id: 'course_' + Date.now(),
-        category,
-        courseName,
-        price,
-        limitType: totalSessions > 0 ? 'limited' : 'unlimited',
-        totalSessions,
-        usedSessions,
-        purchaseDate: startDate,
-        expiryType: expiryPreset === 'unlimited' ? 'unlimited' : 'date',
-        expiryPreset,
-        expiryDate,
-        ownerStaff,
-        logs: []
-      };
+      if (!customer) { customer = { id: 'cust_' + Date.now(), name, phone, lineId: '', allergyNote, courses: [] }; customers.push(customer); }
+      else { customer.name = name; customer.phone = phone; if (allergyNote) customer.allergyNote = allergyNote; }
+      const course = { id: 'course_' + Date.now(), category, courseName, price, limitType: totalSessions > 0 ? 'limited' : 'unlimited', totalSessions, usedSessions, purchaseDate: startDate, expiryType: expiryPreset === 'unlimited' ? 'unlimited' : 'date', expiryPreset, expiryDate, ownerStaff, logs: [] };
       customer.courses.push(course);
-
       deduplicateCustomersInMemory();
       renderCategoryPills();
       renderCustomerList();
       closeModal('newBillModal');
       showToast('บันทึกบิลคอร์สเรียบร้อยแล้ว', 'success');
-
-      await syncToGoogleSheet({
-        action: 'create_course',
-        customer,
-        course
-      });
+      await syncToGoogleSheet({ action: 'create_course', customer, course });
     }
 
     function openEditCustomerModal() {
@@ -1020,10 +887,7 @@
       const oldCustomer = { name: customer.name, phone: customer.phone };
       const newName = document.getElementById('editNameInput').value.trim();
       const newPhone = document.getElementById('editPhoneInput').value.trim();
-      if (!newName || !newPhone) {
-        showToast('กรุณากรอกชื่อและเบอร์โทรให้ครบ', 'error');
-        return;
-      }
+      if (!newName || !newPhone) { showToast('กรุณากรอกชื่อและเบอร์โทรให้ครบ', 'error'); return; }
       customer.name = newName;
       customer.phone = newPhone;
       deduplicateCustomersInMemory();
@@ -1031,14 +895,8 @@
       openCustomerDetail(customer.id);
       closeModal('editCustomerModal');
       showToast('อัปเดตข้อมูลลูกค้าเรียบร้อยแล้ว', 'success');
-
       const firstCourse = (customer.courses && customer.courses[0]) || { category: CATEGORIES[1], courseName: '-' };
-      await syncToGoogleSheet({
-        action: 'update_customer',
-        customer,
-        oldCustomer,
-        course: firstCourse
-      });
+      await syncToGoogleSheet({ action: 'update_customer', customer, oldCustomer, course: firstCourse });
     }
 
     function openUsageModal(customerId, courseIdx) {
@@ -1060,18 +918,8 @@
       const customer = customers.find(c => c.id === customerId);
       const course = customer && customer.courses[courseIdx];
       if (!customer || !course) return;
-
-      const validAreas = usageAreaDrafts.map(r => ({
-        area: String(r.area || '').trim(),
-        skinBefore: String(r.skinBefore || '').trim() || '-',
-        medication: String(r.medication || '').trim() || '-'
-      })).filter(r => r.area);
-
-      if (!validAreas.length) {
-        showToast('กรุณากรอกบริเวณที่ทำอย่างน้อย 1 บริเวณ', 'error');
-        return;
-      }
-
+      const validAreas = usageAreaDrafts.map(r => ({ area: String(r.area || '').trim(), skinBefore: String(r.skinBefore || '').trim() || '-', medication: String(r.medication || '').trim() || '-' })).filter(r => r.area);
+      if (!validAreas.length) { showToast('กรุณากรอกบริเวณที่ทำอย่างน้อย 1 บริเวณ', 'error'); return; }
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
       const timeStr = now.toTimeString().slice(0, 8);
@@ -1080,47 +928,20 @@
       const staff = document.getElementById('usageStaff').value;
       const note = document.getElementById('usageNote').value.trim() || '-';
       const deductCount = validAreas.length;
-
       course.logs = Array.isArray(course.logs) ? course.logs : [];
       const createdLogs = [];
-
       validAreas.forEach(item => {
         course.usedSessions = (Number(course.usedSessions) || 0) + 1;
-        const log = {
-          sessionNo: course.usedSessions,
-          date: dateStr,
-          time: timeStr,
-          staff,
-          area: item.area,
-          skinBefore: item.skinBefore,
-          medication: item.medication,
-          note,
-          signed: Boolean(signedNow && sigData),
-          signatureDataUrl: sigData
-        };
+        const log = { sessionNo: course.usedSessions, date: dateStr, time: timeStr, staff, area: item.area, skinBefore: item.skinBefore, medication: item.medication, note, signed: Boolean(signedNow && sigData), signatureDataUrl: sigData };
         course.logs.unshift(log);
         createdLogs.push(log);
       });
-
       saveLocalCustomers();
       renderCustomerList();
       openCustomerDetail(customer.id);
       closeModal('usageModal');
-      showToast(
-        signedNow
-          ? `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) พร้อมลายเซ็นเรียบร้อยแล้ว`
-          : `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) โดยพนักงานแล้ว`,
-        'success'
-      );
-
-      for (const log of createdLogs) {
-        await syncToGoogleSheet({
-          action: 'record_usage',
-          customer,
-          course,
-          log
-        });
-      }
+      showToast(signedNow ? `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) พร้อมลายเซ็นเรียบร้อยแล้ว` : `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) โดยพนักงานแล้ว`, 'success');
+      for (const log of createdLogs) await syncToGoogleSheet({ action: 'record_usage', customer, course, log });
     }
 
     function openSignLaterModal(customerId, courseIdx, logIdx) {
@@ -1141,27 +962,15 @@
       const course = customer && customer.courses[courseIdx];
       const log = course && course.logs[logIdx];
       if (!customer || !course || !log) return;
-
       const canvas = document.getElementById('signLaterPad');
-      if (isPadEmpty(canvas)) {
-        showToast('กรุณาให้ลูกค้าเซ็นชื่อก่อนยืนยัน', 'error');
-        return;
-      }
-
+      if (isPadEmpty(canvas)) { showToast('กรุณาให้ลูกค้าเซ็นชื่อก่อนยืนยัน', 'error'); return; }
       log.signatureDataUrl = canvas.toDataURL('image/png');
       log.signed = true;
-
       saveLocalCustomers();
       openCustomerDetail(customer.id);
       closeModal('signLaterModal');
       showToast('บันทึกลายเซ็นย้อนหลังเรียบร้อยแล้ว', 'success');
-
-      await syncToGoogleSheet({
-        action: 'record_usage',
-        customer,
-        course,
-        log
-      });
+      await syncToGoogleSheet({ action: 'record_usage', customer, course, log });
     }
 
     function initSignaturePad(canvasId) {
@@ -1170,11 +979,8 @@
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(300, rect.width);
       canvas.height = Math.max(130, rect.height);
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = '#2A221D';
+      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#2A221D';
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       let drawing = false;
       const getPos = e => {
         const r = canvas.getBoundingClientRect();
@@ -1182,7 +988,6 @@
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         return { x: clientX - r.left, y: clientY - r.top };
       };
-
       canvas.onmousedown = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
       canvas.onmousemove = e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
       canvas.onmouseup = () => { drawing = false; };
@@ -1191,85 +996,39 @@
       canvas.ontouchend = () => { drawing = false; };
     }
 
-    function clearPad(canvasId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
+    function clearPad(canvasId) { const canvas = document.getElementById(canvasId); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
     function isPadEmpty(canvas) {
-      const ctx = canvas.getContext('2d');
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      for (let i = 3; i < data.length; i += 4) {
-        if (data[i] > 0) return false;
-      }
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 3; i < data.length; i += 4) { if (data[i] > 0) return false; }
       return true;
     }
-
-    function openSettingsModal() {
-      document.getElementById('gasUrlInput').value = gasWebAppUrl;
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
-
-    function saveGasUrl() {
-      const url = document.getElementById('gasUrlInput').value.trim();
-      gasWebAppUrl = url;
-      localStorage.setItem(STORAGE_KEY_GAS_URL, url);
-      closeModal('settingsModal');
-      refreshFromSheet(true);
-    }
-
-    function resetDefaultGasUrl() {
-      gasWebAppUrl = DEFAULT_GAS_WEB_APP_URL;
-      localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl);
-      document.getElementById('gasUrlInput').value = gasWebAppUrl;
-      showToast('คืนค่าลิงก์ Web App เริ่มต้นของร้านแล้ว', 'success');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
+    function openSettingsModal() { document.getElementById('gasUrlInput').value = gasWebAppUrl; document.getElementById('settingsModal').classList.remove('hidden'); }
+    function saveGasUrl() { gasWebAppUrl = document.getElementById('gasUrlInput').value.trim(); localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl); closeModal('settingsModal'); refreshFromSheet(true); }
+    function resetDefaultGasUrl() { gasWebAppUrl = DEFAULT_GAS_WEB_APP_URL; localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl); document.getElementById('gasUrlInput').value = gasWebAppUrl; showToast('คืนค่าลิงก์ Web App เริ่มต้นของร้านแล้ว', 'success'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function switchTab(tab) {
       const isCust = tab === 'customers';
       document.getElementById('tabCustomers').classList.toggle('hidden', !isCust);
       document.getElementById('tabDrive').classList.toggle('hidden', isCust);
-      document.getElementById('navCustomers').className = isCust
-        ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold'
-        : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
-      document.getElementById('navDrive').className = !isCust
-        ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold'
-        : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
+      document.getElementById('navCustomers').className = isCust ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold' : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
+      document.getElementById('navDrive').className = !isCust ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold' : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
     }
-
     function showToast(msg, type = 'success') {
       const el = document.getElementById('toastBanner');
-      el.className = `rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm ${
-        type === 'error'
-          ? 'bg-red-50 text-red-800 border-red-200'
-          : type === 'warn'
-            ? 'bg-amber-50 text-amber-900 border-amber-200'
-            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-      }`;
+      el.className = `rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm ${type === 'error' ? 'bg-red-50 text-red-800 border-red-200' : type === 'warn' ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}`;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
+    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     window.addEventListener('DOMContentLoaded', async () => {
       deduplicateCustomersInMemory();
       renderCategoryPills();
       renderCustomerList();
       renderDriveTree();
+      renderCourseRatioSummary();
+      renderDriveCustomerLinks();
       updateSyncBadge('syncing');
       const ok = await fetchCoursesFromGoogleSheet();
       updateSyncBadge(ok ? 'connected' : 'local');
