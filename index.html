@@ -90,13 +90,6 @@
         >
           ⟳ ซิงค์ข้อมูลล่าสุด
         </button>
-        <button
-          type="button"
-          onclick="openResetConfirmModal()"
-          class="px-3.5 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-xs sm:text-sm font-semibold text-red-700 transition shrink-0"
-        >
-          🗑️ ล้างข้อมูลทั้งหมด
-        </button>
       </div>
       <div id="categoryPills" class="flex flex-wrap gap-2"></div>
     </section>
@@ -385,22 +378,6 @@
           <button type="button" onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm">ปิด</button>
           <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-wax-gold text-white text-sm font-semibold">บันทึก URL</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal ยืนยันการล้างข้อมูลทั้งหมด (แทน confirm()) -->
-  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center">
-    <div class="w-full max-w-md bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-red-200">
-      <div class="space-y-1.5">
-        <h3 class="text-base font-bold text-red-700">ยืนยันการล้างข้อมูลคอร์สทั้งหมด</h3>
-        <p class="text-xs text-wax-muted leading-relaxed">
-          ระบบจะลบข้อมูลลูกค้าและประวัติคอร์สในเครื่อง (Local) ทั้งหมด และส่งคำสั่งล้างข้อมูลไปยัง Google Sheet (ถ้าเปิดใช้งานใน Apps Script) เพื่อให้เริ่มกรอกข้อมูลใหม่
-        </p>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal('resetConfirmModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm">ยกเลิก</button>
-        <button type="button" onclick="executeClearAllData()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">ยืนยันล้างทั้งหมด</button>
       </div>
     </div>
   </div>
@@ -1042,32 +1019,6 @@
     function saveGasUrl() { gasWebAppUrl = document.getElementById('gasUrlInput').value.trim(); localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl); closeModal('settingsModal'); refreshFromSheet(true); }
     function resetDefaultGasUrl() { gasWebAppUrl = DEFAULT_GAS_WEB_APP_URL; localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl); document.getElementById('gasUrlInput').value = gasWebAppUrl; showToast('คืนค่าลิงก์ Web App เริ่มต้นของร้านแล้ว', 'success'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    function openResetConfirmModal() {
-      document.getElementById('resetConfirmModal').classList.remove('hidden');
-    }
-
-    async function executeClearAllData() {
-      // ล้างข้อมูลคอร์สในเครื่องทั้งหมด
-      customers = [];
-      activeCustomerId = null;
-      activeUsageContext = null;
-      activeSignLaterContext = null;
-      try {
-        localStorage.removeItem(STORAGE_KEY_CUSTOMERS);
-      } catch (err) {}
-
-      renderCategoryPills();
-      renderCustomerList();
-      renderDriveTree();
-      renderCourseRatioSummary();
-      renderDriveCustomerLinks();
-      closeModal('resetConfirmModal');
-      showToast('ล้างข้อมูลในแอพเรียบร้อยแล้ว พร้อมเริ่มกรอกข้อมูลใหม่', 'warn');
-
-      // ส่งคำสั่งล้างข้อมูลไปที่ Web App (หากฝั่ง Apps Script รองรับ action: clear_all_courses)
-      await syncToGoogleSheet({ action: 'clear_all_courses', clearedAt: new Date().toISOString() });
-    }
 
     function switchTab(tab) {
       const isCust = tab === 'customers';
