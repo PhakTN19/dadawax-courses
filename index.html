@@ -112,7 +112,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-wax-ink">โครงสร้าง Google Drive & Sheet</h2>
-          <p class="text-xs text-wax-muted">แยกโฟลเดอร์ตามหมวดคอร์สทั้ง 5 หมวด พร้อมแท็บสรุปรายชื่อและรายบุคคล</p>
+          <p class="text-xs text-wax-muted">แยกโฟลเดอร์ตามหมวดคอร์สทั้ง 4 หมวด พร้อมไฟล์ Master Sheet และไฟล์แยกรายบุคคล</p>
         </div>
         <button type="button" onclick="openSettingsModal()" class="text-xs font-semibold text-wax-goldDark underline">
           ตั้งค่า Web App URL
@@ -376,14 +376,10 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. CONFIGURATION & EMBEDDED GOOGLE APPS SCRIPT WEB APP URL
-    // =========================================================================
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwBZNyXQ-TII--nqmTwgg3n-igZVLbcA21RHSSdzKWoqGYpEzXTzIqfxbh8AhmpEJ-OQQ/exec';
     const STORAGE_KEY_CUSTOMERS = 'dadawax_customers_v1';
     const STORAGE_KEY_GAS_URL = 'dadawax_gas_url_v1';
 
-    // รายการคอร์สมาตรฐานอ้างอิงจากแท็บ Master Sheet (Course_Catalog)
     const COURSE_CATALOG = [
       {
         id: 'buffet_10',
@@ -489,6 +485,16 @@
 
     function getCategoryStyle(cat) {
       return CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLE;
+    }
+
+    function loadLocalCustomers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
     }
 
     let gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEB_APP_URL;
@@ -611,9 +617,6 @@
       saveLocalCustomers();
     }
 
-    // =========================================================================
-    // 2. GOOGLE SHEET SYNC (GET + POST)
-    // =========================================================================
     async function syncToGoogleSheet(payload) {
       if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
       try {
@@ -681,9 +684,6 @@
       }
     }
 
-    // =========================================================================
-    // 3. UI RENDERING
-    // =========================================================================
     function renderCategoryPills() {
       const wrap = document.getElementById('categoryPills');
       wrap.innerHTML = CATEGORIES.map(cat => {
@@ -878,15 +878,12 @@
               <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
               📁 ${escapeHtml(cat)}
             </span>
-            <span class="text-xs text-wax-muted">Sheet: คอร์ส - ${escapeHtml(cat)}</span>
+            <span class="text-xs text-wax-muted">Master: All_Courses</span>
           </div>
         `;
       }).join('');
     }
 
-    // =========================================================================
-    // 4. ACTIONS: NEW BILL, EDIT CUSTOMER, USAGE, SIGN LATER
-    // =========================================================================
     function formatDateInput(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1087,7 +1084,6 @@
       course.logs = Array.isArray(course.logs) ? course.logs : [];
       const createdLogs = [];
 
-      // 1 บริเวณ = ตัดคอร์ส 1 ครั้ง (ใช้ลายเซ็นเดียวกันทุกรายการในรอบนี้)
       validAreas.forEach(item => {
         course.usedSessions = (Number(course.usedSessions) || 0) + 1;
         const log = {
@@ -1168,9 +1164,6 @@
       });
     }
 
-    // =========================================================================
-    // 5. SIGNATURE PAD & MODALS
-    // =========================================================================
     function initSignaturePad(canvasId) {
       const canvas = document.getElementById(canvasId);
       const ctx = canvas.getContext('2d');
@@ -1272,9 +1265,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // =========================================================================
-    // 6. INITIALIZATION
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       deduplicateCustomersInMemory();
       renderCategoryPills();
