@@ -290,20 +290,26 @@
             <option value="อ้อย">อ้อย</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-wax-muted mb-1">บริเวณที่ทำ</label>
-          <input id="usageArea" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="เช่น แขน, ขา, บิกินี่" />
+        <div class="flex items-end">
+          <div id="usageDeductSummary" class="w-full rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+            ทำ 1 บริเวณ = ตัดคอร์ส 1 ครั้ง (เซ็นชื่อครั้งเดียว)
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-wax-muted mb-1">สภาพผิวก่อนทำ</label>
-          <input id="usageSkinBefore" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="ปกติ / แห้ง" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-wax-muted mb-1">สภาพผิวหลังทำ / การจ่ายยา</label>
-          <input id="usageMedication" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="โลชั่นบำรุงหลังแว็กซ์" />
+        <div class="sm:col-span-2 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold text-wax-muted">รายการบริเวณที่ทำ (1 บริเวณ = ตัด 1 ครั้ง)</label>
+            <button
+              type="button"
+              onclick="addUsageAreaRow()"
+              class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 text-xs font-semibold hover:bg-amber-100"
+            >
+              + เพิ่มบริเวณ
+            </button>
+          </div>
+          <div id="usageAreasContainer" class="space-y-2"></div>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-xs font-semibold text-wax-muted mb-1">หมายเหตุเพิ่มเติม</label>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">หมายเหตุเพิ่มเติม (รวมทั้งรอบ)</label>
           <input id="usageNote" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
         </div>
       </div>
@@ -491,14 +497,67 @@
     let activeCustomerId = null;
     let activeUsageContext = null;
     let activeSignLaterContext = null;
+    let usageAreaDrafts = [];
 
-    function loadLocalCustomers() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (err) {
-        return [];
+    function renderUsageAreaRows() {
+      const container = document.getElementById('usageAreasContainer');
+      const summaryEl = document.getElementById('usageDeductSummary');
+      if (!container) return;
+
+      const count = usageAreaDrafts.length;
+      if (summaryEl) {
+        summaryEl.textContent = `ทำ ${count} บริเวณ = ตัดคอร์ส ${count} ครั้ง (เซ็นชื่อครั้งเดียว)`;
+      }
+
+      container.innerHTML = usageAreaDrafts.map((row, idx) => `
+        <div class="rounded-xl border border-wax-line bg-wax-bg/50 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-wax-goldDark">บริเวณที่ ${idx + 1} (ตัด 1 ครั้ง)</span>
+            ${usageAreaDrafts.length > 1
+              ? `<button type="button" onclick="removeUsageAreaRow(${idx})" class="text-xs text-red-600 font-semibold hover:underline">✕ ลบ</button>`
+              : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input
+              type="text"
+              value="${escapeHtml(row.area)}"
+              oninput="updateUsageAreaField(${idx}, 'area', this.value)"
+              placeholder="บริเวณที่ทำ เช่น แขน, ขา"
+              class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs"
+            />
+            <input
+              type="text"
+              value="${escapeHtml(row.skinBefore)}"
+              oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)"
+              placeholder="สภาพผิวก่อนทำ"
+              class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs"
+            />
+            <input
+              type="text"
+              value="${escapeHtml(row.medication)}"
+              oninput="updateUsageAreaField(${idx}, 'medication', this.value)"
+              placeholder="ผิวหลังทำ / การจ่ายยา"
+              class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs"
+            />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addUsageAreaRow() {
+      usageAreaDrafts.push({ area: '', skinBefore: '', medication: '' });
+      renderUsageAreaRows();
+    }
+
+    function removeUsageAreaRow(idx) {
+      if (usageAreaDrafts.length <= 1) return;
+      usageAreaDrafts.splice(idx, 1);
+      renderUsageAreaRows();
+    }
+
+    function updateUsageAreaField(idx, field, value) {
+      if (usageAreaDrafts[idx]) {
+        usageAreaDrafts[idx][field] = value;
       }
     }
 
@@ -990,6 +1049,9 @@
       const course = customer && customer.courses[courseIdx];
       if (!customer || !course) return;
       activeUsageContext = { customerId, courseIdx };
+      usageAreaDrafts = [{ area: '', skinBefore: '', medication: '' }];
+      document.getElementById('usageNote').value = '';
+      renderUsageAreaRows();
       document.getElementById('usageSubtitle').textContent = `${customer.name} • ${course.courseName}`;
       document.getElementById('usageModal').classList.remove('hidden');
       initSignaturePad('usagePad');
@@ -1002,40 +1064,67 @@
       const course = customer && customer.courses[courseIdx];
       if (!customer || !course) return;
 
+      const validAreas = usageAreaDrafts.map(r => ({
+        area: String(r.area || '').trim(),
+        skinBefore: String(r.skinBefore || '').trim() || '-',
+        medication: String(r.medication || '').trim() || '-'
+      })).filter(r => r.area);
+
+      if (!validAreas.length) {
+        showToast('กรุณากรอกบริเวณที่ทำอย่างน้อย 1 บริเวณ', 'error');
+        return;
+      }
+
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
       const timeStr = now.toTimeString().slice(0, 8);
       const canvas = document.getElementById('usagePad');
       const sigData = signedNow && !isPadEmpty(canvas) ? canvas.toDataURL('image/png') : '';
+      const staff = document.getElementById('usageStaff').value;
+      const note = document.getElementById('usageNote').value.trim() || '-';
+      const deductCount = validAreas.length;
 
-      course.usedSessions = (Number(course.usedSessions) || 0) + 1;
       course.logs = Array.isArray(course.logs) ? course.logs : [];
-      const log = {
-        sessionNo: course.usedSessions,
-        date: dateStr,
-        time: timeStr,
-        staff: document.getElementById('usageStaff').value,
-        area: document.getElementById('usageArea').value.trim() || '-',
-        skinBefore: document.getElementById('usageSkinBefore').value.trim() || '-',
-        medication: document.getElementById('usageMedication').value.trim() || '-',
-        note: document.getElementById('usageNote').value.trim() || '-',
-        signed: Boolean(signedNow && sigData),
-        signatureDataUrl: sigData
-      };
-      course.logs.unshift(log);
+      const createdLogs = [];
+
+      // 1 บริเวณ = ตัดคอร์ส 1 ครั้ง (ใช้ลายเซ็นเดียวกันทุกรายการในรอบนี้)
+      validAreas.forEach(item => {
+        course.usedSessions = (Number(course.usedSessions) || 0) + 1;
+        const log = {
+          sessionNo: course.usedSessions,
+          date: dateStr,
+          time: timeStr,
+          staff,
+          area: item.area,
+          skinBefore: item.skinBefore,
+          medication: item.medication,
+          note,
+          signed: Boolean(signedNow && sigData),
+          signatureDataUrl: sigData
+        };
+        course.logs.unshift(log);
+        createdLogs.push(log);
+      });
 
       saveLocalCustomers();
       renderCustomerList();
       openCustomerDetail(customer.id);
       closeModal('usageModal');
-      showToast(signedNow ? 'บันทึกตัดคอร์สและลายเซ็นเรียบร้อยแล้ว' : 'บันทึกโดยพนักงานแล้ว สามารถกดเซ็นชื่อย้อนหลังได้', 'success');
+      showToast(
+        signedNow
+          ? `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) พร้อมลายเซ็นเรียบร้อยแล้ว`
+          : `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) โดยพนักงานแล้ว`,
+        'success'
+      );
 
-      await syncToGoogleSheet({
-        action: 'record_usage',
-        customer,
-        course,
-        log
-      });
+      for (const log of createdLogs) {
+        await syncToGoogleSheet({
+          action: 'record_usage',
+          customer,
+          course,
+          log
+        });
+      }
     }
 
     function openSignLaterModal(customerId, courseIdx, logIdx) {
