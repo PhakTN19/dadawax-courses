@@ -121,7 +121,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-wax-ink">ค้นหาไฟล์แยกลูกค้าในโฟลเดอร์</h3>
-            <p class="text-xs text-wax-muted">คลิกเปิดลิงก์ไปยังไฟล์ Google Sheet ของลูกค้าแต่ละคนได้ทันที</p>
+            <p class="text-xs text-wax-muted">แสดงรายชื่อที่มีการอัปเดตล่าสุด 5 คน (หรือพิมพ์ค้นหาชื่อ/เบอร์โทร)</p>
           </div>
           <input
             id="driveCustomerSearch"
@@ -512,6 +512,18 @@
       return digits;
     }
 
+    function getCustomerUpdatedAtMs(customer) {
+      let latest = Number(customer && customer.updatedAtMs) || 0;
+      (customer.courses || []).forEach(c => {
+        const logs = Array.isArray(c.logs) ? c.logs : [];
+        logs.forEach(log => {
+          const ts = Date.parse(`${log.date || ''} ${log.time || ''}`);
+          if (!Number.isNaN(ts) && ts > latest) latest = ts;
+        });
+      });
+      return latest;
+    }
+
     function deduplicateCustomersInMemory() {
       const map = new Map();
       customers.forEach(cust => {
@@ -519,14 +531,17 @@
         const key = normPhone || String(cust.name || '').trim().toLowerCase();
         if (!key) return;
         const formattedPhone = normPhone || String(cust.phone || '').trim();
+        const custUpdatedMs = getCustomerUpdatedAtMs(cust);
         if (!map.has(key)) {
-          map.set(key, { ...cust, phone: formattedPhone, id: cust.id || ('cust_' + key), courses: Array.isArray(cust.courses) ? [...cust.courses] : [] });
+          map.set(key, { ...cust, phone: formattedPhone, updatedAtMs: custUpdatedMs, id: cust.id || ('cust_' + key), courses: Array.isArray(cust.courses) ? [...cust.courses] : [] });
         } else {
           const existing = map.get(key);
           existing.name = cust.name || existing.name;
           existing.phone = formattedPhone || existing.phone;
           existing.lineId = cust.lineId || existing.lineId;
           existing.allergyNote = cust.allergyNote || existing.allergyNote;
+          existing.fileUrl = cust.fileUrl || existing.fileUrl;
+          existing.updatedAtMs = Math.max(Number(existing.updatedAtMs) || 0, custUpdatedMs);
           const courseMap = new Map();
           existing.courses.forEach(c => courseMap.set(`${c.category}::${c.courseName}`, c));
           (cust.courses || []).forEach(c => {
@@ -1097,15 +1112,23 @@
       const inputEl = document.getElementById('driveCustomerSearch');
       if (!listEl) return;
       const q = String(inputEl ? inputEl.value : '').trim().toLowerCase();
-      const matched = customers.filter(c => {
-        if (!q) return true;
-        return String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').toLowerCase().includes(q);
-      });
-      if (!matched.length) {
+      const qDigits = normalizePhone(q);
+
+      const sorted = [...customers].sort((a, b) => getCustomerUpdatedAtMs(b) - getCustomerUpdatedAtMs(a));
+      const filtered = q
+        ? sorted.filter(c => {
+            const nameMatch = String(c.name || '').toLowerCase().includes(q);
+            const phoneDigits = normalizePhone(c.phone);
+            const phoneMatch = qDigits ? phoneDigits.includes(qDigits) : String(c.phone || '').toLowerCase().includes(q);
+            return nameMatch || phoneMatch;
+          })
+        : sorted.slice(0, 5);
+
+      if (!filtered.length) {
         listEl.innerHTML = '<div class="py-4 text-center text-wax-muted">ไม่พบไฟล์ลูกค้าที่ค้นหา</div>';
         return;
       }
-      listEl.innerHTML = matched.map(c => {
+      listEl.innerHTML = filtered.map(c => {
         const courseCount = (c.courses || []).length;
         const safeUrl = c.fileUrl && /^https?:\/\//i.test(c.fileUrl) ? c.fileUrl : '';
         return `
@@ -1194,14 +1217,16 @@
       const allergyNote = document.getElementById('billAllergy').value.trim();
       if (!name || !phone || !courseName) { showToast('กรุณากรอกชื่อลูกค้า เบอร์โทร และชื่อแพ็กเกจคอร์ส', 'error'); return; }
       const key = normalizePhone(phone) || name.toLowerCase();
+      const nowMs = Date.now();
       let customer = customers.find(c => (normalizePhone(c.phone) || c.name.toLowerCase()) === key);
-      if (!customer) { customer = { id: 'cust_' + Date.now(), name, phone, lineId: '', allergyNote, courses: [] }; customers.push(customer); }
-      else { customer.name = name; customer.phone = phone; if (allergyNote) customer.allergyNote = allergyNote; }
-      const course = { id: 'course_' + Date.now(), category, courseName, price, limitType: totalSessions > 0 ? 'limited' : 'unlimited', totalSessions, usedSessions, purchaseDate: startDate, expiryType: expiryPreset === 'unlimited' ? 'unlimited' : 'date', expiryPreset, expiryDate, ownerStaff, logs: [] };
+      if (!customer) { customer = { id: 'cust_' + nowMs, name, phone, lineId: '', allergyNote, updatedAtMs: nowMs, courses: [] }; customers.push(customer); }
+      else { customer.name = name; customer.phone = phone; customer.updatedAtMs = nowMs; if (allergyNote) customer.allergyNote = allergyNote; }
+      const course = { id: 'course_' + nowMs, category, courseName, price, limitType: totalSessions > 0 ? 'limited' : 'unlimited', totalSessions, usedSessions, purchaseDate: startDate, expiryType: expiryPreset === 'unlimited' ? 'unlimited' : 'date', expiryPreset, expiryDate, ownerStaff, logs: [] };
       customer.courses.push(course);
       deduplicateCustomersInMemory();
       renderCategoryPills();
       renderCustomerList();
+      renderDriveCustomerLinks();
       closeModal('newBillModal');
       showToast('บันทึกบิลคอร์สเรียบร้อยแล้ว', 'success');
       await syncToGoogleSheet({ action: 'create_course', customer, course });
@@ -1224,8 +1249,10 @@
       if (!newName || !newPhone) { showToast('กรุณากรอกชื่อและเบอร์โทรให้ครบ', 'error'); return; }
       customer.name = newName;
       customer.phone = newPhone;
+      customer.updatedAtMs = Date.now();
       deduplicateCustomersInMemory();
       renderCustomerList();
+      renderDriveCustomerLinks();
       openCustomerDetail(customer.id);
       closeModal('editCustomerModal');
       showToast('อัปเดตข้อมูลลูกค้าเรียบร้อยแล้ว', 'success');
@@ -1304,8 +1331,10 @@
         course.logs.unshift(log);
         createdLogs.push(log);
       });
+      customer.updatedAtMs = now.getTime();
       saveLocalCustomers();
       renderCustomerList();
+      renderDriveCustomerLinks();
       openCustomerDetail(customer.id);
       closeModal('usageModal');
       showToast(signedNow ? `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) พร้อมลายเซ็นเรียบร้อยแล้ว` : `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) โดยพนักงานแล้ว`, 'success');
@@ -1334,7 +1363,9 @@
       if (isPadEmpty(canvas)) { showToast('กรุณาให้ลูกค้าเซ็นชื่อก่อนยืนยัน', 'error'); return; }
       log.signatureDataUrl = canvas.toDataURL('image/png');
       log.signed = true;
+      customer.updatedAtMs = Date.now();
       saveLocalCustomers();
+      renderDriveCustomerLinks();
       openCustomerDetail(customer.id);
       closeModal('signLaterModal');
       showToast('บันทึกลายเซ็นย้อนหลังเรียบร้อยแล้ว', 'success');
