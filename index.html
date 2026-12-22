@@ -204,6 +204,12 @@
           <input id="billPhone" type="tel" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="08xxxxxxxx" />
         </div>
         <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-wax-muted mb-1">เลือกแพ็กเกจคอร์ส (ราคา & จำนวนครั้งขึ้นอัตโนมัติ)</label>
+          <select id="billPackagePreset" onchange="applyCoursePreset()" class="w-full rounded-xl border border-wax-gold bg-amber-50/40 px-3 py-2 text-sm font-semibold text-wax-ink">
+            <option value="">-- เลือกจากรายการคอร์สมาตรฐาน (หรือกรอกเองด้านล่าง) --</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-wax-muted mb-1">หมวดหมู่คอร์ส</label>
           <select id="billCategory" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm bg-white"></select>
         </div>
@@ -234,8 +240,21 @@
           </select>
         </div>
         <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">วันที่เปิดคอร์ส *</label>
+          <input id="billStartDate" type="date" onchange="applyExpiryPreset()" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-wax-muted mb-1">การกำหนดวันหมดอายุ</label>
+          <select id="billExpiryPreset" onchange="applyExpiryPreset()" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm bg-white">
+            <option value="6m">6 เดือน</option>
+            <option value="1y">1 ปี</option>
+            <option value="custom">ระบุเอง</option>
+            <option value="unlimited">ไม่มีกำหนดหมด</option>
+          </select>
+        </div>
+        <div>
           <label class="block text-xs font-semibold text-wax-muted mb-1">วันหมดอายุ</label>
-          <input id="billExpiry" type="date" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
+          <input id="billExpiry" type="date" onchange="setExpiryCustomOnManualEdit()" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-wax-muted mb-1">หมายเหตุอาการแพ้ / ผิว</label>
@@ -358,6 +377,58 @@
     const STORAGE_KEY_CUSTOMERS = 'dadawax_customers_v1';
     const STORAGE_KEY_GAS_URL = 'dadawax_gas_url_v1';
 
+    // รายการคอร์สมาตรฐานอ้างอิงจากแท็บ Master Sheet (Course_Catalog)
+    const COURSE_CATALOG = [
+      {
+        id: 'buffet_10',
+        label: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด — 1,299 บ. (10 ครั้ง)',
+        category: 'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)',
+        courseName: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด',
+        price: 1299,
+        totalSessions: 10
+      },
+      {
+        id: 'facial_5',
+        label: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก) — 1,699 บ. (5 ครั้ง)',
+        category: 'คอร์สแว็กซ์ขนใบหน้า',
+        courseName: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก)',
+        price: 1699,
+        totalSessions: 5
+      },
+      {
+        id: 'laser_face_5',
+        label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (5) — 3,599 บ. (5 ครั้ง)',
+        category: 'คอร์สเลเซอร์หนวด,เครา,รักแร้',
+        courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
+        price: 3599,
+        totalSessions: 5
+      },
+      {
+        id: 'laser_face_10',
+        label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (10) — 5,999 บ. (10 ครั้ง)',
+        category: 'คอร์สเลเซอร์หนวด,เครา,รักแร้',
+        courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
+        price: 5999,
+        totalSessions: 10
+      },
+      {
+        id: 'laser_body_5',
+        label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (5) — 8,999 บ. (5 ครั้ง)',
+        category: 'คอร์สเลเซอร์แขน,ขา,บิกินี่',
+        courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
+        price: 8999,
+        totalSessions: 5
+      },
+      {
+        id: 'laser_body_10',
+        label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (10) — 1,399 บ. (10 ครั้ง)',
+        category: 'คอร์สเลเซอร์แขน,ขา,บิกินี่',
+        courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
+        price: 1399,
+        totalSessions: 10
+      }
+    ];
+
     const CATEGORIES = [
       'ทั้งหมด',
       'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)',
@@ -367,7 +438,6 @@
       'คอร์สแว็กซ์ขนใบหน้า'
     ];
 
-    // จานสีแยกตามประเภทคอร์สทั้ง 5 หมวด (ชัดเจน อ่านง่าย ไม่ซ้ำกัน)
     const CATEGORY_STYLES = {
       'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)': {
         dot: 'bg-sky-500',
@@ -591,6 +661,23 @@
 
       const select = document.getElementById('billCategory');
       select.innerHTML = CATEGORIES.slice(1).map(cat => `<option value="${cat}">${cat}</option>`).join('');
+
+      const presetSelect = document.getElementById('billPackagePreset');
+      if (presetSelect) {
+        presetSelect.innerHTML = '<option value="">-- เลือกจากรายการคอร์สมาตรฐาน (หรือกรอกเองด้านล่าง) --</option>'
+          + COURSE_CATALOG.map(item => `<option value="${item.id}">${item.label}</option>`).join('');
+      }
+    }
+
+    function applyCoursePreset() {
+      const presetId = document.getElementById('billPackagePreset').value;
+      const item = COURSE_CATALOG.find(c => c.id === presetId);
+      if (!item) return;
+
+      document.getElementById('billCategory').value = item.category;
+      document.getElementById('billCourseName').value = item.courseName;
+      document.getElementById('billPrice').value = item.price;
+      document.getElementById('billTotalSessions').value = item.totalSessions;
     }
 
     function selectCategory(cat) {
@@ -750,7 +837,65 @@
     // =========================================================================
     // 4. ACTIONS: NEW BILL, EDIT CUSTOMER, USAGE, SIGN LATER
     // =========================================================================
+    function formatDateInput(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function computeExpiryFromStart(startStr, preset) {
+      const base = startStr ? new Date(`${startStr}T00:00:00`) : new Date();
+      if (Number.isNaN(base.getTime())) return '';
+      const result = new Date(base.getTime());
+      if (preset === '6m') {
+        result.setMonth(result.getMonth() + 6);
+        return formatDateInput(result);
+      }
+      if (preset === '1y') {
+        result.setFullYear(result.getFullYear() + 1);
+        return formatDateInput(result);
+      }
+      return '';
+    }
+
+    function applyExpiryPreset() {
+      const startInput = document.getElementById('billStartDate');
+      const presetSelect = document.getElementById('billExpiryPreset');
+      const expiryInput = document.getElementById('billExpiry');
+      if (!startInput || !presetSelect || !expiryInput) return;
+
+      const preset = presetSelect.value;
+      if (preset === 'unlimited') {
+        expiryInput.value = '';
+        expiryInput.disabled = true;
+        expiryInput.classList.add('bg-wax-bg', 'text-wax-muted');
+        return;
+      }
+
+      expiryInput.disabled = false;
+      expiryInput.classList.remove('bg-wax-bg', 'text-wax-muted');
+
+      if (preset === '6m' || preset === '1y') {
+        expiryInput.value = computeExpiryFromStart(startInput.value, preset);
+      }
+    }
+
+    function setExpiryCustomOnManualEdit() {
+      const presetSelect = document.getElementById('billExpiryPreset');
+      const expiryInput = document.getElementById('billExpiry');
+      if (presetSelect && expiryInput && expiryInput.value) {
+        presetSelect.value = 'custom';
+      }
+    }
+
     function openNewBillModal() {
+      const todayStr = formatDateInput(new Date());
+      const startInput = document.getElementById('billStartDate');
+      const presetSelect = document.getElementById('billExpiryPreset');
+      if (startInput && !startInput.value) startInput.value = todayStr;
+      if (presetSelect && !presetSelect.value) presetSelect.value = '6m';
+      applyExpiryPreset();
       document.getElementById('newBillModal').classList.remove('hidden');
     }
 
@@ -763,7 +908,9 @@
       const totalSessions = Number(document.getElementById('billTotalSessions').value) || 0;
       const usedSessions = Number(document.getElementById('billUsedSessions').value) || 0;
       const ownerStaff = document.getElementById('billOwnerStaff').value;
-      const expiryDate = document.getElementById('billExpiry').value;
+      const startDate = document.getElementById('billStartDate').value || formatDateInput(new Date());
+      const expiryPreset = document.getElementById('billExpiryPreset').value;
+      const expiryDate = expiryPreset === 'unlimited' ? '' : document.getElementById('billExpiry').value;
       const allergyNote = document.getElementById('billAllergy').value.trim();
 
       if (!name || !phone || !courseName) {
@@ -790,7 +937,9 @@
         limitType: totalSessions > 0 ? 'limited' : 'unlimited',
         totalSessions,
         usedSessions,
-        expiryType: expiryDate ? 'date' : 'unlimited',
+        purchaseDate: startDate,
+        expiryType: expiryPreset === 'unlimited' ? 'unlimited' : 'date',
+        expiryPreset,
         expiryDate,
         ownerStaff,
         logs: []
