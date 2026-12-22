@@ -205,13 +205,33 @@
         <button type="button" onclick="closeModal('newBillModal')" class="w-8 h-8 rounded-full bg-wax-bg font-bold">✕</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
+        <div class="relative">
           <label class="block text-xs font-semibold text-wax-muted mb-1">ชื่อลูกค้า *</label>
-          <input id="billName" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="เช่น มิ้น ศิรัญญา" />
+          <input
+            id="billName"
+            type="text"
+            autocomplete="off"
+            oninput="handleBillCustomerInput('name')"
+            onfocus="handleBillCustomerInput('name')"
+            onblur="scheduleHideBillSuggestions()"
+            class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm"
+            placeholder="เช่น มิ้น ศิรัญญา"
+          />
+          <div id="billNameSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-wax-gold/60 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-wax-line"></div>
         </div>
-        <div>
+        <div class="relative">
           <label class="block text-xs font-semibold text-wax-muted mb-1">เบอร์โทรศัพท์ *</label>
-          <input id="billPhone" type="tel" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="08xxxxxxxx" />
+          <input
+            id="billPhone"
+            type="tel"
+            autocomplete="off"
+            oninput="handleBillCustomerInput('phone')"
+            onfocus="handleBillCustomerInput('phone')"
+            onblur="scheduleHideBillSuggestions()"
+            class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm"
+            placeholder="08xxxxxxxx"
+          />
+          <div id="billPhoneSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-wax-gold/60 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-wax-line"></div>
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-wax-muted mb-1">เลือกแพ็กเกจคอร์ส (ราคา & จำนวนครั้งขึ้นอัตโนมัติ)</label>
@@ -617,25 +637,167 @@
       document.getElementById('billTotalSessions').value = item.totalSessions;
     }
 
-    function selectCategory(cat) { selectedCategory = cat; renderCategoryPills(); renderCustomerList(); }
+    let __billSuggestTimer = null;
 
-    function renderCustomerList() {
-      const searchEl = document.getElementById('searchInput');
-      const countEl = document.getElementById('customerCountBadge');
-      const container = document.getElementById('customerList');
-      if (!container) return;
+    function computeCustomerSimilarity(customer, query, mode) {
+      const name = String(customer.name || '').trim();
+      const nameLower = name.toLowerCase();
+      const phone = normalizePhone(customer.phone) || String(customer.phone || '').trim();
+      const q = String(query || '').trim().toLowerCase();
+      const qDigits = normalizePhone(query);
+      if (!q && !qDigits) return 0;
 
-      const query = String(searchEl ? searchEl.value : '').trim().toLowerCase();
-      const filtered = customers.filter(c => {
-        const matchesQuery = !query || String(c.name || '').toLowerCase().includes(query) || String(c.phone || '').toLowerCase().includes(query);
-        const matchesCat = selectedCategory === 'ทั้งหมด' || (c.courses || []).some(course => course.category === selectedCategory);
-        return matchesQuery && matchesCat;
-      });
-      if (countEl) countEl.textContent = `${filtered.length} ราย`;
-      if (!filtered.length) {
-        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-wax-line text-sm text-wax-muted">ไม่พบข้อมูลลูกค้าตามเงื่อนไขที่เลือก</div>`;
+      if (mode === 'phone') {
+        if (!qDigits) return 0;
+        if (phone === qDigits) return 100;
+        if (phone.startsWith(qDigits)) return 85;
+        if (phone.includes(qDigits)) return 65;
+        return 0;
+      }
+
+      if (nameLower === q) return 100;
+      if (nameLower.startsWith(q)) return 88;
+      if (nameLower.includes(q)) return 72;
+      const tokens = q.split(/\s+/).filter(Boolean);
+      if (tokens.length && tokens.every(t => nameLower.includes(t))) return 68;
+      if (qDigits && phone.includes(qDigits)) return 60;
+      return 0;
+    }
+
+    function hideBillSuggestions() {
+      const nameBox = document.getElementById('billNameSuggestions');
+      const phoneBox = document.getElementById('billPhoneSuggestions');
+      if (nameBox) nameBox.classList.add('hidden');
+      if (phoneBox) phoneBox.classList.add('hidden');
+    }
+
+    function scheduleHideBillSuggestions() {
+      clearTimeout(__billSuggestTimer);
+      __billSuggestTimer = setTimeout(hideBillSuggestions, 160);
+    }
+
+    function applyMatchedCustomerToBill(customer, { syncOtherField = true, showBanner = false } = {}) {
+      if (!customer) return;
+      const nameEl = document.getElementById('billName');
+      const phoneEl = document.getElementById('billPhone');
+      const allergyEl = document.getElementById('billAllergy');
+      if (syncOtherField && nameEl && customer.name) nameEl.value = customer.name;
+      if (syncOtherField && phoneEl && customer.phone) phoneEl.value = customer.phone;
+      if (allergyEl && customer.allergyNote && !allergyEl.value.trim()) {
+        allergyEl.value = customer.allergyNote;
+      }
+      const lastCourse = Array.isArray(customer.courses) && customer.courses.length
+        ? customer.courses[customer.courses.length - 1]
+        : null;
+      if (lastCourse && lastCourse.ownerStaff) {
+        const ownerEl = document.getElementById('billOwnerStaff');
+        if (ownerEl) ownerEl.value = lastCourse.ownerStaff;
+      }
+      if (showBanner) {
+        const courseCount = (customer.courses || []).length;
+        showToast(`พบข้อมูลลูกค้าเดิม "${customer.name}" (${courseCount} คอร์ส) — เติมข้อมูลอัตโนมัติแล้ว`, 'success');
+      }
+    }
+
+    function handleBillCustomerInput(mode) {
+      const nameEl = document.getElementById('billName');
+      const phoneEl = document.getElementById('billPhone');
+      const nameVal = String(nameEl ? nameEl.value : '').trim();
+      const phoneVal = String(phoneEl ? phoneEl.value : '').trim();
+      const query = mode === 'phone' ? phoneVal : nameVal;
+
+      const targetBox = document.getElementById(mode === 'phone' ? 'billPhoneSuggestions' : 'billNameSuggestions');
+      const otherBox = document.getElementById(mode === 'phone' ? 'billNameSuggestions' : 'billPhoneSuggestions');
+      if (otherBox) otherBox.classList.add('hidden');
+      if (!targetBox) return;
+
+      if (!query || (mode === 'phone' && normalizePhone(query).length < 3)) {
+        targetBox.classList.add('hidden');
         return;
       }
+
+      const normPhoneQuery = normalizePhone(phoneVal);
+      const exactMatch = customers.find(c => {
+        const cPhone = normalizePhone(c.phone);
+        const exactPhone = normPhoneQuery && cPhone === normPhoneQuery;
+        const exactName = nameVal && String(c.name || '').trim().toLowerCase() === nameVal.toLowerCase();
+        return mode === 'phone' ? exactPhone : exactName;
+      });
+      if (exactMatch) {
+        applyMatchedCustomerToBill(exactMatch, { syncOtherField: true, showBanner: false });
+      }
+
+      const candidates = customers
+        .map(c => ({ customer: c, score: computeCustomerSimilarity(c, query, mode) }))
+        .filter(item => item.score >= 60)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+
+      if (!candidates.length) {
+        targetBox.classList.add('hidden');
+        return;
+      }
+
+      targetBox.innerHTML = candidates.map(({ customer }) => {
+        const courseSummary = (customer.courses || []).slice(0, 2).map(co => co.courseName || co.category).join(', ');
+        return `
+          <button
+            type="button"
+            onmousedown="selectBillCustomerSuggestion('${customer.id}')"
+            class="w-full text-left px-3 py-2 hover:bg-amber-50/80 transition flex items-center justify-between gap-2"
+          >
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-wax-ink truncate">${escapeHtml(customer.name || '-')}</div>
+              <div class="text-[11px] text-wax-muted truncate">📞 ${escapeHtml(customer.phone || '-')}${courseSummary ? ` • ${escapeHtml(courseSummary)}` : ''}</div>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">เติมอัตโนมัติ</span>
+          </button>
+        `;
+      }).join('');
+      targetBox.classList.remove('hidden');
+    }
+
+    function selectBillCustomerSuggestion(customerId) {
+      clearTimeout(__billSuggestTimer);
+      const customer = customers.find(c => c.id === customerId);
+      if (!customer) return;
+      applyMatchedCustomerToBill(customer, { syncOtherField: true, showBanner: true });
+      hideBillSuggestions();
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderCustomerList();
+    }
+
+    function renderCustomerList() {
+      const container = document.getElementById('customerList');
+      const countBadge = document.getElementById('customerCountBadge');
+      const searchInput = document.getElementById('searchInput');
+      if (!container) return;
+
+      const q = String(searchInput ? searchInput.value : '').trim().toLowerCase();
+      const qDigits = normalizePhone(q);
+
+      const filtered = customers.filter(c => {
+        const courses = Array.isArray(c.courses) ? c.courses : [];
+        const matchesCat = selectedCategory === 'ทั้งหมด' || courses.some(co => co.category === selectedCategory);
+        if (!matchesCat) return false;
+        if (!q) return true;
+        const nameMatch = String(c.name || '').toLowerCase().includes(q);
+        const phoneDigits = normalizePhone(c.phone);
+        const phoneMatch = qDigits ? phoneDigits.includes(qDigits) : String(c.phone || '').toLowerCase().includes(q);
+        return nameMatch || phoneMatch;
+      });
+
+      if (countBadge) countBadge.textContent = `${filtered.length} ราย`;
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-6 border border-wax-line text-center text-sm text-wax-muted">ไม่พบข้อมูลลูกค้าตามเงื่อนไขที่เลือก</div>';
+        return;
+      }
+
       container.innerHTML = filtered.map(c => {
         const courses = c.courses || [];
         const primaryStyle = courses[0] ? getCategoryStyle(courses[0].category) : DEFAULT_CATEGORY_STYLE;
@@ -1012,6 +1174,7 @@
       const presetSelect = document.getElementById('billExpiryPreset');
       if (startInput && !startInput.value) startInput.value = todayStr;
       if (presetSelect && !presetSelect.value) presetSelect.value = '6m';
+      hideBillSuggestions();
       applyExpiryPreset();
       document.getElementById('newBillModal').classList.remove('hidden');
     }
