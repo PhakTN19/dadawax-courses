@@ -382,7 +382,7 @@
       {
         id: 'buffet_10',
         label: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด — 1,299 บ. (10 ครั้ง)',
-        category: 'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)',
+        category: 'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)',
         courseName: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด',
         price: 1299,
         totalSessions: 10
@@ -390,7 +390,7 @@
       {
         id: 'facial_5',
         label: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก) — 1,699 บ. (5 ครั้ง)',
-        category: 'คอร์สแว็กซ์ขนใบหน้า',
+        category: 'คอร์สแว็กซ์ขนหน้า (Facial Wax)',
         courseName: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก)',
         price: 1699,
         totalSessions: 5
@@ -398,7 +398,7 @@
       {
         id: 'laser_face_5',
         label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (5) — 3,599 บ. (5 ครั้ง)',
-        category: 'คอร์สเลเซอร์หนวด,เครา,รักแร้',
+        category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
         courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
         price: 3599,
         totalSessions: 5
@@ -406,7 +406,7 @@
       {
         id: 'laser_face_10',
         label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (10) — 5,999 บ. (10 ครั้ง)',
-        category: 'คอร์สเลเซอร์หนวด,เครา,รักแร้',
+        category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
         courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
         price: 5999,
         totalSessions: 10
@@ -414,7 +414,7 @@
       {
         id: 'laser_body_5',
         label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (5) — 8,999 บ. (5 ครั้ง)',
-        category: 'คอร์สเลเซอร์แขน,ขา,บิกินี่',
+        category: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
         courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
         price: 8999,
         totalSessions: 5
@@ -422,7 +422,7 @@
       {
         id: 'laser_body_10',
         label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (10) — 1,399 บ. (10 ครั้ง)',
-        category: 'คอร์สเลเซอร์แขน,ขา,บิกินี่',
+        category: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
         courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่',
         price: 1399,
         totalSessions: 10
@@ -431,15 +431,14 @@
 
     const CATEGORIES = [
       'ทั้งหมด',
-      'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)',
-      'คอร์สเลเซอร์หนวด,เครา,รักแร้',
-      'คอร์สเลเซอร์แขน,ขา,บิกินี่',
-      'คอร์สแว็กซ์ร้อน',
-      'คอร์สแว็กซ์ขนใบหน้า'
+      'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)',
+      'คอร์สแว็กซ์ขนหน้า (Facial Wax)',
+      'คอร์สเลเซอร์ รักแร้-หนวด-เครา',
+      'คอร์สเลเซอร์ แขน-ขา-บิกินี่'
     ];
 
     const CATEGORY_STYLES = {
-      'คอร์สบุฟเฟ่ต์แว็กซ์กำจัดขน (แว็กซ์เย็น)': {
+      'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)': {
         dot: 'bg-sky-500',
         pillActive: 'bg-sky-600 text-white border-sky-600',
         pillIdle: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100',
@@ -447,7 +446,15 @@
         rowBg: 'bg-sky-50/80 border-sky-200/80',
         cardBorder: 'border-l-4 border-l-sky-500'
       },
-      'คอร์สเลเซอร์หนวด,เครา,รักแร้': {
+      'คอร์สแว็กซ์ขนหน้า (Facial Wax)': {
+        dot: 'bg-amber-500',
+        pillActive: 'bg-amber-600 text-white border-amber-600',
+        pillIdle: 'bg-amber-50 text-amber-950 border-amber-200 hover:bg-amber-100',
+        badge: 'bg-amber-100 text-amber-950 border-amber-200',
+        rowBg: 'bg-amber-50/80 border-amber-200/80',
+        cardBorder: 'border-l-4 border-l-amber-500'
+      },
+      'คอร์สเลเซอร์ รักแร้-หนวด-เครา': {
         dot: 'bg-indigo-500',
         pillActive: 'bg-indigo-600 text-white border-indigo-600',
         pillIdle: 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100',
@@ -455,29 +462,13 @@
         rowBg: 'bg-indigo-50/80 border-indigo-200/80',
         cardBorder: 'border-l-4 border-l-indigo-500'
       },
-      'คอร์สเลเซอร์แขน,ขา,บิกินี่': {
+      'คอร์สเลเซอร์ แขน-ขา-บิกินี่': {
         dot: 'bg-violet-500',
         pillActive: 'bg-violet-600 text-white border-violet-600',
         pillIdle: 'bg-violet-50 text-violet-900 border-violet-200 hover:bg-violet-100',
         badge: 'bg-violet-100 text-violet-900 border-violet-200',
         rowBg: 'bg-violet-50/80 border-violet-200/80',
         cardBorder: 'border-l-4 border-l-violet-500'
-      },
-      'คอร์สแว็กซ์ร้อน': {
-        dot: 'bg-rose-500',
-        pillActive: 'bg-rose-600 text-white border-rose-600',
-        pillIdle: 'bg-rose-50 text-rose-900 border-rose-200 hover:bg-rose-100',
-        badge: 'bg-rose-100 text-rose-900 border-rose-200',
-        rowBg: 'bg-rose-50/80 border-rose-200/80',
-        cardBorder: 'border-l-4 border-l-rose-500'
-      },
-      'คอร์สแว็กซ์ขนใบหน้า': {
-        dot: 'bg-amber-500',
-        pillActive: 'bg-amber-600 text-white border-amber-600',
-        pillIdle: 'bg-amber-50 text-amber-950 border-amber-200 hover:bg-amber-100',
-        badge: 'bg-amber-100 text-amber-950 border-amber-200',
-        rowBg: 'bg-amber-50/80 border-amber-200/80',
-        cardBorder: 'border-l-4 border-l-amber-500'
       }
     };
 
