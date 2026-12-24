@@ -59,11 +59,20 @@
           <span id="syncLabel">เชื่อมต่อ Sheet แล้ว</span>
         </button>
         <button
+          id="topNewBillBtn"
           type="button"
           onclick="openNewBillModal()"
           class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wax-gold text-white hover:bg-wax-goldDark transition shadow-sm"
         >
           + ซื้อคอร์สใหม่
+        </button>
+        <button
+          id="topRecordUsageBtn"
+          type="button"
+          onclick="openQuickUsageModal()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wax-ink text-white hover:bg-wax-ink/90 transition shadow-sm"
+        >
+          บันทึกเข้ารับบริการ
         </button>
       </div>
     </div>
@@ -72,48 +81,142 @@
   <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
     <div id="toastBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm"></div>
 
-    <section class="bg-white rounded-2xl p-4 border border-wax-line shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row gap-3">
-        <div class="relative flex-1">
-          <input
-            id="searchInput"
-            type="text"
-            oninput="renderCustomerList()"
-            placeholder="ค้นหาชื่อลูกค้า, ชื่อเล่น หรือเบอร์โทรศัพท์..."
-            class="w-full rounded-xl border border-wax-line bg-wax-bg/60 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wax-gold"
-          />
-        </div>
-        <button
-          type="button"
-          onclick="refreshFromSheet(true)"
-          class="px-4 py-2.5 rounded-xl border border-wax-line bg-white hover:bg-wax-bg text-xs sm:text-sm font-semibold text-wax-ink transition shrink-0"
-        >
-          ⟳ ซิงค์ข้อมูลล่าสุด
+    <section id="tabCustomers" class="space-y-4">
+      <!-- Dashboard KPI Summary Cards (clickable filters) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" onclick="setStatusFilter('all')" class="text-left bg-white rounded-2xl border border-wax-line overflow-hidden shadow-sm hover:border-wax-gold transition">
+          <div class="bg-wax-gold text-white px-4 py-2 text-xs font-bold">ลูกค้าทั้งหมด</div>
+          <div class="p-3.5 flex items-end justify-between">
+            <div>
+              <div id="kpiAllCustomers" class="text-2xl font-bold text-wax-ink">0</div>
+              <div class="text-[11px] text-wax-muted">รายชื่อในระบบ</div>
+            </div>
+            <span class="text-[11px] font-semibold text-wax-goldDark">ทั้งหมด</span>
+          </div>
+        </button>
+        <button type="button" onclick="setStatusFilter('active')" class="text-left bg-white rounded-2xl border border-wax-line overflow-hidden shadow-sm hover:border-wax-gold transition">
+          <div class="bg-sky-600 text-white px-4 py-2 text-xs font-bold">กำลังใช้งาน</div>
+          <div class="p-3.5 flex items-end justify-between">
+            <div>
+              <div id="kpiActiveCourses" class="text-2xl font-bold text-wax-ink">0</div>
+              <div class="text-[11px] text-wax-muted">คอร์สคงเหลือ</div>
+            </div>
+            <span class="text-[11px] font-semibold text-sky-700">Active</span>
+          </div>
+        </button>
+        <button type="button" onclick="setStatusFilter('low')" class="text-left bg-white rounded-2xl border border-wax-line overflow-hidden shadow-sm hover:border-wax-gold transition">
+          <div class="bg-amber-600 text-white px-4 py-2 text-xs font-bold">ใกล้หมด (≤ 2)</div>
+          <div class="p-3.5 flex items-end justify-between">
+            <div>
+              <div id="kpiLowCourses" class="text-2xl font-bold text-wax-ink">0</div>
+              <div class="text-[11px] text-wax-muted">ชวนต่อคอร์ส</div>
+            </div>
+            <span class="text-[11px] font-semibold text-amber-800">Alert</span>
+          </div>
+        </button>
+        <button type="button" onclick="setStatusFilter('unsigned')" class="text-left bg-white rounded-2xl border border-wax-line overflow-hidden shadow-sm hover:border-wax-gold transition">
+          <div class="bg-rose-600 text-white px-4 py-2 text-xs font-bold">รอเซ็นย้อนหลัง</div>
+          <div class="p-3.5 flex items-end justify-between">
+            <div>
+              <div id="kpiUnsignedLogs" class="text-2xl font-bold text-wax-ink">0</div>
+              <div class="text-[11px] text-wax-muted">ติดตามลายเซ็น</div>
+            </div>
+            <span class="text-[11px] font-semibold text-rose-700">Pending</span>
+          </div>
         </button>
       </div>
-      <div id="categoryPills" class="flex flex-wrap gap-2"></div>
-    </section>
 
-    <section id="tabCustomers" class="space-y-3">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-sm font-bold text-wax-ink">รายชื่อลูกค้าและคอร์สทั้งหมด</h2>
-        <span id="customerCountBadge" class="text-xs font-semibold text-wax-muted">0 ราย</span>
+      <!-- Status Highlight Chips (Quick triage for notes, expiry & follow-ups) -->
+      <div class="flex flex-wrap items-center gap-2 px-1">
+        <span class="text-xs font-semibold text-wax-muted mr-1">ไฮไลท์สถานะ:</span>
+        <button id="chipStatusAll" type="button" onclick="setStatusFilter('all')" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-wax-ink text-white border border-wax-ink">ทั้งหมด</button>
+        <button id="chipStatusUnsigned" type="button" onclick="setStatusFilter('unsigned')" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">✍️ รอเซ็นย้อนหลัง</button>
+        <button id="chipStatusLow" type="button" onclick="setStatusFilter('low')" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">⏳ ใกล้หมด (≤ 2)</button>
+        <button id="chipStatusNote" type="button" onclick="setStatusFilter('note')" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100">📝 มีหมายเหตุ/แพ้ผิว</button>
       </div>
-      <div id="customerList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <!-- Search & Category Filter Bar moved right before the customer table -->
+      <section class="bg-white rounded-2xl p-4 border border-wax-line shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input
+              id="searchInput"
+              type="text"
+              oninput="renderCustomerList()"
+              placeholder="ค้นหาชื่อลูกค้า, ชื่อเล่น หรือเบอร์โทรศัพท์..."
+              class="w-full rounded-xl border border-wax-line bg-wax-bg/60 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wax-gold"
+            />
+          </div>
+          <button
+            type="button"
+            onclick="refreshFromSheet(true)"
+            class="px-4 py-2.5 rounded-xl border border-wax-line bg-white hover:bg-wax-bg text-xs sm:text-sm font-semibold text-wax-ink transition shrink-0"
+          >
+            ⟳ ซิงค์ข้อมูลล่าสุด
+          </button>
+        </div>
+        <div id="categoryPills" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Toolbar: Title, Count, View Mode Toggle & Page Size -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-wax-ink">รายชื่อลูกค้าและคอร์สทั้งหมด</h2>
+          <span id="customerCountBadge" class="text-xs font-semibold text-wax-muted">0 ราย</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="pageSizeSelect" onchange="changePageSize(this.value)" class="rounded-xl border border-wax-line bg-white px-2.5 py-1.5 text-xs font-semibold text-wax-ink">
+            <option value="10">10 ราย/หน้า</option>
+            <option value="25" selected>25 ราย/หน้า</option>
+            <option value="50">50 ราย/หน้า</option>
+          </select>
+          <button id="btnViewTable" type="button" onclick="setCustomerViewMode('table')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-wax-ink text-white">☰ ตาราง</button>
+          <button id="btnViewGrid" type="button" onclick="setCustomerViewMode('grid')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-wax-line bg-white text-wax-ink">⊞ การ์ด</button>
+        </div>
+      </div>
+
+      <!-- Table View (default for large datasets) -->
+      <div id="customerTableWrap" class="bg-white rounded-2xl border border-wax-line shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse min-w-[920px]">
+          <thead class="bg-wax-bg text-wax-muted text-xs border-b border-wax-line">
+            <tr>
+              <th class="px-4 py-3 font-semibold">ลูกค้า</th>
+              <th class="px-4 py-3 font-semibold">คอร์ส & ไฮไลท์หมวด</th>
+              <th class="px-4 py-3 font-semibold">คงเหลือ</th>
+              <th class="px-3 py-3 font-semibold text-center">✍️ รอเซ็นย้อนหลัง</th>
+              <th class="px-3 py-3 font-semibold text-center">⏳ ใกล้หมด (≤ 2)</th>
+              <th class="px-3 py-3 font-semibold">📝 หมายเหตุ/แพ้ผิว</th>
+              <th class="px-4 py-3 font-semibold text-right">การดำเนินการ</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody" class="divide-y divide-wax-line"></tbody>
+        </table>
+      </div>
+
+      <!-- Grid Card View -->
+      <div id="customerList" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <!-- Pagination Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-wax-muted px-1">
+        <div id="customerPageInfo">แสดง 0 รายการ</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="changeCustomerPage(-1)" class="px-3 py-1.5 rounded-lg border border-wax-line bg-white font-semibold hover:bg-wax-bg">ก่อนหน้า</button>
+          <span id="customerPageNum" class="font-bold text-wax-ink">1 / 1</span>
+          <button type="button" onclick="changeCustomerPage(1)" class="px-3 py-1.5 rounded-lg border border-wax-line bg-white font-semibold hover:bg-wax-bg">ถัดไป</button>
+        </div>
+      </div>
     </section>
 
     <section id="tabDrive" class="hidden bg-white rounded-2xl p-5 border border-wax-line shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-wax-ink">โครงสร้าง Google Drive & Sheet</h2>
-          <p class="text-xs text-wax-muted">รวมในไฟล์ Master แยก Sheet ตามหมวดคอร์ส • ค้นหาลิงก์ไฟล์รายบุคคล • อัตราส่วนใช้ไป vs คงเหลือ</p>
+          <p class="text-xs text-wax-muted">รวมในไฟล์ Master แยก Sheet ตามหมวดคอร์ส • ค้นหาลิงก์ไฟล์รายบุคคล</p>
         </div>
         <button type="button" onclick="openSettingsModal()" class="text-xs font-semibold text-wax-goldDark underline">
           ตั้งค่า Web App URL
         </button>
       </div>
-
-      <div id="courseRatioSummary" class="rounded-2xl border border-wax-line bg-wax-bg/50 p-4 space-y-3"></div>
 
       <div id="driveTree" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm"></div>
 
@@ -141,8 +244,8 @@
       <button id="navCustomers" type="button" onclick="switchTab('customers')" class="py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold">
         ลูกค้า & คอร์ส
       </button>
-      <button type="button" onclick="openNewBillModal()" class="py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink">
-        + เปิดบิลซื้อคอร์ส
+      <button id="navOpenCourse" type="button" onclick="openNewBillModal()" class="py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink">
+        เปิดคอร์สใหม่
       </button>
       <button id="navDrive" type="button" onclick="switchTab('drive')" class="py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink">
         Google Sheet
@@ -262,11 +365,12 @@
         <div>
           <label class="block text-xs font-semibold text-wax-muted mb-1">เจ้าของเคส</label>
           <select id="billOwnerStaff" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm bg-white">
+            <option value="" selected>-- เลือกเจ้าของเคส --</option>
             <option value="ติ้ม">ติ้ม</option>
             <option value="โบว์">โบว์</option>
             <option value="ธิดา">ธิดา</option>
             <option value="พิม">พิม</option>
-            <option value="อ้อย" selected>อ้อย</option>
+            <option value="อ้อย">อ้อย</option>
           </select>
         </div>
         <div>
@@ -276,24 +380,25 @@
         <div>
           <label class="block text-xs font-semibold text-wax-muted mb-1">การกำหนดวันหมดอายุ</label>
           <select id="billExpiryPreset" onchange="applyExpiryPreset()" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm bg-white">
+            <option value="unlimited" selected>ไม่มีกำหนด</option>
             <option value="6m">6 เดือน</option>
             <option value="1y">1 ปี</option>
             <option value="custom">ระบุเอง</option>
-            <option value="unlimited">ไม่มีกำหนดหมด</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-wax-muted mb-1">วันหมดอายุ</label>
-          <input id="billExpiry" type="date" onchange="setExpiryCustomOnManualEdit()" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" />
+          <input id="billExpiry" type="date" oninput="setExpiryCustomOnManualEdit()" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm disabled:bg-wax-bg/70 disabled:text-wax-muted" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-wax-muted mb-1">หมายเหตุอาการแพ้ / ผิว</label>
           <input id="billAllergy" type="text" class="w-full rounded-xl border border-wax-line px-3 py-2 text-sm" placeholder="ไม่ระบุ" />
         </div>
       </div>
+      <div id="billSaveFeedback" class="hidden rounded-2xl border px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2"></div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('newBillModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm">ยกเลิก</button>
-        <button type="button" onclick="submitNewBill()" class="px-5 py-2 rounded-xl bg-wax-gold text-white text-sm font-semibold">บันทึกบิลคอร์ส</button>
+        <button id="submitNewBillBtn" type="button" onclick="submitNewBill()" class="px-5 py-2 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-sm font-semibold">บันทึกบิลคอร์ส</button>
       </div>
     </div>
   </div>
@@ -402,8 +507,61 @@
     </div>
   </div>
 
+  <!-- Quick Usage Lookup Modal (ค้นหาลูกค้าจากปุ่ม "บันทึกเข้ารับบริการ" มุมบนขวา) -->
+  <div id="quickUsageLookupModal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 overflow-y-auto" onclick="closeModal('quickUsageLookupModal')">
+    <div onclick="event.stopPropagation()" class="max-w-2xl mx-auto bg-white rounded-3xl p-5 space-y-4 shadow-xl border border-wax-line mt-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-wax-ink">บันทึกเข้ารับบริการ (ค้นหาลูกค้า)</h3>
+          <p class="text-xs text-wax-muted">พิมพ์ค้นหาด้วยชื่อ หรือ เบอร์โทรศัพท์ อย่างใดอย่างหนึ่ง เพื่อเลือกคอร์สและตัดครั้ง/เซ็นชื่อ</p>
+        </div>
+        <button type="button" onclick="closeModal('quickUsageLookupModal')" class="w-8 h-8 rounded-full bg-wax-bg hover:bg-wax-line/60 font-bold text-wax-ink shrink-0">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="relative">
+          <label class="block text-xs font-semibold text-wax-muted mb-1">ค้นหาด้วยชื่อลูกค้า</label>
+          <input
+            id="quickUsageNameInput"
+            type="text"
+            autocomplete="off"
+            oninput="handleQuickUsageSearch('name')"
+            onfocus="handleQuickUsageSearch('name')"
+            onblur="scheduleHideQuickUsageSuggestions()"
+            placeholder="พิมพ์ชื่อลูกค้า..."
+            class="w-full rounded-xl border border-wax-line bg-wax-bg/60 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-wax-gold"
+          />
+          <div id="quickUsageNameSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-wax-gold/60 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-wax-line"></div>
+        </div>
+        <div class="relative">
+          <label class="block text-xs font-semibold text-wax-muted mb-1">ค้นหาด้วยเบอร์โทรศัพท์</label>
+          <input
+            id="quickUsagePhoneInput"
+            type="tel"
+            autocomplete="off"
+            oninput="handleQuickUsageSearch('phone')"
+            onfocus="handleQuickUsageSearch('phone')"
+            onblur="scheduleHideQuickUsageSuggestions()"
+            placeholder="พิมพ์เบอร์โทร เช่น 08..."
+            class="w-full rounded-xl border border-wax-line bg-wax-bg/60 px-3.5 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-wax-gold"
+          />
+          <div id="quickUsagePhoneSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-wax-gold/60 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-wax-line"></div>
+        </div>
+      </div>
+
+      <div id="quickUsageSelectedCustomer" class="rounded-2xl border border-wax-line bg-wax-bg/40 p-4 space-y-3 min-h-[120px]">
+        <div class="text-xs text-wax-muted text-center py-4">กรุณาค้นหาและเลือกลูกค้าจากฐานข้อมูลด้านบน</div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeModal('quickUsageLookupModal')" class="px-4 py-2 rounded-xl border border-wax-line text-sm font-semibold hover:bg-wax-bg">ปิด</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwBZNyXQ-TII--nqmTwgg3n-igZVLbcA21RHSSdzKWoqGYpEzXTzIqfxbh8AhmpEJ-OQQ/exec';
+    const LIVE_COURSES_APP_URL = 'https://phaktn19.github.io/dadawax-courses/';
     const STORAGE_KEY_CUSTOMERS = 'dadawax_customers_v1';
     const STORAGE_KEY_GAS_URL = 'dadawax_gas_url_v1';
 
@@ -434,73 +592,6 @@
     const DEFAULT_CATEGORY_STYLE = { dot: 'bg-emerald-500', pillActive: 'bg-wax-ink text-white border-wax-ink', pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink', badge: 'bg-emerald-100 text-emerald-900 border-emerald-200', rowBg: 'bg-wax-bg/70 border-wax-line', cardBorder: 'border-l-4 border-l-wax-gold' };
 
     function getCategoryStyle(cat) { return CATEGORY_STYLES[cat] || DEFAULT_CATEGORY_STYLE; }
-    function loadLocalCustomers() {
-      try { const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed : []; } catch (err) { return []; }
-    }
-
-    let gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEB_APP_URL;
-    let selectedCategory = 'ทั้งหมด';
-    let customers = loadLocalCustomers();
-    let activeCustomerId = null;
-    let activeUsageContext = null;
-    let activeSignLaterContext = null;
-    let usageAreaDrafts = [];
-
-    function isLaserCourse(course) {
-      const cat = String((course && course.category) || '');
-      const name = String((course && course.courseName) || '');
-      return cat.includes('เลเซอร์') || /laser/i.test(cat) || name.includes('เลเซอร์') || /laser/i.test(name);
-    }
-
-    function renderUsageAreaRows() {
-      const container = document.getElementById('usageAreasContainer');
-      const summaryEl = document.getElementById('usageDeductSummary');
-      if (!container) return;
-      const count = usageAreaDrafts.length;
-      const isLaser = activeUsageContext && activeUsageContext.isLaser;
-      if (summaryEl) summaryEl.textContent = `ทำ ${count} บริเวณ = ตัดคอร์ส ${count} ครั้ง (เซ็นชื่อครั้งเดียว)`;
-      container.innerHTML = usageAreaDrafts.map((row, idx) => `
-        <div class="rounded-xl border border-wax-line bg-wax-bg/50 p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-wax-goldDark">บริเวณที่ ${idx + 1} (ตัด 1 ครั้ง)${isLaser ? ' • คอร์สเลเซอร์' : ''}</span>
-            ${usageAreaDrafts.length > 1 ? `<button type="button" onclick="removeUsageAreaRow(${idx})" class="text-xs text-red-600 font-semibold hover:underline">✕ ลบ</button>` : ''}
-          </div>
-          ${isLaser ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              <input type="text" value="${escapeHtml(row.area)}" oninput="updateUsageAreaField(${idx}, 'area', this.value)" placeholder="บริเวณที่ทำ เช่น รักแร้, ขา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.skinBefore)}" oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)" placeholder="สภาพผิวก่อนทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.skinTone || '')}" oninput="updateUsageAreaField(${idx}, 'skinTone', this.value)" placeholder="ระดับสีผิว" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.pulseEnergy || '')}" oninput="updateUsageAreaField(${idx}, 'pulseEnergy', this.value)" placeholder="พลังงาน (J/cm²)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.pulseFrequency || '')}" oninput="updateUsageAreaField(${idx}, 'pulseFrequency', this.value)" placeholder="ความถี่ (Hz)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.pulseDuration || '')}" oninput="updateUsageAreaField(${idx}, 'pulseDuration', this.value)" placeholder="ความกว้าง (Pulse Duration)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.shotCount || '')}" oninput="updateUsageAreaField(${idx}, 'shotCount', this.value)" placeholder="จำนวนช็อต (Shot)" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.skinAfter || '')}" oninput="updateUsageAreaField(${idx}, 'skinAfter', this.value)" placeholder="สภาพผิวหลังทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.nextNote || '')}" oninput="updateUsageAreaField(${idx}, 'nextNote', this.value)" placeholder="หมายเหตุสำหรับรอบหน้า" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" value="${escapeHtml(row.area)}" oninput="updateUsageAreaField(${idx}, 'area', this.value)" placeholder="บริเวณที่ทำ เช่น แขน, ขา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.skinBefore)}" oninput="updateUsageAreaField(${idx}, 'skinBefore', this.value)" placeholder="สภาพผิวก่อนทำ" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-              <input type="text" value="${escapeHtml(row.medication)}" oninput="updateUsageAreaField(${idx}, 'medication', this.value)" placeholder="ผิวหลังทำ / การจ่ายยา" class="w-full rounded-lg border border-wax-line bg-white px-2.5 py-1.5 text-xs" />
-            </div>
-          `}
-        </div>
-      `).join('');
-    }
-
-    function addUsageAreaRow() {
-      usageAreaDrafts.push({
-        area: '', skinBefore: '', medication: '',
-        skinTone: '', pulseEnergy: '', pulseFrequency: '',
-        pulseDuration: '', shotCount: '', skinAfter: '', nextNote: ''
-      });
-      renderUsageAreaRows();
-    }
-    function removeUsageAreaRow(idx) { if (usageAreaDrafts.length <= 1) return; usageAreaDrafts.splice(idx, 1); renderUsageAreaRows(); }
-    function updateUsageAreaField(idx, field, value) { if (usageAreaDrafts[idx]) usageAreaDrafts[idx][field] = value; }
-    function saveLocalCustomers() {
-      try { localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(customers)); } catch (err) { showToast('ไม่สามารถบันทึกข้อมูลสำรองในเครื่องได้', 'error'); }
-    }
     function normalizePhone(phone) {
       let digits = String(phone || '').replace(/[^0-9]/g, '');
       if (!digits) return '';
@@ -513,177 +604,143 @@
     }
 
     function getCustomerUpdatedAtMs(customer) {
-      let latest = Number(customer && customer.updatedAtMs) || 0;
-      (customer.courses || []).forEach(c => {
-        const logs = Array.isArray(c.logs) ? c.logs : [];
-        logs.forEach(log => {
-          const ts = Date.parse(`${log.date || ''} ${log.time || ''}`);
-          if (!Number.isNaN(ts) && ts > latest) latest = ts;
+      const direct = Number(customer && customer.updatedAtMs);
+      if (Number.isFinite(direct) && direct > 0) return direct;
+      const courses = Array.isArray(customer && customer.courses) ? customer.courses : [];
+      let latest = 0;
+      courses.forEach(co => {
+        const logs = Array.isArray(co && co.logs) ? co.logs : [];
+        logs.forEach(l => {
+          const ts = Date.parse(`${l.date || ''} ${l.time || '00:00:00'}`);
+          if (Number.isFinite(ts) && ts > latest) latest = ts;
         });
       });
       return latest;
     }
 
-    function deduplicateCustomersInMemory() {
-      const map = new Map();
-      customers.forEach(cust => {
-        const normPhone = normalizePhone(cust.phone);
-        const key = normPhone || String(cust.name || '').trim().toLowerCase();
-        if (!key) return;
-        const formattedPhone = normPhone || String(cust.phone || '').trim();
-        const custUpdatedMs = getCustomerUpdatedAtMs(cust);
-        if (!map.has(key)) {
-          map.set(key, { ...cust, phone: formattedPhone, updatedAtMs: custUpdatedMs, id: cust.id || ('cust_' + key), courses: Array.isArray(cust.courses) ? [...cust.courses] : [] });
-        } else {
-          const existing = map.get(key);
-          existing.name = cust.name || existing.name;
-          existing.phone = formattedPhone || existing.phone;
-          existing.lineId = cust.lineId || existing.lineId;
-          existing.allergyNote = cust.allergyNote || existing.allergyNote;
-          existing.fileUrl = cust.fileUrl || existing.fileUrl;
-          existing.updatedAtMs = Math.max(Number(existing.updatedAtMs) || 0, custUpdatedMs);
-          const courseMap = new Map();
-          existing.courses.forEach(c => courseMap.set(`${c.category}::${c.courseName}`, c));
-          (cust.courses || []).forEach(c => {
-            const cKey = `${c.category}::${c.courseName}`;
-            const prev = courseMap.get(cKey);
-            if (!prev) courseMap.set(cKey, c);
-            else {
-              prev.usedSessions = Math.max(Number(prev.usedSessions) || 0, Number(c.usedSessions) || 0);
-              const prevLogs = Array.isArray(prev.logs) ? prev.logs : [];
-              const nextLogs = Array.isArray(c.logs) ? c.logs : [];
-              prev.logs = nextLogs.length >= prevLogs.length ? nextLogs : prevLogs;
-            }
-          });
-          existing.courses = Array.from(courseMap.values());
-        }
-      });
-      customers = Array.from(map.values());
-      saveLocalCustomers();
-    }
-
-    async function syncToGoogleSheet(payload) {
-      if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
+    function saveLocalCustomers() {
       try {
-        await fetch(gasWebAppUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-        return true;
-      } catch (err) { return false; }
-    }
-
-    async function fetchCoursesFromGoogleSheet() {
-      if (!gasWebAppUrl || !gasWebAppUrl.startsWith('http')) return false;
-      try {
-        const sep = gasWebAppUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${gasWebAppUrl}${sep}action=get_courses&t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
-        if (!res.ok) return false;
-        const data = await res.json();
-        if (!data || !Array.isArray(data.customers)) return false;
-        const incomingMap = new Map();
-        data.customers.forEach(cust => {
-          const normPhone = normalizePhone(cust.phone);
-          const key = normPhone || String(cust.name || '').trim().toLowerCase();
-          if (key) incomingMap.set(key, cust);
-        });
-        customers = customers.map(cust => {
-          const normPhone = normalizePhone(cust.phone);
-          const key = normPhone || String(cust.name || '').trim().toLowerCase();
-          const remote = incomingMap.get(key);
-          if (remote && remote.fileUrl && !cust.fileUrl) {
-            return { ...cust, fileUrl: remote.fileUrl };
-          }
-          return cust;
-        });
-        customers = [...customers, ...data.customers];
-        deduplicateCustomersInMemory();
-        renderCategoryPills();
-        renderCustomerList();
-        renderDriveTree();
-        renderCourseRatioSummary();
-        renderDriveCustomerLinks();
-        return true;
-      } catch (err) { return false; }
-    }
-
-    async function refreshFromSheet(showFeedback = false) {
-      updateSyncBadge('syncing');
-      const ok = await fetchCoursesFromGoogleSheet();
-      updateSyncBadge(ok ? 'connected' : 'local');
-      if (showFeedback) showToast(ok ? 'ซิงค์ข้อมูลคอร์สจาก Google Sheet เรียบร้อยแล้ว' : 'ดึงข้อมูลจากเครื่อง (ตรวจสอบสิทธิ์ Web App หากยังไม่เห็นข้อมูลใหม่)', ok ? 'success' : 'warn');
-    }
-
-    function updateSyncBadge(state = 'connected') {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-      if (!gasWebAppUrl) { dot.className = 'w-2 h-2 rounded-full bg-amber-500'; label.textContent = 'โหมดทดลอง (Local)'; return; }
-      if (state === 'syncing') { dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse'; label.textContent = 'กำลังซิงค์...'; }
-      else if (state === 'local') { dot.className = 'w-2 h-2 rounded-full bg-amber-500'; label.textContent = 'เชื่อม Sheet (รอตรวจสอบ)'; }
-      else { dot.className = 'w-2 h-2 rounded-full bg-emerald-500'; label.textContent = 'เชื่อมต่อ Sheet แล้ว'; }
-    }
-
-    function renderCategoryPills() {
-      const wrap = document.getElementById('categoryPills');
-      if (wrap) {
-        wrap.innerHTML = CATEGORIES.map(cat => {
-          const active = cat === selectedCategory;
-          const style = cat === 'ทั้งหมด'
-            ? { dot: 'bg-wax-gold', pillActive: 'bg-wax-ink text-white border-wax-ink', pillIdle: 'bg-wax-bg text-wax-muted border-wax-line hover:text-wax-ink' }
-            : getCategoryStyle(cat);
-          return `<button type="button" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border flex items-center gap-1.5 ${active ? style.pillActive : style.pillIdle}"><span class="w-2 h-2 rounded-full ${active ? 'bg-white' : style.dot}"></span>${cat}</button>`;
-        }).join('');
-      }
-      const select = document.getElementById('billCategory');
-      if (select) {
-        select.innerHTML = CATEGORIES.slice(1).map(cat => `<option value="${cat}">${cat}</option>`).join('');
-      }
-      const presetSelect = document.getElementById('billPackagePreset');
-      if (presetSelect) {
-        presetSelect.innerHTML = '<option value="">-- เลือกจากรายการคอร์สมาตรฐาน (หรือกรอกเองด้านล่าง) --</option>'
-          + COURSE_CATALOG.map(item => `<option value="${item.id}">${item.label}</option>`).join('');
+        localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(Array.isArray(customers) ? customers : []));
+      } catch (err) {
+        console.warn('Save local customers failed:', err);
       }
     }
 
-    function applyCoursePreset() {
-      const presetId = document.getElementById('billPackagePreset').value;
-      const item = COURSE_CATALOG.find(c => c.id === presetId);
-      if (!item) return;
-      document.getElementById('billCategory').value = item.category;
-      document.getElementById('billCourseName').value = item.courseName;
-      document.getElementById('billPrice').value = item.price;
-      document.getElementById('billTotalSessions').value = item.totalSessions;
+    function getCourseRemainInfo(course) {
+      const isUnlimited = course && course.limitType === 'unlimited';
+      const total = Math.max(0, Number(course && course.totalSessions) || 0);
+      const used = Math.max(0, Number(course && course.usedSessions) || 0);
+      return {
+        isUnlimited,
+        total,
+        used,
+        remain: isUnlimited ? Infinity : Math.max(0, total - used)
+      };
     }
 
-    let __billSuggestTimer = null;
+    function isLaserCourse(course) {
+      const text = `${(course && course.category) || ''} ${(course && course.courseName) || ''}`.toLowerCase();
+      return text.includes('เลเซอร์') || text.includes('laser');
+    }
 
     function computeCustomerSimilarity(customer, query, mode) {
-      const name = String(customer.name || '').trim();
-      const nameLower = name.toLowerCase();
-      const phone = normalizePhone(customer.phone) || String(customer.phone || '').trim();
       const q = String(query || '').trim().toLowerCase();
-      const qDigits = normalizePhone(query);
-      if (!q && !qDigits) return 0;
+      if (!q) return 0;
+      const name = String((customer && customer.name) || '').toLowerCase();
+      const phone = normalizePhone(customer && customer.phone);
+      const qDigits = normalizePhone(q);
 
       if (mode === 'phone') {
         if (!qDigits) return 0;
         if (phone === qDigits) return 100;
-        if (phone.startsWith(qDigits)) return 85;
-        if (phone.includes(qDigits)) return 65;
+        if (phone.startsWith(qDigits)) return 90;
+        if (phone.includes(qDigits)) return 75;
         return 0;
       }
 
-      if (nameLower === q) return 100;
-      if (nameLower.startsWith(q)) return 88;
-      if (nameLower.includes(q)) return 72;
-      const tokens = q.split(/\s+/).filter(Boolean);
-      if (tokens.length && tokens.every(t => nameLower.includes(t))) return 68;
-      if (qDigits && phone.includes(qDigits)) return 60;
+      if (name === q) return 100;
+      if (name.startsWith(q)) return 92;
+      if (name.includes(q)) return 80;
+      if (qDigits && phone.includes(qDigits)) return 70;
       return 0;
     }
 
+    function getMasterSheetUrl() {
+      return 'https://docs.google.com/spreadsheets/d/1BFy3g5d4qJljtOQVM0ECi-utzzMLVoz8izJnQpmHN-A/edit';
+    }
+
+    function updateSyncBadge(state) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const btn = document.getElementById('syncBadgeBtn');
+      if (!dot || !label || !btn) return;
+      if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        label.textContent = 'กำลังซิงค์...';
+        btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 transition flex items-center gap-1.5';
+      } else if (state === 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'โหมดออฟไลน์';
+        btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'เชื่อมต่อ Sheet แล้ว';
+        btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-1.5';
+      }
+    }
+
+    function renderCategoryPills() {
+      const wrap = document.getElementById('categoryPills');
+      if (!wrap) return;
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat;
+        const st = cat === 'ทั้งหมด' ? DEFAULT_CATEGORY_STYLE : getCategoryStyle(cat);
+        const cls = active ? st.pillActive : st.pillIdle;
+        return `<button type="button" onclick="selectCategory('${escapeHtml(cat)}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat || 'ทั้งหมด';
+      customerPage = 1;
+      renderCategoryPills();
+      renderCustomerList();
+    }
+
+    function renderDriveTree() {
+      const tree = document.getElementById('driveTree');
+      if (!tree) return;
+      const items = [
+        { cat: 'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)', sheet: 'Buffet_Cold_Wax' },
+        { cat: 'คอร์สแว็กซ์ขนหน้า (Facial Wax)', sheet: 'Facial_Wax' },
+        { cat: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', sheet: 'Laser_Face_Armpit' },
+        { cat: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่', sheet: 'Laser_Body_Bikini' }
+      ];
+      tree.innerHTML = items.map(it => {
+        const st = getCategoryStyle(it.cat);
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${st.rowBg} ${st.cardBorder}">
+            <span class="font-medium text-wax-ink truncate">📁 ${escapeHtml(it.cat)}</span>
+            <span class="text-[11px] text-wax-muted shrink-0 ml-2">Sheet: ${escapeHtml(it.sheet)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyCoursePreset() {
+      const presetId = document.getElementById('billPackagePreset')?.value;
+      const item = COURSE_CATALOG.find(x => x.id === presetId);
+      if (!item) return;
+      if (document.getElementById('billCategory')) document.getElementById('billCategory').value = item.category;
+      if (document.getElementById('billCourseName')) document.getElementById('billCourseName').value = item.courseName;
+      if (document.getElementById('billPrice')) document.getElementById('billPrice').value = String(item.price);
+      if (document.getElementById('billTotalSessions')) document.getElementById('billTotalSessions').value = String(item.totalSessions);
+    }
+
+    let __billSuggestTimer = null;
     function hideBillSuggestions() {
-      const nameBox = document.getElementById('billNameSuggestions');
-      const phoneBox = document.getElementById('billPhoneSuggestions');
-      if (nameBox) nameBox.classList.add('hidden');
-      if (phoneBox) phoneBox.classList.add('hidden');
+      document.getElementById('billNameSuggestions')?.classList.add('hidden');
+      document.getElementById('billPhoneSuggestions')?.classList.add('hidden');
     }
 
     function scheduleHideBillSuggestions() {
@@ -691,545 +748,963 @@
       __billSuggestTimer = setTimeout(hideBillSuggestions, 160);
     }
 
-    function applyMatchedCustomerToBill(customer, { syncOtherField = true, showBanner = false } = {}) {
-      if (!customer) return;
-      const nameEl = document.getElementById('billName');
-      const phoneEl = document.getElementById('billPhone');
-      const allergyEl = document.getElementById('billAllergy');
-      if (syncOtherField && nameEl && customer.name) nameEl.value = customer.name;
-      if (syncOtherField && phoneEl && customer.phone) phoneEl.value = customer.phone;
-      if (allergyEl && customer.allergyNote && !allergyEl.value.trim()) {
-        allergyEl.value = customer.allergyNote;
-      }
-      const lastCourse = Array.isArray(customer.courses) && customer.courses.length
-        ? customer.courses[customer.courses.length - 1]
-        : null;
-      if (lastCourse && lastCourse.ownerStaff) {
-        const ownerEl = document.getElementById('billOwnerStaff');
-        if (ownerEl) ownerEl.value = lastCourse.ownerStaff;
-      }
-      if (showBanner) {
-        const courseCount = (customer.courses || []).length;
-        showToast(`พบข้อมูลลูกค้าเดิม "${customer.name}" (${courseCount} คอร์ส) — เติมข้อมูลอัตโนมัติแล้ว`, 'success');
-      }
-    }
-
     function handleBillCustomerInput(mode) {
-      const nameEl = document.getElementById('billName');
-      const phoneEl = document.getElementById('billPhone');
-      const nameVal = String(nameEl ? nameEl.value : '').trim();
-      const phoneVal = String(phoneEl ? phoneEl.value : '').trim();
+      const nameVal = (document.getElementById('billName')?.value || '').trim();
+      const phoneVal = (document.getElementById('billPhone')?.value || '').trim();
       const query = mode === 'phone' ? phoneVal : nameVal;
-
       const targetBox = document.getElementById(mode === 'phone' ? 'billPhoneSuggestions' : 'billNameSuggestions');
       const otherBox = document.getElementById(mode === 'phone' ? 'billNameSuggestions' : 'billPhoneSuggestions');
-      if (otherBox) otherBox.classList.add('hidden');
-      if (!targetBox) return;
-
-      if (!query || (mode === 'phone' && normalizePhone(query).length < 3)) {
+      otherBox?.classList.add('hidden');
+      if (!targetBox || !query) {
+        targetBox?.classList.add('hidden');
+        return;
+      }
+      const matches = customers
+        .map(c => ({ c, score: computeCustomerSimilarity(c, query, mode) }))
+        .filter(x => x.score >= 60)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6);
+      if (!matches.length) {
         targetBox.classList.add('hidden');
         return;
       }
+      targetBox.innerHTML = matches.map(({ c }) => `
+        <button type="button" onmousedown="selectBillCustomer('${c.id}')" class="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-wax-ink truncate">${escapeHtml(c.name)}</span>
+          <span class="text-wax-muted tabular-nums shrink-0">${escapeHtml(c.phone || '-')}</span>
+        </button>
+      `).join('');
+      targetBox.classList.remove('hidden');
+    }
 
-      const normPhoneQuery = normalizePhone(phoneVal);
-      const exactMatch = customers.find(c => {
-        const cPhone = normalizePhone(c.phone);
-        const exactPhone = normPhoneQuery && cPhone === normPhoneQuery;
-        const exactName = nameVal && String(c.name || '').trim().toLowerCase() === nameVal.toLowerCase();
-        return mode === 'phone' ? exactPhone : exactName;
+    function selectBillCustomer(customerId) {
+      clearTimeout(__billSuggestTimer);
+      const c = customers.find(x => x.id === customerId);
+      if (!c) return;
+      if (document.getElementById('billName')) document.getElementById('billName').value = c.name || '';
+      if (document.getElementById('billPhone')) document.getElementById('billPhone').value = c.phone || '';
+      if (document.getElementById('billAllergy')) document.getElementById('billAllergy').value = c.allergyNote || '';
+      hideBillSuggestions();
+    }
+
+    function addUsageAreaRow() {
+      usageAreaDrafts.push({
+        area: '', skinBefore: '', medication: '',
+        skinTone: '', pulseEnergy: '', pulseFrequency: '',
+        pulseDuration: '', shotCount: '', skinAfter: '', nextNote: ''
       });
-      if (exactMatch) {
-        applyMatchedCustomerToBill(exactMatch, { syncOtherField: true, showBanner: false });
+      renderUsageAreaRows();
+    }
+
+    function removeUsageAreaRow(idx) {
+      if (usageAreaDrafts.length <= 1) return;
+      usageAreaDrafts.splice(idx, 1);
+      renderUsageAreaRows();
+    }
+
+    function renderUsageAreaRows() {
+      const container = document.getElementById('usageAreasContainer');
+      const summary = document.getElementById('usageDeductSummary');
+      if (!container) return;
+      if (summary) {
+        summary.textContent = `ทำ ${usageAreaDrafts.length} บริเวณ = ตัดคอร์ส ${usageAreaDrafts.length} ครั้ง (เซ็นชื่อครั้งเดียว)`;
+      }
+      container.innerHTML = usageAreaDrafts.map((row, idx) => `
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-950">บริเวณที่ ${idx + 1} (ตัด 1 ครั้ง)</span>
+            ${usageAreaDrafts.length > 1 ? `<button type="button" onclick="removeUsageAreaRow(${idx})" class="text-[11px] text-rose-700 font-semibold underline">ลบ</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" value="${escapeHtml(row.area)}" oninput="usageAreaDrafts[${idx}].area = this.value" placeholder="บริเวณที่ทำ เช่น แขน, ขา" class="rounded-xl border border-wax-line bg-white px-3 py-2 text-xs" />
+            <input type="text" value="${escapeHtml(row.skinBefore)}" oninput="usageAreaDrafts[${idx}].skinBefore = this.value" placeholder="สภาพผิวก่อนทำ" class="rounded-xl border border-wax-line bg-white px-3 py-2 text-xs" />
+            <input type="text" value="${escapeHtml(row.medication)}" oninput="usageAreaDrafts[${idx}].medication = this.value" placeholder="ผิวหลังทำ / การจ่ายยา" class="rounded-xl border border-wax-line bg-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setStatusFilter(filterKey) {
+      selectedStatusFilter = filterKey || 'all';
+      customerPage = 1;
+      syncStatusChipStyles();
+      renderCustomerList();
+    }
+
+    function syncStatusChipStyles() {
+      const map = {
+        all: { el: document.getElementById('chipStatusAll'), active: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-wax-ink text-white border border-wax-ink', idle: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-wax-bg text-wax-ink border border-wax-line hover:border-wax-gold' },
+        unsigned: { el: document.getElementById('chipStatusUnsigned'), active: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white border border-rose-600', idle: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100' },
+        low: { el: document.getElementById('chipStatusLow'), active: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-600 text-white border border-amber-600', idle: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100' },
+        note: { el: document.getElementById('chipStatusNote'), active: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-700 text-white border border-purple-700', idle: 'px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100' }
+      };
+      Object.keys(map).forEach(k => {
+        if (map[k].el) map[k].el.className = (selectedStatusFilter === k) ? map[k].active : map[k].idle;
+      });
+    }
+
+    function setCustomerViewMode(mode) {
+      customerViewMode = mode === 'grid' ? 'grid' : 'table';
+      const btnTable = document.getElementById('btnViewTable');
+      const btnGrid = document.getElementById('btnViewGrid');
+      if (btnTable) btnTable.className = customerViewMode === 'table' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-wax-ink text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold border border-wax-line bg-white text-wax-ink';
+      if (btnGrid) btnGrid.className = customerViewMode === 'grid' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-wax-ink text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold border border-wax-line bg-white text-wax-ink';
+      renderCustomerList();
+    }
+
+    function changePageSize(val) {
+      customerPageSize = Math.max(5, Number(val) || 25);
+      customerPage = 1;
+      renderCustomerList();
+    }
+
+    function changeCustomerPage(delta) {
+      customerPage = Math.max(1, customerPage + delta);
+      renderCustomerList();
+    }
+
+    function getCustomerTriageStats(customer) {
+      const courses = Array.isArray(customer.courses) ? customer.courses : [];
+      let unsignedCount = 0;
+      let lowCount = 0;
+      let hasUnlimited = false;
+      let totalRemain = 0;
+      let totalQuota = 0;
+
+      courses.forEach(co => {
+        const info = getCourseRemainInfo(co);
+        if (info.isUnlimited) {
+          hasUnlimited = true;
+        } else {
+          totalRemain += info.remain;
+          totalQuota += info.total;
+          if (info.remain <= 2) lowCount++;
+        }
+        const logs = Array.isArray(co.logs) ? co.logs : [];
+        unsignedCount += logs.filter(l => !(l.signed || l.signatureDataUrl)).length;
+      });
+
+      const allergyNote = String(customer.allergyNote || '').trim();
+      const hasNote = Boolean(allergyNote && allergyNote !== '-');
+      return { unsignedCount, lowCount, hasNote, allergyNote: hasNote ? allergyNote : '-', hasUnlimited, totalRemain, totalQuota };
+    }
+
+    function renderCustomerList() {
+      syncStatusChipStyles();
+      const q = String(document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const qDigits = normalizePhone(q);
+
+      const filtered = customers.filter(c => {
+        const courses = Array.isArray(c.courses) ? c.courses : [];
+        if (selectedCategory !== 'ทั้งหมด' && !courses.some(co => co.category === selectedCategory)) return false;
+
+        const stats = getCustomerTriageStats(c);
+        if (selectedStatusFilter === 'active' && !stats.hasUnlimited && stats.totalRemain <= 0) return false;
+        if (selectedStatusFilter === 'low' && stats.lowCount <= 0) return false;
+        if (selectedStatusFilter === 'unsigned' && stats.unsignedCount <= 0) return false;
+        if (selectedStatusFilter === 'note' && !stats.hasNote) return false;
+
+        if (q) {
+          const nameHit = String(c.name || '').toLowerCase().includes(q);
+          const phoneHit = qDigits ? normalizePhone(c.phone).includes(qDigits) : String(c.phone || '').toLowerCase().includes(q);
+          const courseHit = courses.some(co => String(co.courseName || '').toLowerCase().includes(q) || String(co.category || '').toLowerCase().includes(q));
+          if (!nameHit && !phoneHit && !courseHit) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / customerPageSize));
+      customerPage = Math.min(customerPage, totalPages);
+      const startIdx = (customerPage - 1) * customerPageSize;
+      const rows = filtered.slice(startIdx, startIdx + customerPageSize);
+
+      const countBadge = document.getElementById('customerCountBadge');
+      if (countBadge) countBadge.textContent = `${filtered.length} ราย`;
+      const pageInfo = document.getElementById('customerPageInfo');
+      if (pageInfo) pageInfo.textContent = `แสดง ${rows.length} จาก ${filtered.length} รายการ`;
+      const pageNum = document.getElementById('customerPageNum');
+      if (pageNum) pageNum.textContent = `${customerPage} / ${totalPages}`;
+
+      const tableWrap = document.getElementById('customerTableWrap');
+      const gridWrap = document.getElementById('customerList');
+      const tbody = document.getElementById('customerTableBody');
+
+      // Update KPI cards
+      const allCustomersCount = customers.length;
+      let activeCoursesCount = 0, lowCoursesCount = 0, unsignedLogsCount = 0;
+      customers.forEach(c => {
+        const st = getCustomerTriageStats(c);
+        if (st.hasUnlimited || st.totalRemain > 0) activeCoursesCount++;
+        lowCoursesCount += st.lowCount;
+        unsignedLogsCount += st.unsignedCount;
+      });
+      if (document.getElementById('kpiAllCustomers')) document.getElementById('kpiAllCustomers').textContent = String(allCustomersCount);
+      if (document.getElementById('kpiActiveCourses')) document.getElementById('kpiActiveCourses').textContent = String(activeCoursesCount);
+      if (document.getElementById('kpiLowCourses')) document.getElementById('kpiLowCourses').textContent = String(lowCoursesCount);
+      if (document.getElementById('kpiUnsignedLogs')) document.getElementById('kpiUnsignedLogs').textContent = String(unsignedLogsCount);
+
+      if (!rows.length) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-wax-muted">ไม่พบข้อมูลลูกค้าที่ตรงกับเงื่อนไข</td></tr>';
+        if (gridWrap) gridWrap.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-6 text-center text-sm text-wax-muted border border-wax-line">ไม่พบข้อมูลลูกค้าที่ตรงกับเงื่อนไข</div>';
+        return;
+      }
+
+      if (customerViewMode === 'grid') {
+        tableWrap?.classList.add('hidden');
+        gridWrap?.classList.remove('hidden');
+        gridWrap?.classList.add('grid');
+        if (gridWrap) {
+          gridWrap.innerHTML = rows.map(c => {
+            const courses = Array.isArray(c.courses) ? c.courses : [];
+            const primary = courses[0] || { category: CATEGORIES[1], courseName: '-' };
+            const style = getCategoryStyle(primary.category);
+            const stats = getCustomerTriageStats(c);
+            const remainText = stats.hasUnlimited ? 'ไม่จำกัด' : `เหลือ ${stats.totalRemain} / ${stats.totalQuota} ครั้ง`;
+            const remainBadge = stats.lowCount > 0
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : 'bg-amber-50 text-amber-900 border-amber-200';
+            return `
+              <div class="bg-white rounded-2xl p-4 border border-wax-line shadow-sm space-y-2.5 ${style.cardBorder}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-wax-ink truncate">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div>
+                    <div class="text-xs text-wax-muted tabular-nums">📞 ${escapeHtml(c.phone || '-')}</div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border tabular-nums shrink-0 ${remainBadge}">${escapeHtml(remainText)}</span>
+                </div>
+                <div class="text-xs font-semibold text-wax-ink truncate">${escapeHtml(primary.courseName || '-')}${courses.length > 1 ? ` (+${courses.length - 1})` : ''}</div>
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                  ${stats.unsignedCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">✍️ รอเซ็น ${stats.unsignedCount}</span>` : ''}
+                  ${stats.lowCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">⏳ ใกล้หมด ${stats.lowCount}</span>` : ''}
+                  ${stats.hasNote ? `<span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 font-semibold">📝 ${escapeHtml(stats.allergyNote)}</span>` : ''}
+                </div>
+                <div class="pt-1 flex items-center justify-end gap-2">
+                  <button type="button" onclick="openUsageModal('${c.id}', 0)" class="px-3 py-1.5 rounded-xl bg-wax-gold text-white text-xs font-semibold hover:bg-wax-goldDark">ตัดคอร์ส</button>
+                  <button type="button" onclick="openCustomerDetail('${c.id}')" class="px-3 py-1.5 rounded-xl border border-wax-line bg-wax-bg text-wax-ink text-xs font-semibold hover:border-wax-gold">ดูรายละเอียด</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        return;
+      }
+
+      gridWrap?.classList.add('hidden');
+      gridWrap?.classList.remove('grid');
+      tableWrap?.classList.remove('hidden');
+
+      if (tbody) {
+        tbody.innerHTML = rows.map(c => {
+          const courses = Array.isArray(c.courses) ? c.courses : [];
+          const primary = courses[0] || { category: CATEGORIES[1], courseName: '-' };
+          const style = getCategoryStyle(primary.category);
+          const stats = getCustomerTriageStats(c);
+          const remainText = stats.hasUnlimited ? 'ไม่จำกัด' : `เหลือ ${stats.totalRemain} / ${stats.totalQuota}`;
+          const remainBadge = stats.lowCount > 0
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-amber-50 text-amber-900 border-amber-200';
+
+          const unsignedCell = stats.unsignedCount > 0
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">✍️ ${stats.unsignedCount} รายการ</span>`
+            : '<span class="text-xs text-wax-muted">-</span>';
+
+          const lowCell = stats.lowCount > 0
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">⏳ ${stats.lowCount} คอร์ส</span>`
+            : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">● ปกติ</span>';
+
+          const noteCell = stats.hasNote
+            ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-purple-900 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-lg max-w-[220px] truncate" title="${escapeHtml(stats.allergyNote)}">📝 ${escapeHtml(stats.allergyNote)}</span>`
+            : '<span class="text-xs text-wax-muted">-</span>';
+
+          return `
+            <tr class="${style.cardBorder} hover:bg-wax-bg/50 transition">
+              <td class="px-4 py-3 align-middle">
+                <div class="font-bold text-wax-ink leading-snug">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div>
+                <div class="text-xs text-wax-muted tabular-nums">${escapeHtml(c.phone || '-')}</div>
+              </td>
+              <td class="px-4 py-3 align-middle">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-xs font-semibold ${style.badge}">
+                    <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                    <span>${escapeHtml(primary.courseName || '-')}</span>
+                  </span>
+                  ${courses.length > 1 ? `<span class="px-2 py-0.5 rounded-full bg-wax-bg border border-wax-line text-[11px] font-bold text-wax-goldDark">+${courses.length - 1}</span>` : ''}
+                </div>
+              </td>
+              <td class="px-4 py-3 align-middle whitespace-nowrap">
+                <span class="inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold tabular-nums ${remainBadge}">${escapeHtml(remainText)}</span>
+              </td>
+              <td class="px-3 py-3 align-middle text-center whitespace-nowrap">${unsignedCell}</td>
+              <td class="px-3 py-3 align-middle text-center whitespace-nowrap">${lowCell}</td>
+              <td class="px-3 py-3 align-middle">${noteCell}</td>
+              <td class="px-4 py-3 align-middle text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="openUsageModal('${c.id}', 0)" class="px-2.5 py-1.5 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-xs font-semibold">ตัดคอร์ส</button>
+                  <button type="button" onclick="openCustomerDetail('${c.id}')" class="px-3 py-1.5 rounded-xl border border-wax-line bg-white hover:bg-wax-bg text-wax-ink text-xs font-semibold">ดูรายละเอียด</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    async function fetchCoursesFromGoogleSheet() {
+      if (!gasWebAppUrl) return false;
+      try {
+        const res = await fetch(`${gasWebAppUrl}?action=get_courses`, { method: 'GET' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.customers)) return false;
+        customers = data.customers;
+        deduplicateCustomersInMemory();
+        saveLocalCustomers();
+        renderCustomerList();
+        renderDriveCustomerLinks();
+        return true;
+      } catch (err) {
+        console.warn('Fetch courses failed:', err);
+        return false;
+      }
+    }
+
+    async function seedFromLiveAppIfEmpty() {
+      if (customers.length > 0) return;
+      saveLocalCustomers();
+    }
+
+    async function syncToGoogleSheet(payload) {
+      if (!gasWebAppUrl) return false;
+      updateSyncBadge('syncing');
+      try {
+        await fetch(gasWebAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload || {})
+        });
+        updateSyncBadge('connected');
+        return true;
+      } catch (err) {
+        console.warn('Sync to Google Sheet failed:', err);
+        updateSyncBadge('local');
+        return false;
+      }
+    }
+    function deduplicateCustomersInMemory() {
+      if (!Array.isArray(customers) || !customers.length) {
+        customers = [];
+        return;
+      }
+      const map = new Map();
+      customers.forEach(raw => {
+        if (!raw) return;
+        const phoneNorm = normalizePhone(raw.phone);
+        const nameNorm = String(raw.name || '').trim().toLowerCase();
+        const key = phoneNorm || nameNorm || ('id_' + Math.random().toString(36).slice(2, 8));
+        const incomingCourses = Array.isArray(raw.courses) ? raw.courses : [];
+
+        if (!map.has(key)) {
+          map.set(key, {
+            ...raw,
+            id: raw.id || ('cust_' + key),
+            name: String(raw.name || 'ไม่ระบุชื่อ').trim(),
+            phone: phoneNorm || String(raw.phone || '').trim(),
+            allergyNote: String(raw.allergyNote || '').trim(),
+            fileUrl: String(raw.fileUrl || '').trim(),
+            updatedAtMs: getCustomerUpdatedAtMs(raw),
+            courses: [...incomingCourses]
+          });
+          return;
+        }
+
+        const existing = map.get(key);
+        if (String(raw.name || '').trim() && existing.name === 'ไม่ระบุชื่อ') {
+          existing.name = String(raw.name || '').trim();
+        }
+        if (phoneNorm && !existing.phone) existing.phone = phoneNorm;
+        if (raw.allergyNote && !existing.allergyNote) existing.allergyNote = String(raw.allergyNote).trim();
+        if (raw.fileUrl && !existing.fileUrl) existing.fileUrl = String(raw.fileUrl).trim();
+        existing.updatedAtMs = Math.max(existing.updatedAtMs || 0, getCustomerUpdatedAtMs(raw));
+
+        const seenCourses = new Set(
+          (existing.courses || []).map(co => `${String(co.category || '').trim()}::${String(co.courseName || '').trim()}`)
+        );
+        incomingCourses.forEach(co => {
+          const cKey = `${String(co.category || '').trim()}::${String(co.courseName || '').trim()}`;
+          if (!seenCourses.has(cKey)) {
+            seenCourses.add(cKey);
+            existing.courses.push(co);
+          }
+        });
+      });
+
+      customers = Array.from(map.values());
+    }
+    function loadLocalCustomers() {
+      try { const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed : []; } catch (err) { return []; }
+    }
+
+    let gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEB_APP_URL;
+    let selectedCategory = 'ทั้งหมด';
+    let selectedStatusFilter = 'all';
+    let customerViewMode = 'table';
+    let customerPage = 1;
+    let customerPageSize = 25;
+    let customers = loadLocalCustomers();
+    let activeCustomerId = null;
+    let activeUsageContext = null;
+    let activeSignLaterContext = null;
+    let activeQuickUsageCustomerId = null;
+    let usageAreaDrafts = [];
+    let __quickUsageSuggestTimer = null;
+
+    function openQuickUsageModal() {
+      activeQuickUsageCustomerId = null;
+      const nameEl = document.getElementById('quickUsageNameInput');
+      const phoneEl = document.getElementById('quickUsagePhoneInput');
+      if (nameEl) nameEl.value = '';
+      if (phoneEl) phoneEl.value = '';
+      hideQuickUsageSuggestions();
+      renderQuickUsageCourses(null);
+      document.getElementById('quickUsageLookupModal')?.classList.remove('hidden');
+      setTimeout(() => nameEl && nameEl.focus(), 30);
+    }
+
+    function hideQuickUsageSuggestions() {
+      document.getElementById('quickUsageNameSuggestions')?.classList.add('hidden');
+      document.getElementById('quickUsagePhoneSuggestions')?.classList.add('hidden');
+    }
+
+    function scheduleHideQuickUsageSuggestions() {
+      clearTimeout(__quickUsageSuggestTimer);
+      __quickUsageSuggestTimer = setTimeout(hideQuickUsageSuggestions, 160);
+    }
+
+    function handleQuickUsageSearch(mode) {
+      const nameVal = (document.getElementById('quickUsageNameInput')?.value || '').trim();
+      const phoneVal = (document.getElementById('quickUsagePhoneInput')?.value || '').trim();
+      const query = mode === 'phone' ? phoneVal : nameVal;
+
+      const targetBox = document.getElementById(mode === 'phone' ? 'quickUsagePhoneSuggestions' : 'quickUsageNameSuggestions');
+      const otherBox = document.getElementById(mode === 'phone' ? 'quickUsageNameSuggestions' : 'quickUsagePhoneSuggestions');
+      otherBox?.classList.add('hidden');
+      if (!targetBox) return;
+
+      if (!query || (mode === 'phone' && normalizePhone(query).length < 2)) {
+        targetBox.classList.add('hidden');
+        return;
       }
 
       const candidates = customers
         .map(c => ({ customer: c, score: computeCustomerSimilarity(c, query, mode) }))
         .filter(item => item.score >= 60)
         .sort((a, b) => b.score - a.score)
-        .slice(0, 5);
+        .slice(0, 8);
 
       if (!candidates.length) {
-        targetBox.classList.add('hidden');
+        targetBox.innerHTML = '<div class="px-3 py-2.5 text-xs text-wax-muted">ไม่พบรายชื่อลูกค้าในฐานข้อมูล</div>';
+        targetBox.classList.remove('hidden');
         return;
       }
 
       targetBox.innerHTML = candidates.map(({ customer }) => {
-        const courseSummary = (customer.courses || []).slice(0, 2).map(co => co.courseName || co.category).join(', ');
+        const courseCount = (customer.courses || []).length;
         return `
           <button
             type="button"
-            onmousedown="selectBillCustomerSuggestion('${customer.id}')"
-            class="w-full text-left px-3 py-2 hover:bg-amber-50/80 transition flex items-center justify-between gap-2"
+            onmousedown="selectQuickUsageCustomer('${customer.id}')"
+            class="w-full text-left px-3.5 py-2.5 hover:bg-amber-50/80 transition flex items-center justify-between gap-2"
           >
             <div class="min-w-0">
-              <div class="text-xs font-bold text-wax-ink truncate">${escapeHtml(customer.name || '-')}</div>
-              <div class="text-[11px] text-wax-muted truncate">📞 ${escapeHtml(customer.phone || '-')}${courseSummary ? ` • ${escapeHtml(courseSummary)}` : ''}</div>
+              <div class="text-xs font-bold text-wax-ink truncate">${escapeHtml(customer.name || 'ไม่ระบุชื่อ')}</div>
+              <div class="text-[11px] text-wax-muted tabular-nums">📞 ${escapeHtml(customer.phone || '-')} • ${courseCount} คอร์ส</div>
             </div>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">เติมอัตโนมัติ</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-wax-bg text-wax-ink border border-wax-line shrink-0">เลือก</span>
           </button>
         `;
       }).join('');
       targetBox.classList.remove('hidden');
     }
 
-    function selectBillCustomerSuggestion(customerId) {
-      clearTimeout(__billSuggestTimer);
+    function selectQuickUsageCustomer(customerId) {
+      clearTimeout(__quickUsageSuggestTimer);
       const customer = customers.find(c => c.id === customerId);
       if (!customer) return;
-      applyMatchedCustomerToBill(customer, { syncOtherField: true, showBanner: true });
-      hideBillSuggestions();
+      activeQuickUsageCustomerId = customer.id;
+      const nameEl = document.getElementById('quickUsageNameInput');
+      const phoneEl = document.getElementById('quickUsagePhoneInput');
+      if (nameEl) nameEl.value = customer.name || '';
+      if (phoneEl) phoneEl.value = customer.phone || '';
+      hideQuickUsageSuggestions();
+      renderQuickUsageCourses(customer);
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategoryPills();
-      renderCustomerList();
-    }
-
-    function renderCustomerList() {
-      const container = document.getElementById('customerList');
-      const countBadge = document.getElementById('customerCountBadge');
-      const searchInput = document.getElementById('searchInput');
-      if (!container) return;
-
-      const q = String(searchInput ? searchInput.value : '').trim().toLowerCase();
-      const qDigits = normalizePhone(q);
-
-      const filtered = customers.filter(c => {
-        const courses = Array.isArray(c.courses) ? c.courses : [];
-        const matchesCat = selectedCategory === 'ทั้งหมด' || courses.some(co => co.category === selectedCategory);
-        if (!matchesCat) return false;
-        if (!q) return true;
-        const nameMatch = String(c.name || '').toLowerCase().includes(q);
-        const phoneDigits = normalizePhone(c.phone);
-        const phoneMatch = qDigits ? phoneDigits.includes(qDigits) : String(c.phone || '').toLowerCase().includes(q);
-        return nameMatch || phoneMatch;
-      });
-
-      if (countBadge) countBadge.textContent = `${filtered.length} ราย`;
-
-      if (!filtered.length) {
-        container.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-6 border border-wax-line text-center text-sm text-wax-muted">ไม่พบข้อมูลลูกค้าตามเงื่อนไขที่เลือก</div>';
+    function renderQuickUsageCourses(customer) {
+      const box = document.getElementById('quickUsageSelectedCustomer');
+      if (!box) return;
+      if (!customer) {
+        box.innerHTML = '<div class="text-xs text-wax-muted text-center py-4">กรุณาค้นหาและเลือกลูกค้าจากฐานข้อมูลด้านบน</div>';
         return;
       }
-
-      container.innerHTML = filtered.map(c => {
-        const courses = c.courses || [];
-        const primaryStyle = courses[0] ? getCategoryStyle(courses[0].category) : DEFAULT_CATEGORY_STYLE;
-        return `
-          <button type="button" onclick="openCustomerDetail('${c.id}')" class="text-left bg-white rounded-2xl p-4 border border-wax-line ${primaryStyle.cardBorder} hover:border-wax-gold transition shadow-sm space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div><div class="font-bold text-wax-ink">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div><div class="text-xs text-wax-muted">${escapeHtml(c.phone || '-')}</div></div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${primaryStyle.badge}">${courses.length} คอร์ส</span>
-            </div>
-            <div class="space-y-1.5">
-              ${courses.slice(0, 2).map(course => {
-                const style = getCategoryStyle(course.category);
-                const remain = course.limitType === 'unlimited' ? 'ไม่จำกัด' : Math.max(0, (Number(course.totalSessions) || 0) - (Number(course.usedSessions) || 0)) + ' ครั้ง';
-                return `<div class="text-xs text-wax-ink flex items-center justify-between border ${style.rowBg} px-2.5 py-1.5 rounded-xl"><span class="truncate pr-2 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0 ${style.dot}"></span><span class="truncate">${escapeHtml(course.courseName || course.category)}</span></span><span class="font-bold text-wax-ink shrink-0">เหลือ ${remain}</span></div>`;
-              }).join('')}
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function openCustomerDetail(customerId) {
-      activeCustomerId = customerId;
-      const customer = customers.find(c => c.id === customerId);
-      if (!customer) return;
-      document.getElementById('detailName').textContent = customer.name || 'ไม่ระบุชื่อ';
-      document.getElementById('detailPhone').textContent = `📞 ${customer.phone || '-'}`;
-      const wrap = document.getElementById('detailCourses');
-      const courses = customer.courses || [];
-      wrap.innerHTML = courses.map((course, cIdx) => {
-        const style = getCategoryStyle(course.category);
-        const used = Number(course.usedSessions) || 0;
-        const total = Number(course.totalSessions) || 0;
-        const isUnlimited = course.limitType === 'unlimited';
-        const remainNum = isUnlimited ? null : Math.max(0, total - used);
-        const remainText = isUnlimited ? 'ไม่จำกัด' : `${remainNum} / ${total} ครั้ง`;
-        const totalText = isUnlimited ? 'ไม่จำกัด' : `${total} ครั้ง`;
-        const expiryText = course.expiryType === 'unlimited' ? 'ไม่มีวันหมดอายุ' : (course.expiryDate || '-');
-        const priceText = (Number(course.price) || 0).toLocaleString('en-US');
-        const logs = Array.isArray(course.logs) ? course.logs : [];
-        const safeFileUrl = customer.fileUrl && /^https?:\/\//i.test(customer.fileUrl) ? customer.fileUrl : '';
-        return `
-          <div class="rounded-2xl border border-wax-line bg-white shadow-sm overflow-hidden">
-            <div class="px-4 py-3 border-b border-wax-line ${style.rowBg} ${style.cardBorder} flex flex-wrap items-center justify-between gap-2">
-              <div class="space-y-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}">
-                  <span class="w-2 h-2 rounded-full ${style.dot}"></span>${escapeHtml(course.category)}
-                </span>
-                <h4 class="text-base font-bold text-wax-ink">${escapeHtml(course.courseName)}</h4>
-              </div>
-              <div class="flex items-center gap-2">
-                ${safeFileUrl ? `<a href="${escapeHtml(safeFileUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold hover:bg-emerald-100">เปิดไฟล์ Sheet ↗</a>` : ''}
-                <button type="button" onclick="openUsageModal('${customer.id}', ${cIdx})" class="px-3.5 py-2 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-                  🎉 บันทึกเข้ารับบริการ
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-px bg-wax-line text-xs">
-              <div class="bg-white p-2.5">
-                <div class="text-[10px] font-semibold text-wax-muted">ชื่อลูกค้า / เบอร์โทร</div>
-                <div class="font-bold text-wax-ink truncate">${escapeHtml(customer.name || '-')}</div>
-                <div class="text-[11px] text-wax-muted">${escapeHtml(customer.phone || '-')}</div>
-              </div>
-              <div class="bg-white p-2.5">
-                <div class="text-[10px] font-semibold text-wax-muted">แพ็กเกจ / ราคา (บาท)</div>
-                <div class="font-bold text-wax-ink truncate">${escapeHtml(course.courseName || '-')}</div>
-                <div class="text-[11px] text-wax-muted">${priceText} บาท</div>
-              </div>
-              <div class="bg-white p-2.5">
-                <div class="text-[10px] font-semibold text-wax-muted">คงเหลือ / ใช้แล้ว</div>
-                <div class="font-bold text-wax-goldDark">${remainText}</div>
-                <div class="text-[11px] text-wax-muted">ใช้แล้ว ${used} จาก ${totalText}</div>
-              </div>
-              <div class="bg-white p-2.5">
-                <div class="text-[10px] font-semibold text-wax-muted">เจ้าของเคส / วันหมดอายุ</div>
-                <div class="font-bold text-wax-ink">${escapeHtml(course.ownerStaff || '-')}</div>
-                <div class="text-[11px] text-wax-muted">${escapeHtml(expiryText)}</div>
-              </div>
-            </div>
-
-            <div class="px-4 py-2 bg-wax-bg/60 border-y border-wax-line flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span class="text-wax-muted"><strong>หมายเหตุผิว / อาการแพ้:</strong> ${escapeHtml(customer.allergyNote || '-')}</span>
-              <span class="font-semibold text-wax-ink">ประวัติการใช้บริการ (${logs.length} ครั้ง)</span>
-            </div>
-
-            <div class="overflow-x-auto">
-              ${logs.length ? (() => {
-                const laserCourse = isLaserCourse(course);
-                if (laserCourse) {
-                  return `
-                    <table class="w-full text-[11px] text-left border-collapse min-w-[1040px]">
-                      <thead class="bg-wax-bg text-wax-muted border-b border-wax-line">
-                        <tr>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ครั้งที่</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">วันที่ / เวลา</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ผู้ทำ</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">บริเวณที่ทำ</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">สภาพผิวก่อนทำ</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ระดับสีผิว</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">พลังงาน (J/cm²)</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ความถี่ (Hz)</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">Pulse Duration</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">จำนวนช็อต</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">สภาพผิวหลังทำ</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">หมายเหตุรอบหน้า</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap">คงเหลือหลังตัด</th>
-                          <th class="px-2.5 py-2 font-semibold whitespace-nowrap text-center">ลายเซ็นลูกค้า</th>
-                        </tr>
-                      </thead>
-                      <tbody class="divide-y divide-wax-line">
-                        ${logs.map((log, lIdx) => {
-                          const sNo = Number(log.sessionNo) || (lIdx + 1);
-                          const remainAfter = isUnlimited ? 'ไม่จำกัด' : `${Math.max(0, total - sNo)} / ${total} ครั้ง`;
-                          const isSigned = Boolean(log.signed || log.signatureDataUrl);
-                          return `
-                            <tr class="hover:bg-wax-bg/40">
-                              <td class="px-2.5 py-2 font-bold text-wax-ink whitespace-nowrap">${sNo}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap"><div>${escapeHtml(log.date || '-')}</div><div class="text-[10px] text-wax-muted">${escapeHtml(log.time || '-')}</div></td>
-                              <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-ink">${escapeHtml(log.staff || '-')}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.area || '-')}</td>
-                              <td class="px-2.5 py-2">${escapeHtml(log.skinBefore || '-')}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.skinTone || '-')}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.pulseEnergy || '-')}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.pulseFrequency || '-')}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.pulseDuration || '-')}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap font-semibold">${escapeHtml(log.shotCount || '-')}</td>
-                              <td class="px-2.5 py-2">${escapeHtml(log.skinAfter || log.medication || '-')}</td>
-                              <td class="px-2.5 py-2 text-wax-muted">${escapeHtml(log.nextNote || log.note || '-')}</td>
-                              <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-goldDark">${remainAfter}</td>
-                              <td class="px-2.5 py-2 text-center whitespace-nowrap">
-                                ${log.signatureDataUrl
-                                  ? `<img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-8 mx-auto rounded border border-wax-line bg-white p-0.5" />`
-                                  : isSigned
-                                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นแล้ว</span>'
-                                    : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นย้อนหลัง</button>`}
-                              </td>
-                            </tr>
-                          `;
-                        }).join('')}
-                      </tbody>
-                    </table>
-                  `;
-                }
-                return `
-                  <table class="w-full text-[11px] text-left border-collapse min-w-[680px]">
-                    <thead class="bg-wax-bg text-wax-muted border-b border-wax-line">
-                      <tr>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ครั้งที่</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">วันที่</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">เวลา</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">ผู้ทำ</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">บริเวณที่ทำ</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">สภาพผิวก่อนทำ</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">การจ่ายยา / หลังทำ</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">หมายเหตุ</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap">คงเหลือหลังตัด</th>
-                        <th class="px-2.5 py-2 font-semibold whitespace-nowrap text-center">ลายเซ็นลูกค้า</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-wax-line">
-                      ${logs.map((log, lIdx) => {
-                        const sNo = Number(log.sessionNo) || (lIdx + 1);
-                        const remainAfter = isUnlimited ? 'ไม่จำกัด' : `${Math.max(0, total - sNo)} / ${total} ครั้ง`;
-                        const isSigned = Boolean(log.signed || log.signatureDataUrl);
-                        return `
-                          <tr class="hover:bg-wax-bg/40">
-                            <td class="px-2.5 py-2 font-bold text-wax-ink whitespace-nowrap">${sNo}</td>
-                            <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.date || '-')}</td>
-                            <td class="px-2.5 py-2 whitespace-nowrap text-wax-muted">${escapeHtml(log.time || '-')}</td>
-                            <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-ink">${escapeHtml(log.staff || '-')}</td>
-                            <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(log.area || '-')}</td>
-                            <td class="px-2.5 py-2">${escapeHtml(log.skinBefore || '-')}</td>
-                            <td class="px-2.5 py-2">${escapeHtml(log.medication || '-')}</td>
-                            <td class="px-2.5 py-2 text-wax-muted">${escapeHtml(log.note || '-')}</td>
-                            <td class="px-2.5 py-2 whitespace-nowrap font-semibold text-wax-goldDark">${remainAfter}</td>
-                            <td class="px-2.5 py-2 text-center whitespace-nowrap">
-                              ${log.signatureDataUrl
-                                ? `<img src="${log.signatureDataUrl}" alt="ลายเซ็นลูกค้า" class="h-8 mx-auto rounded border border-wax-line bg-white p-0.5" />`
-                                : isSigned
-                                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นแล้ว</span>'
-                                  : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${cIdx}, ${lIdx})" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100">✍️ เซ็นย้อนหลัง</button>`}
-                            </td>
-                          </tr>
-                        `;
-                      }).join('')}
-                    </tbody>
-                  </table>
-                `;
-              })() : '<div class="p-4 text-center text-xs text-wax-muted">ยังไม่มีประวัติการรับบริการ</div>'}
-            </div>
-          </div>
-        `;
-      }).join('');
-      document.getElementById('customerModal').classList.remove('hidden');
-    }
-
-    function renderDriveTree() {
-      const wrap = document.getElementById('driveTree');
-      const categorySheets = {
-        'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)': 'Sheet: Buffet_Cold_Wax',
-        'คอร์สแว็กซ์ขนหน้า (Facial Wax)': 'Sheet: Facial_Wax',
-        'คอร์สเลเซอร์ รักแร้-หนวด-เครา': 'Sheet: Laser_Face_Armpit',
-        'คอร์สเลเซอร์ แขน-ขา-บิกินี่': 'Sheet: Laser_Body_Bikini'
-      };
-      wrap.innerHTML = CATEGORIES.slice(1).map(cat => {
-        const style = getCategoryStyle(cat);
-        const sheetLabel = categorySheets[cat] || 'Master Sheet';
-        return `<div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${style.rowBg} ${style.cardBorder}"><span class="font-medium text-wax-ink flex items-center gap-2 truncate pr-2"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${style.dot}"></span><span class="truncate">📁 ${escapeHtml(cat)}</span></span><span class="text-[11px] text-wax-muted shrink-0">${escapeHtml(sheetLabel)}</span></div>`;
-      }).join('');
-    }
-
-    function renderCourseRatioSummary() {
-      const box = document.getElementById('courseRatioSummary');
-      if (!box) return;
-      let totalSessions = 0;
-      let usedSessions = 0;
-      let unlimitedCount = 0;
-
-      const byCategory = CATEGORIES.slice(1).map(cat => ({
-        category: cat,
-        total: 0,
-        used: 0,
-        unlimited: 0
-      }));
-      const catMap = new Map(byCategory.map(item => [item.category, item]));
-
-      customers.forEach(cust => {
-        (cust.courses || []).forEach(course => {
-          const bucket = catMap.get(course.category) || byCategory[0];
-          if (course.limitType === 'unlimited') {
-            unlimitedCount += 1;
-            if (bucket) bucket.unlimited += 1;
-            return;
-          }
-          const t = Math.max(0, Number(course.totalSessions) || 0);
-          const u = Math.min(t, Math.max(0, Number(course.usedSessions) || 0));
-          totalSessions += t;
-          usedSessions += u;
-          if (bucket) {
-            bucket.total += t;
-            bucket.used += u;
-          }
-        });
-      });
-
-      const remainingSessions = Math.max(0, totalSessions - usedSessions);
-      const usedPct = totalSessions > 0 ? Math.round((usedSessions / totalSessions) * 100) : 0;
-      const remainPct = totalSessions > 0 ? Math.max(0, 100 - usedPct) : 0;
+      const courses = Array.isArray(customer.courses) ? customer.courses : [];
+      const allergyText = String(customer.allergyNote || '').trim() || '-';
 
       box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-wax-line">
           <div>
-            <div class="text-xs font-bold text-wax-muted">อัตราส่วนคอร์สทั้งหมด (ใช้ไป vs คงเหลือ)</div>
-            <div class="text-lg font-bold text-wax-ink mt-0.5">
-              ใช้ไป ${usedSessions.toLocaleString()} ครั้ง (${usedPct}%) • คงเหลือ ${remainingSessions.toLocaleString()} ครั้ง (${remainPct}%)
-            </div>
+            <div class="text-sm font-bold text-wax-ink">${escapeHtml(customer.name || 'ไม่ระบุชื่อ')}</div>
+            <div class="text-xs text-wax-muted tabular-nums">📞 ${escapeHtml(customer.phone || '-')} • หมายเหตุผิว: ${escapeHtml(allergyText)}</div>
           </div>
-          <div class="text-xs text-wax-muted">
-            รวมสิทธิ์จำกัด ${totalSessions.toLocaleString()} ครั้ง${unlimitedCount ? ` • ไม่จำกัด ${unlimitedCount} คอร์ส` : ''}
+          <button type="button" onclick="closeModal('quickUsageLookupModal'); openCustomerDetail('${customer.id}');" class="px-3 py-1.5 rounded-xl border border-wax-line bg-white text-xs font-semibold hover:bg-wax-bg">
+            เปิดการ์ดลูกค้า
+          </button>
+        </div>
+        ${courses.length ? `
+          <div class="space-y-2.5">
+            ${courses.map((course, idx) => {
+              const style = getCategoryStyle(course.category);
+              const info = getCourseRemainInfo(course);
+              const remainLabel = info.isUnlimited ? 'ไม่จำกัด' : `เหลือ ${info.remain} / ${info.total} ครั้ง`;
+              return `
+                <div class="rounded-2xl border border-wax-line bg-white p-3.5 flex flex-wrap items-center justify-between gap-3 ${style.cardBorder}">
+                  <div class="min-w-0 space-y-1">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${style.badge}">
+                      <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                      <span>${escapeHtml(course.category || 'คอร์ส')}</span>
+                    </span>
+                    <div class="text-sm font-bold text-wax-ink truncate">${escapeHtml(course.courseName || '-')}</div>
+                    <div class="text-xs text-wax-muted tabular-nums">${escapeHtml(remainLabel)} • เจ้าของเคส: ${escapeHtml(course.ownerStaff || '-')}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="closeModal('quickUsageLookupModal'); openUsageModal('${customer.id}', ${idx});"
+                    class="px-4 py-2 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-xs font-bold transition shrink-0"
+                  >
+                    บันทึกเข้ารับบริการ (ตัดคอร์ส + เซ็นชื่อ)
+                  </button>
+                </div>
+              `;
+            }).join('')}
           </div>
-        </div>
-        <div class="w-full h-3.5 rounded-full overflow-hidden bg-wax-line flex">
-          <div class="bg-wax-gold h-full transition-all" style="width:${usedPct}%" title="ใช้ไป ${usedPct}%"></div>
-          <div class="bg-emerald-500 h-full transition-all" style="width:${remainPct}%" title="คงเหลือ ${remainPct}%"></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          ${byCategory.map(item => {
-            const style = getCategoryStyle(item.category);
-            const rem = Math.max(0, item.total - item.used);
-            const pct = item.total > 0 ? Math.round((item.used / item.total) * 100) : 0;
-            return `
-              <div class="rounded-xl bg-white border border-wax-line p-3 space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-semibold text-wax-ink truncate flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full ${style.dot}"></span>
-                    <span class="truncate">${escapeHtml(item.category)}</span>
-                  </span>
-                  <span class="text-wax-muted shrink-0">${pct}% ใช้ไป</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-wax-bg overflow-hidden">
-                  <div class="${style.dot} h-full" style="width:${pct}%"></div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] text-wax-muted">
-                  <span>ใช้ไป ${item.used} ครั้ง</span>
-                  <span>คงเหลือ ${rem} ครั้ง${item.unlimited ? ` (+${item.unlimited} ไม่จำกัด)` : ''}</span>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
+        ` : '<div class="text-xs text-wax-muted text-center py-4">ลูกค้ารายนี้ยังไม่มีคอร์สที่เปิดใช้งาน</div>'}
       `;
     }
 
     function renderDriveCustomerLinks() {
-      const listEl = document.getElementById('driveCustomerLinks');
-      const inputEl = document.getElementById('driveCustomerSearch');
-      if (!listEl) return;
-      const q = String(inputEl ? inputEl.value : '').trim().toLowerCase();
+      const container = document.getElementById('driveCustomerLinks');
+      if (!container) return;
+      const input = document.getElementById('driveCustomerSearch');
+      const q = String(input ? input.value : '').trim().toLowerCase();
       const qDigits = normalizePhone(q);
 
       const sorted = [...customers].sort((a, b) => getCustomerUpdatedAtMs(b) - getCustomerUpdatedAtMs(a));
-      const filtered = q
-        ? sorted.filter(c => {
-            const nameMatch = String(c.name || '').toLowerCase().includes(q);
-            const phoneDigits = normalizePhone(c.phone);
-            const phoneMatch = qDigits ? phoneDigits.includes(qDigits) : String(c.phone || '').toLowerCase().includes(q);
-            return nameMatch || phoneMatch;
-          })
-        : sorted.slice(0, 5);
+      const matched = sorted.filter(c => {
+        if (!q) return true;
+        const nameOk = String(c.name || '').toLowerCase().includes(q);
+        const phoneDigits = normalizePhone(c.phone);
+        const phoneOk = qDigits ? phoneDigits.includes(qDigits) : String(c.phone || '').toLowerCase().includes(q);
+        return nameOk || phoneOk;
+      });
+      const rows = q ? matched : matched.slice(0, 5);
 
-      if (!filtered.length) {
-        listEl.innerHTML = '<div class="py-4 text-center text-wax-muted">ไม่พบไฟล์ลูกค้าที่ค้นหา</div>';
+      if (!rows.length) {
+        container.innerHTML = '<div class="py-4 text-center text-wax-muted">ไม่พบรายชื่อลูกค้าที่ตรงกับคำค้นหา</div>';
         return;
       }
-      listEl.innerHTML = filtered.map(c => {
+
+      const masterUrl = getMasterSheetUrl();
+      container.innerHTML = rows.map(c => {
+        const fileUrl = c.fileUrl || masterUrl;
         const courseCount = (c.courses || []).length;
-        const safeUrl = c.fileUrl && /^https?:\/\//i.test(c.fileUrl) ? c.fileUrl : '';
         return `
-          <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-semibold text-wax-ink truncate">${escapeHtml(c.name || 'ไม่ระบุชื่อ')}</div>
               <div class="text-[11px] text-wax-muted">📞 ${escapeHtml(c.phone || '-')} • ${courseCount} คอร์ส</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="openCustomerDetail('${c.id}')" class="px-2.5 py-1 rounded-lg border border-wax-line text-wax-ink hover:bg-wax-bg">ดูในแอพ</button>
-              ${safeUrl
-                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100">เปิดไฟล์ Sheet ↗</a>`
-                : `<button type="button" onclick="requestCustomerFileSync('${c.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-semibold hover:bg-amber-100">ซิงค์ลิงก์</button>`}
+              <button type="button" onclick="switchTab('customers'); openCustomerDetail('${c.id}');" class="px-2.5 py-1 rounded-lg border border-wax-line text-wax-ink font-semibold hover:bg-wax-bg">ดูในแอพ</button>
+              <a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100">เปิดไฟล์ Sheet ↗</a>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    async function requestCustomerFileSync(customerId) {
+    function openCustomerDetail(customerId) {
       const customer = customers.find(c => c.id === customerId);
       if (!customer) return;
-      showToast('กำลังส่งคำขอสร้าง/เชื่อมไฟล์ Sheet ของลูกค้า...', 'warn');
-      const firstCourse = (customer.courses && customer.courses[0]) || { category: CATEGORIES[1], courseName: '-' };
-      await syncToGoogleSheet({ action: 'update_customer', customer, oldCustomer: { name: customer.name, phone: customer.phone }, course: firstCourse });
-      setTimeout(() => { refreshFromSheet(true); }, 1500);
+      activeCustomerId = customer.id;
+
+      const nameEl = document.getElementById('detailName');
+      const phoneEl = document.getElementById('detailPhone');
+      const container = document.getElementById('detailCourses');
+      if (nameEl) nameEl.textContent = customer.name || 'ไม่ระบุชื่อ';
+      if (phoneEl) phoneEl.innerHTML = `📞 ${escapeHtml(customer.phone || '-')}`;
+
+      const masterUrl = getMasterSheetUrl();
+      const customerSheetUrl = customer.fileUrl || masterUrl;
+      const allergyText = String(customer.allergyNote || '').trim() || '-';
+      const courses = Array.isArray(customer.courses) ? customer.courses : [];
+
+      if (!courses.length) {
+        container.innerHTML = '<div class="rounded-2xl border border-wax-line bg-wax-bg/50 p-6 text-center text-sm text-wax-muted">ยังไม่มีข้อมูลคอร์สของลูกค้ารายนี้</div>';
+      } else {
+        container.innerHTML = courses.map((course, courseIdx) => {
+          const style = getCategoryStyle(course.category);
+          const info = getCourseRemainInfo(course);
+          const remainLabel = info.isUnlimited ? 'ไม่จำกัด' : `${info.remain} / ${info.total} ครั้ง`;
+          const usedLabel = info.isUnlimited ? `ใช้ไปแล้ว ${info.used} ครั้ง` : `ใช้แล้ว ${info.used} จาก ${info.total} ครั้ง`;
+          const priceNum = Number(course.price) || 0;
+          const priceLabel = `${priceNum.toLocaleString('en-US')} บาท`;
+          const ownerLabel = course.ownerStaff || '-';
+          const expiryLabel = course.expiryType === 'unlimited' ? 'ไม่มีวันหมดอายุ' : (course.expiryDate || '-');
+          const logs = Array.isArray(course.logs) ? course.logs : [];
+          const sortedLogs = [...logs].sort((a, b) => Number(b.sessionNo || 0) - Number(a.sessionNo || 0));
+
+          return `
+            <div class="rounded-2xl border border-wax-line bg-white shadow-sm overflow-hidden">
+              <div class="px-4 py-3 ${style.rowBg} border-b border-wax-line flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-white ${style.badge}">
+                    <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                    <span>${escapeHtml(course.category || 'คอร์ส')}</span>
+                  </span>
+                  <span class="text-sm sm:text-base font-bold text-wax-ink truncate">${escapeHtml(course.courseName || '-')}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <a
+                    href="${escapeHtml(customerSheetUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-3 py-1.5 rounded-xl bg-white border border-wax-line text-wax-ink text-xs font-semibold hover:bg-wax-bg transition"
+                  >
+                    เปิดไฟล์ Sheet ↗
+                  </a>
+                  <button
+                    type="button"
+                    onclick="openUsageModal('${customer.id}', ${courseIdx})"
+                    class="px-3.5 py-1.5 rounded-xl bg-wax-gold hover:bg-wax-goldDark text-white text-xs font-bold transition"
+                  >
+                    + ตัดคอร์ส / เซ็นชื่อ
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-wax-line border-b border-wax-line text-xs">
+                <div class="p-3">
+                  <div class="text-wax-muted">ราคาคอร์ส</div>
+                  <div class="font-bold text-wax-ink mt-0.5">${escapeHtml(priceLabel)}</div>
+                </div>
+                <div class="p-3">
+                  <div class="text-wax-muted">คงเหลือ</div>
+                  <div class="font-bold text-wax-goldDark mt-0.5">${escapeHtml(remainLabel)}</div>
+                  <div class="text-[11px] text-wax-muted">${escapeHtml(usedLabel)}</div>
+                </div>
+                <div class="p-3">
+                  <div class="text-wax-muted">เจ้าของเคส</div>
+                  <div class="font-bold text-wax-ink mt-0.5">${escapeHtml(ownerLabel)}</div>
+                </div>
+                <div class="p-3">
+                  <div class="text-wax-muted">วันหมดอายุ</div>
+                  <div class="font-bold text-wax-ink mt-0.5">${escapeHtml(expiryLabel)}</div>
+                </div>
+              </div>
+
+              <div class="px-4 py-2 bg-wax-bg/50 border-b border-wax-line flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="text-wax-muted">หมายเหตุผิว / แพ้: <span class="text-wax-ink font-medium">${escapeHtml(allergyText)}</span></div>
+                <div class="font-semibold text-wax-ink">ประวัติการใช้บริการ (${logs.length} ครั้ง)</div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse min-w-[720px]">
+                  <thead class="bg-white text-wax-muted border-b border-wax-line">
+                    <tr>
+                      <th class="px-3 py-2 font-semibold">ครั้งที่</th>
+                      <th class="px-3 py-2 font-semibold">วันที่ / เวลา</th>
+                      <th class="px-3 py-2 font-semibold">ผู้ทำ</th>
+                      <th class="px-3 py-2 font-semibold">บริเวณ</th>
+                      <th class="px-3 py-2 font-semibold">ก่อนทำ / หลังทำ</th>
+                      <th class="px-3 py-2 font-semibold">หมายเหตุ</th>
+                      <th class="px-3 py-2 font-semibold text-center">ลายเซ็น</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-wax-line">
+                    ${sortedLogs.length ? sortedLogs.map((log, logIdx) => {
+                      const isSigned = Boolean(log.signed || log.signatureDataUrl);
+                      const afterText = log.skinAfter || log.medication || 'ปกติ';
+                      return `
+                        <tr class="hover:bg-wax-bg/40">
+                          <td class="px-3 py-2 font-bold text-wax-ink">${escapeHtml(log.sessionNo || (sortedLogs.length - logIdx))}</td>
+                          <td class="px-3 py-2 text-wax-ink tabular-nums whitespace-nowrap">${escapeHtml(log.date || '-')} <span class="text-wax-muted">${escapeHtml(log.time || '')}</span></td>
+                          <td class="px-3 py-2 font-semibold text-wax-ink">${escapeHtml(log.staff || '-')}</td>
+                          <td class="px-3 py-2 text-wax-ink">${escapeHtml(log.area || '-')}</td>
+                          <td class="px-3 py-2 text-wax-muted">${escapeHtml(log.skinBefore || '-')} / ${escapeHtml(afterText)}</td>
+                          <td class="px-3 py-2 text-wax-muted">${escapeHtml(log.note || '-')}</td>
+                          <td class="px-3 py-2 text-center whitespace-nowrap">
+                            ${isSigned
+                              ? '<span class="inline-flex px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">✓ เซ็นแล้ว</span>'
+                              : `<button type="button" onclick="openSignLaterModal('${customer.id}', ${courseIdx}, '${escapeHtml(String(log.id || logIdx))}')" class="inline-flex px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold">✍️ เซ็นย้อนหลัง</button>`
+                            }
+                          </td>
+                        </tr>
+                      `;
+                    }).join('') : `
+                      <tr><td colspan="7" class="px-4 py-5 text-center text-wax-muted">ยังไม่มีประวัติการใช้บริการ</td></tr>
+                    `}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const modal = document.getElementById('customerModal');
+      if (modal) modal.classList.remove('hidden');
     }
 
-    function formatDateInput(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    function openUsageModal(customerId, courseIdx) {
+      const customer = customers.find(c => c.id === customerId);
+      if (!customer) return;
+      const course = (customer.courses || [])[courseIdx];
+      if (!course) return;
+      activeUsageContext = { customerId, courseIdx, isLaser: isLaserCourse(course) };
+      usageAreaDrafts = [{
+        area: '', skinBefore: '', medication: '',
+        skinTone: '', pulseEnergy: '', pulseFrequency: '',
+        pulseDuration: '', shotCount: '', skinAfter: '', nextNote: ''
+      }];
+      const sub = document.getElementById('usageSubtitle');
+      if (sub) sub.textContent = `${customer.name} • ${course.courseName || course.category}`;
+      const noteEl = document.getElementById('usageNote');
+      if (noteEl) noteEl.value = '';
+      renderUsageAreaRows();
+      document.getElementById('usageModal').classList.remove('hidden');
+      setTimeout(() => initSignaturePad('usagePad'), 30);
     }
 
-    function computeExpiryFromStart(startStr, preset) {
-      const base = startStr ? new Date(`${startStr}T00:00:00`) : new Date();
-      if (Number.isNaN(base.getTime())) return '';
-      const result = new Date(base.getTime());
-      if (preset === '6m') { result.setMonth(result.getMonth() + 6); return formatDateInput(result); }
-      if (preset === '1y') { result.setFullYear(result.getFullYear() + 1); return formatDateInput(result); }
-      return '';
+    function openSignLaterModal(customerId, courseIdx, logId) {
+      const customer = customers.find(c => c.id === customerId);
+      if (!customer) return;
+      const course = (customer.courses || [])[courseIdx];
+      if (!course) return;
+      activeSignLaterContext = { customerId, courseIdx, logId };
+      const infoEl = document.getElementById('signLaterInfo');
+      if (infoEl) infoEl.textContent = `${customer.name} • ${course.courseName || course.category}`;
+      document.getElementById('signLaterModal').classList.remove('hidden');
+      setTimeout(() => initSignaturePad('signLaterPad'), 30);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function switchTab(tab) {
+      const isDrive = tab === 'drive';
+      const tabCustomers = document.getElementById('tabCustomers');
+      const tabDrive = document.getElementById('tabDrive');
+      const navCustomers = document.getElementById('navCustomers');
+      const navDrive = document.getElementById('navDrive');
+
+      if (tabCustomers) tabCustomers.classList.toggle('hidden', isDrive);
+      if (tabDrive) tabDrive.classList.toggle('hidden', !isDrive);
+
+      if (navCustomers) {
+        navCustomers.className = !isDrive
+          ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold'
+          : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
+      }
+      if (navDrive) {
+        navDrive.className = isDrive
+          ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold'
+          : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
+      }
+
+      if (isDrive) {
+        renderDriveTree();
+        renderDriveCustomerLinks();
+      } else {
+        renderCustomerList();
+      }
+    }
+
+    function populateBillSelects() {
+      const presetSel = document.getElementById('billPackagePreset');
+      const catSel = document.getElementById('billCategory');
+      if (presetSel && presetSel.options.length <= 1) {
+        COURSE_CATALOG.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.label;
+          presetSel.appendChild(opt);
+        });
+      }
+      if (catSel && !catSel.options.length) {
+        CATEGORIES.filter(c => c !== 'ทั้งหมด').forEach(cat => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          catSel.appendChild(opt);
+        });
+      }
     }
 
     function applyExpiryPreset() {
-      const startInput = document.getElementById('billStartDate');
-      const presetSelect = document.getElementById('billExpiryPreset');
+      const startVal = document.getElementById('billStartDate')?.value;
+      const preset = document.getElementById('billExpiryPreset')?.value;
       const expiryInput = document.getElementById('billExpiry');
-      if (!startInput || !presetSelect || !expiryInput) return;
-      const preset = presetSelect.value;
-      if (preset === 'unlimited') { expiryInput.value = ''; expiryInput.disabled = true; expiryInput.classList.add('bg-wax-bg', 'text-wax-muted'); return; }
+      if (!expiryInput) return;
+
+      if (preset === 'unlimited') {
+        expiryInput.value = '';
+        expiryInput.disabled = true;
+        return;
+      }
       expiryInput.disabled = false;
-      expiryInput.classList.remove('bg-wax-bg', 'text-wax-muted');
-      if (preset === '6m' || preset === '1y') expiryInput.value = computeExpiryFromStart(startInput.value, preset);
+      if (!startVal || preset === 'custom') return;
+
+      const base = new Date(`${startVal}T00:00:00`);
+      if (Number.isNaN(base.getTime())) return;
+      if (preset === '6m') base.setMonth(base.getMonth() + 6);
+      if (preset === '1y') base.setFullYear(base.getFullYear() + 1);
+      expiryInput.value = base.toISOString().slice(0, 10);
     }
 
     function setExpiryCustomOnManualEdit() {
-      const presetSelect = document.getElementById('billExpiryPreset');
-      const expiryInput = document.getElementById('billExpiry');
-      if (presetSelect && expiryInput && expiryInput.value) presetSelect.value = 'custom';
+      const preset = document.getElementById('billExpiryPreset');
+      if (preset) preset.value = 'custom';
     }
 
     function openNewBillModal() {
-      const todayStr = formatDateInput(new Date());
-      const startInput = document.getElementById('billStartDate');
-      const presetSelect = document.getElementById('billExpiryPreset');
-      if (startInput && !startInput.value) startInput.value = todayStr;
-      if (presetSelect && !presetSelect.value) presetSelect.value = '6m';
+      populateBillSelects();
       hideBillSuggestions();
+      const today = new Date().toISOString().slice(0, 10);
+      const feedback = document.getElementById('billSaveFeedback');
+      if (feedback) {
+        feedback.className = 'hidden rounded-2xl border px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2';
+        feedback.textContent = '';
+      }
+      if (document.getElementById('billName')) document.getElementById('billName').value = '';
+      if (document.getElementById('billPhone')) document.getElementById('billPhone').value = '';
+      if (document.getElementById('billPackagePreset')) document.getElementById('billPackagePreset').value = '';
+      if (document.getElementById('billCourseName')) document.getElementById('billCourseName').value = '';
+      if (document.getElementById('billPrice')) document.getElementById('billPrice').value = '0';
+      if (document.getElementById('billTotalSessions')) document.getElementById('billTotalSessions').value = '10';
+      if (document.getElementById('billUsedSessions')) document.getElementById('billUsedSessions').value = '0';
+      if (document.getElementById('billOwnerStaff')) document.getElementById('billOwnerStaff').value = '';
+      if (document.getElementById('billStartDate')) document.getElementById('billStartDate').value = today;
+      if (document.getElementById('billExpiryPreset')) document.getElementById('billExpiryPreset').value = 'unlimited';
+      if (document.getElementById('billExpiry')) document.getElementById('billExpiry').value = '';
       applyExpiryPreset();
-      document.getElementById('newBillModal').classList.remove('hidden');
+      if (document.getElementById('billAllergy')) document.getElementById('billAllergy').value = '';
+      document.getElementById('newBillModal')?.classList.remove('hidden');
+    }
+
+    function setBillFeedback(message, type = 'success', actionLabel = '', onAction = null) {
+      const box = document.getElementById('billSaveFeedback');
+      if (!box) return;
+      const palette = type === 'error'
+        ? 'bg-rose-50 border-rose-200 text-rose-800'
+        : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+      box.className = `rounded-2xl border px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 ${palette}`;
+      box.innerHTML = '';
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = message;
+      box.appendChild(textSpan);
+
+      if (actionLabel && typeof onAction === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100 shrink-0';
+        btn.textContent = actionLabel;
+        btn.onclick = onAction;
+        box.appendChild(btn);
+      }
     }
 
     async function submitNewBill() {
-      const name = document.getElementById('billName').value.trim();
-      const phone = document.getElementById('billPhone').value.trim();
-      const category = document.getElementById('billCategory').value;
-      const courseName = document.getElementById('billCourseName').value.trim();
-      const price = Number(document.getElementById('billPrice').value) || 0;
-      const totalSessions = Number(document.getElementById('billTotalSessions').value) || 0;
-      const usedSessions = Number(document.getElementById('billUsedSessions').value) || 0;
-      const ownerStaff = document.getElementById('billOwnerStaff').value;
-      const startDate = document.getElementById('billStartDate').value || formatDateInput(new Date());
-      const expiryPreset = document.getElementById('billExpiryPreset').value;
-      const expiryDate = expiryPreset === 'unlimited' ? '' : document.getElementById('billExpiry').value;
-      const allergyNote = document.getElementById('billAllergy').value.trim();
-      if (!name || !phone || !courseName) { showToast('กรุณากรอกชื่อลูกค้า เบอร์โทร และชื่อแพ็กเกจคอร์ส', 'error'); return; }
+      const name = (document.getElementById('billName')?.value || '').trim();
+      const phone = normalizePhone(document.getElementById('billPhone')?.value || '') || (document.getElementById('billPhone')?.value || '').trim();
+      const category = document.getElementById('billCategory')?.value || CATEGORIES[1];
+      const courseName = (document.getElementById('billCourseName')?.value || '').trim();
+      const price = Number(document.getElementById('billPrice')?.value) || 0;
+      const totalSessions = Math.max(0, Number(document.getElementById('billTotalSessions')?.value) || 0);
+      const usedSessions = Math.max(0, Number(document.getElementById('billUsedSessions')?.value) || 0);
+      const ownerStaff = (document.getElementById('billOwnerStaff')?.value || '').trim();
+      const startDate = document.getElementById('billStartDate')?.value || new Date().toISOString().slice(0, 10);
+      const expiryType = document.getElementById('billExpiryPreset')?.value === 'unlimited' ? 'unlimited' : 'date';
+      const expiryDate = expiryType === 'unlimited' ? '' : (document.getElementById('billExpiry')?.value || '');
+      const allergyNote = (document.getElementById('billAllergy')?.value || '').trim();
+
+      if (!name || !courseName) {
+        setBillFeedback('⚠️ กรุณากรอกชื่อลูกค้าและชื่อแพ็กเกจคอร์ส', 'error');
+        showToast('กรุณากรอกชื่อลูกค้าและชื่อแพ็กเกจคอร์ส', 'error');
+        return;
+      }
+
       const key = normalizePhone(phone) || name.toLowerCase();
-      const nowMs = Date.now();
-      let customer = customers.find(c => (normalizePhone(c.phone) || c.name.toLowerCase()) === key);
-      if (!customer) { customer = { id: 'cust_' + nowMs, name, phone, lineId: '', allergyNote, updatedAtMs: nowMs, courses: [] }; customers.push(customer); }
-      else { customer.name = name; customer.phone = phone; customer.updatedAtMs = nowMs; if (allergyNote) customer.allergyNote = allergyNote; }
-      const course = { id: 'course_' + nowMs, category, courseName, price, limitType: totalSessions > 0 ? 'limited' : 'unlimited', totalSessions, usedSessions, purchaseDate: startDate, expiryType: expiryPreset === 'unlimited' ? 'unlimited' : 'date', expiryPreset, expiryDate, ownerStaff, logs: [] };
-      customer.courses.push(course);
-      deduplicateCustomersInMemory();
-      renderCategoryPills();
+      let customer = customers.find(c => (normalizePhone(c.phone) || String(c.name || '').trim().toLowerCase()) === key);
+      const newCourse = {
+        id: 'course_' + Date.now(),
+        category,
+        courseName,
+        price,
+        limitType: 'limited',
+        totalSessions,
+        usedSessions,
+        startDate,
+        expiryType,
+        expiryDate,
+        ownerStaff,
+        logs: []
+      };
+
+      if (!customer) {
+        customer = {
+          id: 'cust_' + Date.now(),
+          name,
+          phone,
+          lineId: '',
+          allergyNote,
+          fileUrl: '',
+          updatedAtMs: Date.now(),
+          courses: [newCourse]
+        };
+        customers.unshift(customer);
+      } else {
+        customer.name = name;
+        customer.phone = phone || customer.phone;
+        if (allergyNote) customer.allergyNote = allergyNote;
+        customer.updatedAtMs = Date.now();
+        customer.courses = Array.isArray(customer.courses) ? customer.courses : [];
+        customer.courses.push(newCourse);
+      }
+
+      saveLocalCustomers();
       renderCustomerList();
       renderDriveCustomerLinks();
-      closeModal('newBillModal');
-      showToast('บันทึกบิลคอร์สเรียบร้อยแล้ว', 'success');
-      await syncToGoogleSheet({ action: 'create_course', customer, course });
+
+      const savedCustomerId = customer.id;
+      setBillFeedback(
+        `✅ บันทึกบิลคอร์สของ "${name}" เรียบร้อยแล้ว`,
+        'success',
+        'เปิดการ์ดลูกค้า',
+        () => {
+          closeModal('newBillModal');
+          openCustomerDetail(savedCustomerId);
+        }
+      );
+      showToast(`บันทึกบิลคอร์สของ "${name}" เรียบร้อยแล้ว`, 'success');
+
+      await syncToGoogleSheet({
+        action: 'create_course',
+        customer,
+        course: newCourse
+      });
     }
 
     function openEditCustomerModal() {
@@ -1237,191 +1712,220 @@
       if (!customer) return;
       document.getElementById('editNameInput').value = customer.name || '';
       document.getElementById('editPhoneInput').value = customer.phone || '';
-      document.getElementById('editCustomerModal').classList.remove('hidden');
+      document.getElementById('editCustomerModal')?.classList.remove('hidden');
     }
 
     async function saveCustomerEdit() {
       const customer = customers.find(c => c.id === activeCustomerId);
       if (!customer) return;
       const oldCustomer = { name: customer.name, phone: customer.phone };
-      const newName = document.getElementById('editNameInput').value.trim();
-      const newPhone = document.getElementById('editPhoneInput').value.trim();
-      if (!newName || !newPhone) { showToast('กรุณากรอกชื่อและเบอร์โทรให้ครบ', 'error'); return; }
-      customer.name = newName;
-      customer.phone = newPhone;
+      const nextName = (document.getElementById('editNameInput')?.value || '').trim();
+      const nextPhone = normalizePhone(document.getElementById('editPhoneInput')?.value || '') || (document.getElementById('editPhoneInput')?.value || '').trim();
+      if (!nextName) {
+        showToast('กรุณากรอกชื่อลูกค้า', 'error');
+        return;
+      }
+      customer.name = nextName;
+      customer.phone = nextPhone;
       customer.updatedAtMs = Date.now();
       deduplicateCustomersInMemory();
+      closeModal('editCustomerModal');
+      openCustomerDetail(customer.id);
       renderCustomerList();
       renderDriveCustomerLinks();
-      openCustomerDetail(customer.id);
-      closeModal('editCustomerModal');
       showToast('อัปเดตข้อมูลลูกค้าเรียบร้อยแล้ว', 'success');
-      const firstCourse = (customer.courses && customer.courses[0]) || { category: CATEGORIES[1], courseName: '-' };
-      await syncToGoogleSheet({ action: 'update_customer', customer, oldCustomer, course: firstCourse });
+
+      await syncToGoogleSheet({
+        action: 'update_customer',
+        oldCustomer,
+        customer,
+        course: (customer.courses && customer.courses[0]) || {}
+      });
     }
 
-    function openUsageModal(customerId, courseIdx) {
-      const customer = customers.find(c => c.id === customerId);
-      const course = customer && customer.courses[courseIdx];
-      if (!customer || !course) return;
-      const isLaser = isLaserCourse(course);
-      activeUsageContext = { customerId, courseIdx, isLaser };
-      usageAreaDrafts = [{
-        area: '', skinBefore: '', medication: '',
-        skinTone: '', pulseEnergy: '', pulseFrequency: '',
-        pulseDuration: '', shotCount: '', skinAfter: '', nextNote: ''
-      }];
-      document.getElementById('usageNote').value = '';
-      renderUsageAreaRows();
-      document.getElementById('usageSubtitle').textContent = `${customer.name} • ${course.courseName}${isLaser ? ' (บันทึกค่าเลเซอร์)' : ''}`;
-      document.getElementById('usageModal').classList.remove('hidden');
-      initSignaturePad('usagePad');
+    const signaturePads = {};
+    function initSignaturePad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const ratio = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.max(300, Math.floor(rect.width * ratio));
+      canvas.height = Math.max(140, Math.floor(rect.height * ratio));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#2A221D';
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const state = { drawing: false, hasStroke: false };
+      signaturePads[canvasId] = state;
+
+      const getPos = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+
+      canvas.onpointerdown = (ev) => {
+        state.drawing = true;
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      canvas.onpointermove = (ev) => {
+        if (!state.drawing) return;
+        const p = getPos(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        state.hasStroke = true;
+      };
+      canvas.onpointerup = canvas.onpointerleave = () => {
+        state.drawing = false;
+      };
     }
 
-    async function submitUsage(signedNow) {
+    function clearPad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (signaturePads[canvasId]) signaturePads[canvasId].hasStroke = false;
+    }
+
+    async function submitUsage(isSigned) {
       if (!activeUsageContext) return;
-      const { customerId, courseIdx, isLaser } = activeUsageContext;
-      const customer = customers.find(c => c.id === customerId);
-      const course = customer && customer.courses[courseIdx];
-      if (!customer || !course) return;
-      const validAreas = usageAreaDrafts.map(r => ({
-        area: String(r.area || '').trim(),
-        skinBefore: String(r.skinBefore || '').trim() || '-',
-        medication: String(r.medication || '').trim() || '-',
-        skinTone: String(r.skinTone || '').trim() || '-',
-        pulseEnergy: String(r.pulseEnergy || '').trim() || '-',
-        pulseFrequency: String(r.pulseFrequency || '').trim() || '-',
-        pulseDuration: String(r.pulseDuration || '').trim() || '-',
-        shotCount: String(r.shotCount || '').trim() || '-',
-        skinAfter: String(r.skinAfter || '').trim() || '-',
-        nextNote: String(r.nextNote || '').trim() || '-'
-      })).filter(r => r.area);
-      if (!validAreas.length) { showToast('กรุณากรอกบริเวณที่ทำอย่างน้อย 1 บริเวณ', 'error'); return; }
+      const customer = customers.find(c => c.id === activeUsageContext.customerId);
+      if (!customer) return;
+      const course = (customer.courses || [])[activeUsageContext.courseIdx];
+      if (!course) return;
+
+      const padState = signaturePads.usagePad;
+      if (isSigned && (!padState || !padState.hasStroke)) {
+        showToast('กรุณาให้ลูกค้าเซ็นชื่อก่อนกด "บันทึก + เซ็นรับทราบ"', 'error');
+        return;
+      }
+
+      const canvas = document.getElementById('usagePad');
+      const signatureDataUrl = isSigned && canvas ? canvas.toDataURL('image/png') : '';
+      const staff = document.getElementById('usageStaff')?.value || course.ownerStaff || 'อ้อย';
+      const note = (document.getElementById('usageNote')?.value || '').trim();
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
       const timeStr = now.toTimeString().slice(0, 8);
-      const canvas = document.getElementById('usagePad');
-      const sigData = signedNow && !isPadEmpty(canvas) ? canvas.toDataURL('image/png') : '';
-      const staff = document.getElementById('usageStaff').value;
-      const note = document.getElementById('usageNote').value.trim() || '-';
-      const deductCount = validAreas.length;
+
+      const rowsToSave = usageAreaDrafts.length ? usageAreaDrafts : [{ area: 'เข้ารับบริการ', skinBefore: '', medication: '' }];
       course.logs = Array.isArray(course.logs) ? course.logs : [];
-      const createdLogs = [];
-      validAreas.forEach(item => {
+
+      let lastLog = null;
+      rowsToSave.forEach(row => {
         course.usedSessions = (Number(course.usedSessions) || 0) + 1;
-        const log = {
+        lastLog = {
+          id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           sessionNo: course.usedSessions,
           date: dateStr,
           time: timeStr,
           staff,
-          area: item.area,
-          skinBefore: item.skinBefore,
-          medication: isLaser ? item.skinAfter : item.medication,
-          skinTone: isLaser ? item.skinTone : '',
-          pulseEnergy: isLaser ? item.pulseEnergy : '',
-          pulseFrequency: isLaser ? item.pulseFrequency : '',
-          pulseDuration: isLaser ? item.pulseDuration : '',
-          shotCount: isLaser ? item.shotCount : '',
-          skinAfter: isLaser ? item.skinAfter : '',
-          nextNote: isLaser ? item.nextNote : '',
-          note: isLaser && item.nextNote !== '-' ? item.nextNote : note,
-          signed: Boolean(signedNow && sigData),
-          signatureDataUrl: sigData
+          area: (row.area || '-').trim() || '-',
+          skinBefore: (row.skinBefore || '-').trim() || '-',
+          skinTone: (row.skinTone || '').trim(),
+          pulseEnergy: (row.pulseEnergy || '').trim(),
+          pulseFrequency: (row.pulseFrequency || '').trim(),
+          pulseDuration: (row.pulseDuration || '').trim(),
+          shotCount: (row.shotCount || '').trim(),
+          skinAfter: (row.skinAfter || row.medication || 'ปกติ').trim(),
+          medication: (row.medication || 'ปกติ').trim(),
+          nextNote: (row.nextNote || '').trim(),
+          note: note || (row.nextNote || '-'),
+          signed: Boolean(isSigned),
+          signatureDataUrl
         };
-        course.logs.unshift(log);
-        createdLogs.push(log);
+        course.logs.push(lastLog);
       });
-      customer.updatedAtMs = now.getTime();
-      saveLocalCustomers();
-      renderCustomerList();
-      renderDriveCustomerLinks();
-      openCustomerDetail(customer.id);
-      closeModal('usageModal');
-      showToast(signedNow ? `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) พร้อมลายเซ็นเรียบร้อยแล้ว` : `บันทึก ${deductCount} บริเวณ (ตัดคอร์ส ${deductCount} ครั้ง) โดยพนักงานแล้ว`, 'success');
-      for (const log of createdLogs) await syncToGoogleSheet({ action: 'record_usage', customer, course, log });
-    }
 
-    function openSignLaterModal(customerId, courseIdx, logIdx) {
-      const customer = customers.find(c => c.id === customerId);
-      const course = customer && customer.courses[courseIdx];
-      const log = course && course.logs[logIdx];
-      if (!customer || !course || !log) return;
-      activeSignLaterContext = { customerId, courseIdx, logIdx };
-      document.getElementById('signLaterInfo').textContent = `${customer.name} • ครั้งที่ ${log.sessionNo || (logIdx + 1)} (${log.date || ''})`;
-      document.getElementById('signLaterModal').classList.remove('hidden');
-      initSignaturePad('signLaterPad');
+      customer.updatedAtMs = Date.now();
+      saveLocalCustomers();
+      closeModal('usageModal');
+      openCustomerDetail(customer.id);
+      renderCustomerList();
+      if (activeQuickUsageCustomerId === customer.id) {
+        renderQuickUsageCourses(customer);
+      }
+      showToast(isSigned ? 'บันทึกการตัดคอร์สและลายเซ็นเรียบร้อยแล้ว' : 'บันทึกโดยพนักงาน (รอเซ็นย้อนหลัง) เรียบร้อยแล้ว', 'success');
+
+      if (lastLog) {
+        await syncToGoogleSheet({
+          action: 'record_usage',
+          customer,
+          course,
+          log: lastLog
+        });
+      }
     }
 
     async function submitSignLater() {
       if (!activeSignLaterContext) return;
-      const { customerId, courseIdx, logIdx } = activeSignLaterContext;
-      const customer = customers.find(c => c.id === customerId);
-      const course = customer && customer.courses[courseIdx];
-      const log = course && course.logs[logIdx];
-      if (!customer || !course || !log) return;
+      const customer = customers.find(c => c.id === activeSignLaterContext.customerId);
+      if (!customer) return;
+      const course = (customer.courses || [])[activeSignLaterContext.courseIdx];
+      if (!course) return;
+      const padState = signaturePads.signLaterPad;
+      if (!padState || !padState.hasStroke) {
+        showToast('กรุณาให้ลูกค้าเซ็นชื่อก่อนยืนยัน', 'error');
+        return;
+      }
       const canvas = document.getElementById('signLaterPad');
-      if (isPadEmpty(canvas)) { showToast('กรุณาให้ลูกค้าเซ็นชื่อก่อนยืนยัน', 'error'); return; }
-      log.signatureDataUrl = canvas.toDataURL('image/png');
-      log.signed = true;
+      const signatureDataUrl = canvas ? canvas.toDataURL('image/png') : '';
+      const logs = Array.isArray(course.logs) ? course.logs : [];
+      const target = logs.find(l => String(l.id) === String(activeSignLaterContext.logId));
+      if (target) {
+        target.signed = true;
+        target.signatureDataUrl = signatureDataUrl;
+      }
       customer.updatedAtMs = Date.now();
       saveLocalCustomers();
-      renderDriveCustomerLinks();
-      openCustomerDetail(customer.id);
       closeModal('signLaterModal');
+      openCustomerDetail(customer.id);
+      renderCustomerList();
       showToast('บันทึกลายเซ็นย้อนหลังเรียบร้อยแล้ว', 'success');
-      await syncToGoogleSheet({ action: 'record_usage', customer, course, log });
     }
 
-    function initSignaturePad(canvasId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(300, rect.width);
-      canvas.height = Math.max(130, rect.height);
-      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#2A221D';
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      let drawing = false;
-      const getPos = e => {
-        const r = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - r.left, y: clientY - r.top };
-      };
-      canvas.onmousedown = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-      canvas.onmousemove = e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-      canvas.onmouseup = () => { drawing = false; };
-      canvas.ontouchstart = e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-      canvas.ontouchmove = e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-      canvas.ontouchend = () => { drawing = false; };
+    function openSettingsModal() {
+      const input = document.getElementById('gasUrlInput');
+      if (input) input.value = gasWebAppUrl;
+      document.getElementById('settingsModal')?.classList.remove('hidden');
     }
 
-    function clearPad(canvasId) { const canvas = document.getElementById(canvasId); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
-    function isPadEmpty(canvas) {
-      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-      for (let i = 3; i < data.length; i += 4) { if (data[i] > 0) return false; }
-      return true;
+    function resetDefaultGasUrl() {
+      gasWebAppUrl = DEFAULT_GAS_WEB_APP_URL;
+      const input = document.getElementById('gasUrlInput');
+      if (input) input.value = gasWebAppUrl;
     }
-    function openSettingsModal() { document.getElementById('gasUrlInput').value = gasWebAppUrl; document.getElementById('settingsModal').classList.remove('hidden'); }
-    function saveGasUrl() { gasWebAppUrl = document.getElementById('gasUrlInput').value.trim(); localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl); closeModal('settingsModal'); refreshFromSheet(true); }
-    function resetDefaultGasUrl() { gasWebAppUrl = DEFAULT_GAS_WEB_APP_URL; localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl); document.getElementById('gasUrlInput').value = gasWebAppUrl; showToast('คืนค่าลิงก์ Web App เริ่มต้นของร้านแล้ว', 'success'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function switchTab(tab) {
-      const isCust = tab === 'customers';
-      const tabCustomers = document.getElementById('tabCustomers');
-      const tabDrive = document.getElementById('tabDrive');
-      if (tabCustomers) tabCustomers.classList.toggle('hidden', !isCust);
-      if (tabDrive) tabDrive.classList.toggle('hidden', isCust);
-      document.getElementById('navCustomers').className = isCust ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold' : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
-      document.getElementById('navDrive').className = !isCust ? 'py-3 text-xs font-bold text-wax-goldDark border-t-2 border-wax-gold' : 'py-3 text-xs font-semibold text-wax-muted hover:text-wax-ink';
-      if (!isCust) {
-        renderDriveTree();
-        renderCourseRatioSummary();
-        renderDriveCustomerLinks();
+    async function saveGasUrl() {
+      const val = (document.getElementById('gasUrlInput')?.value || '').trim();
+      if (!val || !val.startsWith('http')) {
+        showToast('กรุณากรอก Web App URL ที่ถูกต้อง', 'error');
+        return;
+      }
+      gasWebAppUrl = val;
+      localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl);
+      closeModal('settingsModal');
+      await refreshFromSheet(true);
+    }
+
+    async function refreshFromSheet(showFeedback = false) {
+      updateSyncBadge('syncing');
+      const ok = await fetchCoursesFromGoogleSheet();
+      updateSyncBadge(ok ? 'connected' : 'local');
+      if (showFeedback) {
+        showToast(ok ? 'ซิงค์ข้อมูลจาก Google Sheet ล่าสุดแล้ว' : 'ไม่สามารถดึงข้อมูลจาก Sheet ได้ (ใช้ข้อมูลในเครื่อง)', ok ? 'success' : 'warn');
       }
     }
+
     function showToast(msg, type = 'success') {
       const el = document.getElementById('toastBanner');
+      if (!el) return;
       el.className = `rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm ${type === 'error' ? 'bg-red-50 text-red-800 border-red-200' : type === 'warn' ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}`;
       el.textContent = msg;
       el.classList.remove('hidden');
@@ -1430,15 +1934,22 @@
     }
     function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     window.addEventListener('DOMContentLoaded', async () => {
-      deduplicateCustomersInMemory();
-      renderCategoryPills();
-      renderCustomerList();
-      renderDriveTree();
-      renderCourseRatioSummary();
-      renderDriveCustomerLinks();
-      updateSyncBadge('syncing');
-      const ok = await fetchCoursesFromGoogleSheet();
-      updateSyncBadge(ok ? 'connected' : 'local');
+      try {
+        deduplicateCustomersInMemory();
+        if (typeof renderCategoryPills === 'function') renderCategoryPills();
+        renderCustomerList();
+        if (typeof renderDriveTree === 'function') renderDriveTree();
+        renderDriveCustomerLinks();
+        if (typeof updateSyncBadge === 'function') updateSyncBadge('syncing');
+        const ok = await fetchCoursesFromGoogleSheet();
+        if (!ok) {
+          await seedFromLiveAppIfEmpty();
+        }
+        if (typeof updateSyncBadge === 'function') updateSyncBadge(ok ? 'connected' : 'local');
+      } catch (err) {
+        console.error('Startup error:', err);
+        showToast('เกิดข้อผิดพลาดระหว่างโหลดข้อมูลเริ่มต้น (กำลังแสดงข้อมูลในเครื่อง)', 'warn');
+      }
     });
   </script>
 </body>
