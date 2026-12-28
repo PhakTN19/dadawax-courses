@@ -568,6 +568,7 @@
     const COURSE_CATALOG = [
       { id: 'buffet_10', label: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด — 1,299 บ. (10 ครั้ง)', category: 'คอร์สบุฟเฟ่ต์แว็กซ์ (Buffet Cold Wax)', courseName: 'คอร์สบุฟเฟ่ต์แว็กซ์ 10 จุด', price: 1299, totalSessions: 10 },
       { id: 'facial_5', label: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก) — 1,699 บ. (5 ครั้ง)', category: 'คอร์สแว็กซ์ขนหน้า (Facial Wax)', courseName: 'คอร์สแว็กซ์ (คิ้ว,หน้าผาก)', price: 1699, totalSessions: 5 },
+      { id: 'laser_face_trial_3', label: 'คอร์สทดลองเลเซอร์ รักแร้-หนวด-เครา (3) — 1,999 บ. (3 ครั้ง / 6 เดือน)', category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', courseName: 'คอร์สทดลองเลเซอร์ รักแร้-หนวด-เครา (3)', price: 1999, totalSessions: 3 },
       { id: 'laser_face_5', label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (5) — 3,599 บ. (5 ครั้ง)', category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', price: 3599, totalSessions: 5 },
       { id: 'laser_face_10', label: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา (10) — 5,999 บ. (10 ครั้ง)', category: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', courseName: 'คอร์สเลเซอร์ รักแร้-หนวด-เครา', price: 5999, totalSessions: 10 },
       { id: 'laser_body_5', label: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่ (5) — 8,999 บ. (5 ครั้ง)', category: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่', courseName: 'คอร์สเลเซอร์ แขน-ขา-บิกินี่', price: 8999, totalSessions: 5 },
@@ -1888,38 +1889,14 @@
       openCustomerDetail(customer.id);
       renderCustomerList();
       showToast('บันทึกลายเซ็นย้อนหลังเรียบร้อยแล้ว', 'success');
-    }
 
-    function openSettingsModal() {
-      const input = document.getElementById('gasUrlInput');
-      if (input) input.value = gasWebAppUrl;
-      document.getElementById('settingsModal')?.classList.remove('hidden');
-    }
-
-    function resetDefaultGasUrl() {
-      gasWebAppUrl = DEFAULT_GAS_WEB_APP_URL;
-      const input = document.getElementById('gasUrlInput');
-      if (input) input.value = gasWebAppUrl;
-    }
-
-    async function saveGasUrl() {
-      const val = (document.getElementById('gasUrlInput')?.value || '').trim();
-      if (!val || !val.startsWith('http')) {
-        showToast('กรุณากรอก Web App URL ที่ถูกต้อง', 'error');
-        return;
-      }
-      gasWebAppUrl = val;
-      localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl);
-      closeModal('settingsModal');
-      await refreshFromSheet(true);
-    }
-
-    async function refreshFromSheet(showFeedback = false) {
-      updateSyncBadge('syncing');
-      const ok = await fetchCoursesFromGoogleSheet();
-      updateSyncBadge(ok ? 'connected' : 'local');
-      if (showFeedback) {
-        showToast(ok ? 'ซิงค์ข้อมูลจาก Google Sheet ล่าสุดแล้ว' : 'ไม่สามารถดึงข้อมูลจาก Sheet ได้ (ใช้ข้อมูลในเครื่อง)', ok ? 'success' : 'warn');
+      if (target) {
+        await syncToGoogleSheet({
+          action: 'sign_later',
+          customer,
+          course,
+          log: target
+        });
       }
     }
 
